@@ -63,6 +63,18 @@ D:/data_service/.env.production                    SCRIPT_LOG_DB and RUNNER_API_
 D:/data_service/secrets/armouring/armouring.env    the armouring jobs' secrets
 ```
 
+Every script starts **turned off**: a real run of a script that is off is refused (409), and only dry runs
+(`?dry=1`, which write nothing) work. Turn scripts on in batches as each is tested, on the server:
+
+```
+docker exec data-service data_service turn-on armouring-cards-sync armouring-flow-sync
+docker exec data-service data_service turn-off armouring-flow-sync
+docker exec data-service data_service turn-on          # no job: lists every script, on or off
+```
+
+The first dashboard admin: `docker exec -it data-service data_service create-user you@company.com --admin` (asks for
+the password; run it again to reset a password or role).
+
 The container joins the `infra` network (made by the infrastructure repo), where ofelia can reach it as
 `http://data-service:8080`. A deploy restarts the container, so a run going at that moment is recorded as failed.
 

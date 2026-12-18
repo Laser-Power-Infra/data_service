@@ -9,6 +9,18 @@ tokio = { version = "1", features = ["full"] }
 sqlx = { version = "0.8", features = ["postgres", "runtime-tokio", "tls-rustls"] } # default features bring migrate! and query_scalar
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+argon2 = "0.6"
+sha2 = "0.10"
+rand = "0.8"
+rpassword = "7"
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] } # oneshot, to call the router in tests
+futures-util = "0.3" # join_all, for the concurrent sign-in test
+
+# argon2 is too slow unoptimised for the sign-in tests.
+[profile.dev.package.argon2]
+opt-level = 3
 
 # The jobs, one Rust crate per job, grouped by app: jobs/<app>/<job>/ (README, "Layout").
 [workspace]

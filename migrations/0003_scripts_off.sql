@@ -1,0 +1,3 @@
+-- Every script starts turned off: the runner refuses a real run of a script that is off (dry runs still work, they write
+-- nothing). Scripts are turned on in batches, as each is tested: data_service turn-on <job>...
+alter table scripts add column enabled boolean not null default false;

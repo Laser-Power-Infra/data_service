@@ -9,6 +9,9 @@
 //!   GET  /compare/{name}         the dry-run report of {name} against the one of its rewrite, {name}-rs
 //!   GET  /runs?job=&limit=       newest runs first, without logs
 //!   GET  /runs/{id}              one run with its log
+//!
+//! A script that is turned off (scripts.enabled, off until someone turns it on) only does dry runs; a real run is
+//! refused with 409. `data_service turn-on <job>...` / `turn-off <job>...` switch them.
 
 use std::{
     collections::{HashMap, HashSet},
@@ -22,14 +25,20 @@ use axum::{
     body::Bytes,
     extract::{Path, Query, State},
     http::{HeaderMap, StatusCode},
+    middleware,
     routing::{get, post},
     Json, Router,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sqlx::{postgres::PgPoolOptions, Connection, PgConnection, PgPool, Row};
-use tokio::{io::AsyncReadExt, process::Command, sync::oneshot};
+use tokio::{
+    io::{AsyncBufReadExt, AsyncReadExt},
+    process::Command,
+    sync::{oneshot, Semaphore},
+};
 
+mod auth;
 mod compare;
 
 /// The end of a run's output that is kept. A sync prints its counts last, so the tail is the useful part.
@@ -74,9 +83,21 @@ struct App {
     api_key: String,
     /// Where dry-run reports are kept: one file per job, replaced by its next dry run.
     dry_dir: String,
+    /// Failed sign-ins per email, for the login limit.
+    failures: auth::Failures,
+    /// Password hashing runs at most this many at a time.
+    hashing: Arc<Semaphore>,
+    /// COOKIE_SECURE=true marks the session cookie Secure (only once the dashboard is served over HTTPS).
+    cookie_secure: bool,
 }
 
 type Shared = Arc<App>;
+
+impl App {
+    fn new(jobs: Vec<Job>, db: PgPool, api_key: String, dry_dir: String, cookie_secure: bool) -> Self {
+        App { jobs, db, running: Mutex::new(HashSet::new()), api_key, dry_dir, failures: Default::default(), hashing: Arc::new(Semaphore::new(2)), cookie_secure }
+    }
+}
 type Reply = (StatusCode, Json<Value>);
 
 fn reply(code: StatusCode, body: Value) -> Reply {
@@ -165,6 +186,10 @@ async fn list_jobs(State(app): State<Shared>, headers: HeaderMap) -> Reply {
         Ok(l) => l,
         Err(e) => return db_fail(e),
     };
+    let on: HashSet<String> = match sqlx::query_scalar("SELECT job FROM scripts WHERE enabled").fetch_all(&app.db).await {
+        Ok(j) => j.into_iter().collect(),
+        Err(e) => return db_fail(e),
+    };
     let running = app.running.lock().unwrap().clone();
     let jobs: Vec<Value> = app
         .jobs
@@ -172,6 +197,7 @@ async fn list_jobs(State(app): State<Shared>, headers: HeaderMap) -> Reply {
         .map(|j| {
             json!({
                 "name": j.name, "about": j.about, "cmd": j.cmd, "dry_args": j.dry_args, "timeout_secs": j.timeout_secs,
+                "enabled": on.contains(&j.name),
                 "running": running.contains(&j.name),
                 "last_run": last.iter().find(|r| r["job"] == j.name.as_str()),
             })
@@ -243,6 +269,14 @@ async fn run_job(State(app): State<Shared>, Path(name): Path<String>, Query(q): 
 /// Starts a run of `job` and answers with its id, or why it could not start. The row is written and the job run inside
 /// one spawned task, so a caller that goes away part-way can never leave the job marked as running.
 async fn start_run(app: &Shared, job: Job, extra: Vec<String>, trigger: String, dry: bool) -> Result<(i64, tokio::task::JoinHandle<()>), Reply> {
+    if !dry {
+        // No scripts row counts as off too.
+        match sqlx::query_scalar::<_, bool>("SELECT enabled FROM scripts WHERE job = $1").bind(&job.name).fetch_optional(&app.db).await {
+            Ok(Some(true)) => {}
+            Ok(_) => return Err(fail(StatusCode::CONFLICT, format!("{} is turned off; only dry runs (?dry=1) until it is turned on", job.name))),
+            Err(e) => return Err(db_fail(e)),
+        }
+    }
     if !app.running.lock().unwrap().insert(job.name.clone()) {
         return Err(fail(StatusCode::CONFLICT, format!("{} is already running", job.name)));
     }
@@ -446,10 +480,98 @@ fn load_jobs(jobs_file: &str) -> Vec<Job> {
     jobs
 }
 
+/// The runner's own routes (x-api-key) and the dashboard's, under /api (session cookie).
+fn router(app: Shared) -> Router {
+    let api = Router::new()
+        .route("/login", post(auth::login))
+        .route("/logout", post(auth::logout))
+        .route("/me", get(auth::me))
+        .fallback(|| async { fail(StatusCode::NOT_FOUND, "no such API route") })
+        .layer(middleware::from_fn(auth::same_origin));
+    Router::new()
+        .route("/health", get(|| async { Json(json!({ "ok": true })) }))
+        .route("/jobs", get(list_jobs))
+        .route("/jobs/{name}/run", post(run_job))
+        .route("/runs", get(list_runs))
+        .route("/runs/{id}", get(get_run))
+        .route("/compare/{name}", get(compare_job))
+        .nest("/api", api)
+        .with_state(app)
+}
+
+/// `data_service create-user <email> [--admin]`, run where the runner runs (docker exec -it data-service ...). Reads the
+/// password from stdin. Does not take the runner's lock, so it works while the runner is up.
+async fn create_user_command(args: &[String]) {
+    let (Some(email), admin) = (args.first(), args.iter().any(|a| a == "--admin")) else {
+        eprintln!("usage: data_service create-user <email> [--admin]   (the password is read from stdin)");
+        std::process::exit(2);
+    };
+    let url = env::var("SCRIPT_LOG_DB").ok().filter(|u| !u.is_empty()).expect("set SCRIPT_LOG_DB");
+    eprint!("password for {email}: ");
+    // Typed at a terminal: not echoed. Piped in: read as a line.
+    let password = if std::io::IsTerminal::is_terminal(&std::io::stdin()) {
+        tokio::task::spawn_blocking(rpassword::read_password).await.unwrap().expect("read the password")
+    } else {
+        let mut line = String::new();
+        tokio::io::BufReader::new(tokio::io::stdin()).read_line(&mut line).await.expect("read the password");
+        line
+    };
+    let done = async {
+        let db = PgPoolOptions::new().max_connections(1).connect(&url).await.map_err(|e| e.to_string())?;
+        sqlx::migrate!("./migrations").run(&db).await.map_err(|e| e.to_string())?;
+        auth::create_user(&db, email, admin, password.trim_end_matches(['\r', '\n'])).await
+    };
+    match done.await {
+        Ok(id) => println!("user {id} {email} saved as {}", if admin { "admin" } else { "user" }),
+        Err(e) => {
+            eprintln!("{e}");
+            std::process::exit(1);
+        }
+    }
+}
+
+/// `data_service turn-on|turn-off <job>...`: switches scripts on or off; with no job, lists them all. Like create-user,
+/// it works while the runner is up.
+async fn switch_command(on: bool, jobs: &[String]) {
+    let url = env::var("SCRIPT_LOG_DB").ok().filter(|u| !u.is_empty()).expect("set SCRIPT_LOG_DB");
+    let done = async {
+        let db = PgPoolOptions::new().max_connections(1).connect(&url).await.map_err(|e| e.to_string())?;
+        sqlx::migrate!("./migrations").run(&db).await.map_err(|e| e.to_string())?;
+        if !jobs.is_empty() {
+            let changed: Vec<String> = sqlx::query_scalar("UPDATE scripts SET enabled = $1 WHERE job = ANY($2) RETURNING job")
+                .bind(on)
+                .bind(jobs)
+                .fetch_all(&db)
+                .await
+                .map_err(|e| e.to_string())?;
+            let unknown: Vec<&String> = jobs.iter().filter(|j| !changed.contains(j)).collect();
+            if !unknown.is_empty() {
+                return Err(format!("no script named {unknown:?}; the others were switched. Run with no job to list them"));
+            }
+        }
+        let all: Vec<(String, bool)> = sqlx::query_as("SELECT job, enabled FROM scripts ORDER BY job").fetch_all(&db).await.map_err(|e| e.to_string())?;
+        for (job, enabled) in all {
+            println!("{}  {job}", if enabled { "on " } else { "off" });
+        }
+        Ok(())
+    };
+    if let Err(e) = done.await {
+        eprintln!("{e}");
+        std::process::exit(1);
+    }
+}
+
 #[tokio::main]
 async fn main() {
+    let args: Vec<String> = env::args().collect();
+    if args.get(1).is_some_and(|a| a == "create-user") {
+        return create_user_command(&args[2..]).await;
+    }
+    if let Some(on) = args.get(1).and_then(|a| match a.as_str() { "turn-on" => Some(true), "turn-off" => Some(false), _ => None }) {
+        return switch_command(on, &args[2..]).await;
+    }
     // `data_service compare <old.jsonl> <new.jsonl>`: the verdict on two report files, without the server.
-    if let [_, word, old, new] = env::args().collect::<Vec<_>>().as_slice() {
+    if let [_, word, old, new] = args.as_slice() {
         if word == "compare" {
             match compare::compare(old, new) {
                 Ok(v) => println!("{}", serde_json::to_string_pretty(&v).unwrap_or_default()),
@@ -471,15 +593,11 @@ async fn main() {
     let dry_dir = format!("{data_dir}/dry");
     fs::create_dir_all(&dry_dir).unwrap_or_else(|e| panic!("cannot create {dry_dir}: {e}"));
     let count = jobs.len();
-    let app = Arc::new(App { jobs, db, running: Mutex::new(HashSet::new()), api_key, dry_dir });
-    let router = Router::new()
-        .route("/health", get(|| async { Json(json!({ "ok": true })) }))
-        .route("/jobs", get(list_jobs))
-        .route("/jobs/{name}/run", post(run_job))
-        .route("/runs", get(list_runs))
-        .route("/runs/{id}", get(get_run))
-        .route("/compare/{name}", get(compare_job))
-        .with_state(app);
+    let cookie_secure = env::var("COOKIE_SECURE").is_ok_and(|v| v == "true");
+    // Made now, off the request path, so the first unknown-email sign-in takes as long as any other.
+    tokio::task::spawn_blocking(|| std::sync::LazyLock::force(&auth::DUMMY_HASH).len()).await.expect("argon2 hashes");
+    let app = Arc::new(App::new(jobs, db, api_key, dry_dir, cookie_secure));
+    let router = router(app);
 
     let port = env::var("PORT").unwrap_or_else(|_| "8080".into());
     let listener = tokio::net::TcpListener::bind(format!("0.0.0.0:{port}")).await.unwrap_or_else(|e| panic!("cannot listen on {port}: {e}"));
@@ -539,7 +657,19 @@ mod tests {
             job("t-fail", "echo no; exit 3", 5),
             job("t-slow", "sleep 5", 1),
         ];
-        let app = Arc::new(App { jobs: jobs.clone(), db, running: Mutex::new(HashSet::new()), api_key: "k".into(), dry_dir: dir.to_string_lossy().into_owned() });
+        let app = Arc::new(App::new(jobs.clone(), db, "k".into(), dir.to_string_lossy().into_owned(), false));
+
+        // Off by default: every seeded script is off, and a script that is off only does dry runs.
+        let on: i64 = sqlx::query_scalar("SELECT count(*) FROM scripts WHERE enabled").fetch_one(&app.db).await.unwrap();
+        assert_eq!(on, 0, "no script may start turned on");
+        let refused = start_run(&app, jobs[0].clone(), vec![], "test".into(), false).await;
+        assert_eq!(refused.err().map(|r| r.0), Some(StatusCode::CONFLICT));
+        assert!(app.running.lock().unwrap().is_empty(), "a refused start leaves nothing marked running");
+        sqlx::query("INSERT INTO scripts (project_id, job, enabled) SELECT id, j, true FROM projects, unnest($1::text[]) j WHERE name = 'data_service' ON CONFLICT (job) DO UPDATE SET enabled = true")
+            .bind(["t-ok", "t-slow"])
+            .execute(&app.db)
+            .await
+            .unwrap();
 
         let run = |i: usize, dry: bool| {
             let app = app.clone();

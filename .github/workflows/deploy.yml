@@ -69,6 +69,9 @@ jobs:
         shell: powershell
         run: |
           $ErrorActionPreference = "Stop"
+          # One-time setup on the server (README, Deploying); without these files the container cannot start.
+          $missing = @("D:/data_service/.env.production", "D:/data_service/secrets/armouring/armouring.env") | Where-Object { -not (Test-Path $_) }
+          if ($missing) { throw "Set up the server first, these are missing: $($missing -join ', ')" }
           Copy-Item -Path "docker-compose.yml" -Destination "D:/data_service/docker-compose.yml" -Force
           Write-Host "Synced docker-compose.yml to D:/data_service"
 
