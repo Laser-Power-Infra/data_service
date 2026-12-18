@@ -1,0 +1,450 @@
+[
+  {
+    "name": "selfcheck",
+    "about": "Touches no data. Proves the runner works. Optional args: [exit code, seconds to wait].",
+    "cwd": "/app",
+    "cmd": [
+      "node",
+      "-e",
+      "const [code = 0, secs = 0] = process.argv.slice(1).map(Number); console.log('selfcheck: exit', code, 'after', secs, 's'); setTimeout(() => process.exit(code), secs * 1000)"
+    ],
+    "timeout_secs": 5
+  },
+  {
+    "name": "armouring-cards-sync",
+    "about": "KGP card sources (SFG Data API + sheets) into the cards tables. Was ofelia 07:45, 11:45, 16:45.",
+    "cwd": "/app/jobs/armouring",
+    "cmd": [
+      "node",
+      "--import",
+      "/app/jobs/node-dry/register.mjs",
+      "--env-file-if-exists=/secrets/armouring.env",
+      "scripts/sync-sources.ts",
+      "--db=app"
+    ],
+    "timeout_secs": 600
+  },
+  {
+    "name": "armouring-cards-sync-rs",
+    "about": "Rust rewrite of armouring-cards-sync. Run both with ?dry=1 and compare before retiring the old one (README).",
+    "cwd": "/app/jobs/armouring",
+    "cmd": [
+      "armouring-cards-sync",
+      "--db=app"
+    ],
+    "timeout_secs": 600,
+    "env_file": "/secrets/armouring.env"
+  },
+  {
+    "name": "armouring-tender-smartsheet",
+    "about": "Tender daily, step 1: Smartsheet enquiries and tenders.",
+    "cwd": "/app/jobs/armouring",
+    "cmd": [
+      "node",
+      "--import",
+      "/app/jobs/node-dry/register.mjs",
+      "--env-file-if-exists=/secrets/armouring.env",
+      "scripts/tender-sync.ts",
+      "smartsheet"
+    ],
+    "timeout_secs": 2700,
+    "dry_args": [
+      "--dry"
+    ]
+  },
+  {
+    "name": "armouring-tender-smartsheet-rs",
+    "about": "Rust rewrite of armouring-tender-smartsheet. Run both with ?dry=1 and compare before retiring the old one (README).",
+    "cwd": "/app/jobs/armouring",
+    "cmd": [
+      "armouring-tender-smartsheet"
+    ],
+    "timeout_secs": 2700,
+    "env_file": "/secrets/armouring.env",
+    "dry_args": [
+      "--dry"
+    ]
+  },
+  {
+    "name": "armouring-tender-gsheets",
+    "about": "Tender daily, step 2: Google Sheet tabs into sheet snapshots and typed tables.",
+    "cwd": "/app/jobs/armouring",
+    "cmd": [
+      "node",
+      "--import",
+      "/app/jobs/node-dry/register.mjs",
+      "--env-file-if-exists=/secrets/armouring.env",
+      "scripts/tender-sync.ts",
+      "gsheets"
+    ],
+    "timeout_secs": 2700,
+    "dry_args": [
+      "--dry"
+    ]
+  },
+  {
+    "name": "armouring-tender-gsheets-rs",
+    "about": "Rust rewrite of armouring-tender-gsheets. Run both with ?dry=1 and compare before retiring the old one (README).",
+    "cwd": "/app/jobs/armouring",
+    "cmd": [
+      "armouring-tender-steps",
+      "gsheets"
+    ],
+    "timeout_secs": 2700,
+    "env_file": "/secrets/armouring.env",
+    "dry_args": [
+      "--dry"
+    ]
+  },
+  {
+    "name": "armouring-tender-supply",
+    "about": "Tender daily, step 3: supply history from the tender executive database (LAN).",
+    "cwd": "/app/jobs/armouring",
+    "cmd": [
+      "node",
+      "--import",
+      "/app/jobs/node-dry/register.mjs",
+      "--env-file-if-exists=/secrets/armouring.env",
+      "scripts/tender-sync.ts",
+      "supply"
+    ],
+    "timeout_secs": 1800,
+    "dry_args": [
+      "--dry"
+    ]
+  },
+  {
+    "name": "armouring-tender-supply-rs",
+    "about": "Rust rewrite of armouring-tender-supply. Run both with ?dry=1 and compare before retiring the old one (README).",
+    "cwd": "/app/jobs/armouring",
+    "cmd": [
+      "armouring-tender-steps",
+      "supply"
+    ],
+    "timeout_secs": 1800,
+    "env_file": "/secrets/armouring.env",
+    "dry_args": [
+      "--dry"
+    ]
+  },
+  {
+    "name": "armouring-tender-laser",
+    "about": "Tender daily, step 4: what laser-tender's database holds and armouring lacks. Drop this job at the cut-over.",
+    "cwd": "/app/jobs/armouring",
+    "cmd": [
+      "node",
+      "--import",
+      "/app/jobs/node-dry/register.mjs",
+      "--env-file-if-exists=/secrets/armouring.env",
+      "scripts/tender-sync.ts",
+      "laser"
+    ],
+    "timeout_secs": 1800,
+    "dry_args": [
+      "--dry"
+    ]
+  },
+  {
+    "name": "armouring-tender-laser-rs",
+    "about": "Rust rewrite of armouring-tender-laser. Run both with ?dry=1 and compare before retiring the old one (README).",
+    "cwd": "/app/jobs/armouring",
+    "cmd": [
+      "armouring-tender-steps",
+      "laser"
+    ],
+    "timeout_secs": 1800,
+    "env_file": "/secrets/armouring.env",
+    "dry_args": [
+      "--dry"
+    ]
+  },
+  {
+    "name": "armouring-tender-logistics",
+    "about": "Tender daily, step 5: ERP logistics tables from the SFG Data API (LAN).",
+    "cwd": "/app/jobs/armouring",
+    "cmd": [
+      "node",
+      "--import",
+      "/app/jobs/node-dry/register.mjs",
+      "--env-file-if-exists=/secrets/armouring.env",
+      "scripts/tender-sync.ts",
+      "logistics"
+    ],
+    "timeout_secs": 1800,
+    "dry_args": [
+      "--dry"
+    ]
+  },
+  {
+    "name": "armouring-tender-logistics-rs",
+    "about": "Rust rewrite of armouring-tender-logistics. Run both with ?dry=1 and compare before retiring the old one (README).",
+    "cwd": "/app/jobs/armouring",
+    "cmd": [
+      "armouring-tender-steps",
+      "logistics"
+    ],
+    "timeout_secs": 1800,
+    "env_file": "/secrets/armouring.env",
+    "dry_args": [
+      "--dry"
+    ]
+  },
+  {
+    "name": "armouring-tender-costing",
+    "about": "Costing sheet links refresh.",
+    "cwd": "/app/jobs/armouring",
+    "cmd": [
+      "node",
+      "--import",
+      "/app/jobs/node-dry/register.mjs",
+      "--env-file-if-exists=/secrets/armouring.env",
+      "scripts/tender-sync.ts",
+      "costing"
+    ],
+    "timeout_secs": 1800,
+    "dry_args": [
+      "--dry"
+    ]
+  },
+  {
+    "name": "armouring-tender-costing-rs",
+    "about": "Rust rewrite of armouring-tender-costing. Run both with ?dry=1 and compare before retiring the old one (README).",
+    "cwd": "/app/jobs/armouring",
+    "cmd": [
+      "armouring-tender-steps",
+      "costing"
+    ],
+    "timeout_secs": 1800,
+    "env_file": "/secrets/armouring.env",
+    "dry_args": [
+      "--dry"
+    ]
+  },
+  {
+    "name": "armouring-smartsheet-attachments",
+    "about": "Smartsheet attachment links onto tender rows.",
+    "cwd": "/app/jobs/armouring",
+    "cmd": [
+      "node",
+      "--import",
+      "/app/jobs/node-dry/register.mjs",
+      "--env-file-if-exists=/secrets/armouring.env",
+      "entries/smartsheet-attachments.ts"
+    ],
+    "timeout_secs": 900,
+    "dry_args": [
+      "--dry"
+    ]
+  },
+  {
+    "name": "armouring-smartsheet-attachments-rs",
+    "about": "Rust rewrite of armouring-smartsheet-attachments. Run both with ?dry=1 and compare before retiring the old one (README).",
+    "cwd": "/app/jobs/armouring",
+    "cmd": [
+      "armouring-tender-smartsheet",
+      "attachments"
+    ],
+    "timeout_secs": 900,
+    "env_file": "/secrets/armouring.env",
+    "dry_args": [
+      "--dry"
+    ]
+  },
+  {
+    "name": "armouring-flow-sync",
+    "about": "Business Flow sources into the flow tables. Was the hourly Windows task. Optional args: source names.",
+    "cwd": "/app/jobs/armouring",
+    "cmd": [
+      "node",
+      "--import",
+      "/app/jobs/node-dry/register.mjs",
+      "--env-file-if-exists=/secrets/armouring.env",
+      "scripts/flow-sync.ts"
+    ],
+    "timeout_secs": 2700
+  },
+  {
+    "name": "armouring-flow-sync-rs",
+    "about": "Rust rewrite of armouring-flow-sync. Run both with ?dry=1 and compare before retiring the old one (README).",
+    "cwd": "/app/jobs/armouring",
+    "cmd": [
+      "armouring-flow-sync"
+    ],
+    "timeout_secs": 2700,
+    "env_file": "/secrets/armouring.env"
+  },
+  {
+    "name": "armouring-order-chain",
+    "about": "Sales chain, ERP items, spool lots, bobbins, sale bills, MC BOMs, RM costs, PV sheet. Mail relink left out.",
+    "cwd": "/app/jobs/armouring",
+    "cmd": [
+      "node",
+      "--import",
+      "/app/jobs/node-dry/register.mjs",
+      "--env-file-if-exists=/secrets/armouring.env",
+      "entries/order-chain.ts"
+    ],
+    "timeout_secs": 1800
+  },
+  {
+    "name": "armouring-order-chain-rs",
+    "about": "Rust rewrite of armouring-order-chain. Run both with ?dry=1 and compare before retiring the old one (README).",
+    "cwd": "/app/jobs/armouring",
+    "cmd": [
+      "armouring-order-chain"
+    ],
+    "timeout_secs": 1800,
+    "env_file": "/secrets/armouring.env"
+  },
+  {
+    "name": "armouring-master-sheets",
+    "about": "Power BI Master Data sheet tabs into the master tables.",
+    "cwd": "/app/jobs/armouring",
+    "cmd": [
+      "node",
+      "--import",
+      "/app/jobs/node-dry/register.mjs",
+      "--env-file-if-exists=/secrets/armouring.env",
+      "entries/master-sheets.ts"
+    ],
+    "timeout_secs": 600
+  },
+  {
+    "name": "armouring-master-sheets-rs",
+    "about": "Rust rewrite of armouring-master-sheets. Run both with ?dry=1 and compare before retiring the old one (README).",
+    "cwd": "/app/jobs/armouring",
+    "cmd": [
+      "armouring-master-sheets"
+    ],
+    "timeout_secs": 600,
+    "env_file": "/secrets/armouring.env"
+  },
+  {
+    "name": "armouring-dhulagori-sync",
+    "about": "Poly Park ERP and Grid production into the Dhulagori tables.",
+    "cwd": "/app/jobs/armouring",
+    "cmd": [
+      "node",
+      "--import",
+      "/app/jobs/node-dry/register.mjs",
+      "--env-file-if-exists=/secrets/armouring.env",
+      "scripts/dhulagori-sync.ts"
+    ],
+    "timeout_secs": 600
+  },
+  {
+    "name": "armouring-dhulagori-sync-rs",
+    "about": "Rust rewrite of armouring-dhulagori-sync. Run both with ?dry=1 and compare before retiring the old one (README).",
+    "cwd": "/app/jobs/armouring",
+    "cmd": [
+      "armouring-dhulagori-sync"
+    ],
+    "timeout_secs": 600,
+    "env_file": "/secrets/armouring.env"
+  },
+  {
+    "name": "armouring-polypark-sync",
+    "about": "Poly Park Club & Run orders from the SFG Data API, and its cards.",
+    "cwd": "/app/jobs/armouring",
+    "cmd": [
+      "node",
+      "--import",
+      "/app/jobs/node-dry/register.mjs",
+      "--env-file-if-exists=/secrets/armouring.env",
+      "scripts/polypark-club-sync.ts"
+    ],
+    "timeout_secs": 600
+  },
+  {
+    "name": "armouring-polypark-sync-rs",
+    "about": "Rust rewrite of armouring-polypark-sync. Run both with ?dry=1 and compare before retiring the old one (README).",
+    "cwd": "/app/jobs/armouring",
+    "cmd": [
+      "armouring-polypark-sync"
+    ],
+    "timeout_secs": 600,
+    "env_file": "/secrets/armouring.env"
+  },
+  {
+    "name": "armouring-drum-stock-sync",
+    "about": "ERP drum stock and drum production from the SFG Data API. Also raises the system indents, as the script does today.",
+    "cwd": "/app/jobs/armouring",
+    "cmd": [
+      "node",
+      "--import",
+      "/app/jobs/node-dry/register.mjs",
+      "--env-file-if-exists=/secrets/armouring.env",
+      "scripts/drum-stock-sync.ts"
+    ],
+    "timeout_secs": 600
+  },
+  {
+    "name": "armouring-drum-stock-sync-rs",
+    "about": "Rust rewrite of armouring-drum-stock-sync. Run both with ?dry=1 and compare before retiring the old one (README).",
+    "cwd": "/app/jobs/armouring",
+    "cmd": [
+      "armouring-drum-stock-sync"
+    ],
+    "timeout_secs": 600,
+    "env_file": "/secrets/armouring.env"
+  },
+  {
+    "name": "armouring-khg-sync",
+    "about": "Capital Goods Vendor Master and KHG trackers (Google Sheets) into schema khg.",
+    "cwd": "/app/jobs/armouring",
+    "cmd": [
+      "node",
+      "--import",
+      "/app/jobs/node-dry/register.mjs",
+      "--env-file-if-exists=/secrets/armouring.env",
+      "scripts/khg-sync.ts"
+    ],
+    "timeout_secs": 900
+  },
+  {
+    "name": "armouring-khg-sync-rs",
+    "about": "Rust rewrite of armouring-khg-sync. Run both with ?dry=1 and compare before retiring the old one (README).",
+    "cwd": "/app/jobs/armouring",
+    "cmd": [
+      "armouring-khg-sync"
+    ],
+    "timeout_secs": 900,
+    "env_file": "/secrets/armouring.env"
+  },
+  {
+    "name": "armouring-delivery-sheet-sync",
+    "about": "Transporter delivery Google Sheet onto existing deliveries.",
+    "cwd": "/app/jobs/armouring",
+    "cmd": [
+      "node",
+      "--import",
+      "/app/jobs/node-dry/register.mjs",
+      "--env-file-if-exists=/secrets/armouring.env",
+      "scripts/sync-delivery-sheet.ts"
+    ],
+    "timeout_secs": 900
+  },
+  {
+    "name": "armouring-delivery-sheet-sync-rs",
+    "about": "Rust rewrite of armouring-delivery-sheet-sync. Run both with ?dry=1 and compare before retiring the old one (README).",
+    "cwd": "/app/jobs/armouring",
+    "cmd": [
+      "armouring-delivery-sheet-sync"
+    ],
+    "timeout_secs": 900,
+    "env_file": "/secrets/armouring.env"
+  },
+  {
+    "name": "armouring-tender-after-smartsheet",
+    "about": "What the old tender smartsheet step does after its sync (pending dockets, auto-costing, costing compare, GTP sync). Not data sync, so the Rust rewrite leaves it out. Schedule it after armouring-tender-smartsheet-rs, and only once the old armouring-tender-smartsheet is retired, which still does all of this itself. A dry run does nothing.",
+    "cwd": "/app/jobs/armouring",
+    "cmd": [
+      "node",
+      "--import",
+      "/app/jobs/node-dry/register.mjs",
+      "--env-file-if-exists=/secrets/armouring.env",
+      "entries/tender-after-smartsheet.ts"
+    ],
+    "timeout_secs": 2700
+  }
+]

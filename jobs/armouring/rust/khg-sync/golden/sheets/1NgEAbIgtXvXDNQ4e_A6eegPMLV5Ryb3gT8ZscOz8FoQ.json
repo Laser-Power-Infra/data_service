@@ -1,0 +1,143 @@
+[
+ {
+  "tab": "Segment Survey",
+  "rows": [
+   [
+    "Segment No.",
+    "From (pillar / landmark)",
+    "To (pillar / landmark)",
+    "Length (m)",
+    "Height (m)",
+    "Side",
+    "Wall exists today?",
+    "Wall type",
+    "Condition",
+    "Foundation visible?",
+    "Action",
+    "Photo link",
+    "Remarks"
+   ],
+   [
+    "1",
+    "P1",
+    "P2",
+    "120.5",
+    "2.4",
+    "North",
+    "Yes",
+    "Brick",
+    "Good",
+    "no",
+    "Repair",
+    "https://p.example/1",
+    "ok"
+   ],
+   [
+    "2",
+    "P2",
+    "P3",
+    "80",
+    "",
+    "East",
+    "",
+    "",
+    "",
+    "",
+    "Paint",
+    "",
+    ""
+   ],
+   [
+    "",
+    "P3",
+    "P4",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   [
+    "3",
+    "P4",
+    "P5",
+    "x"
+   ],
+   [
+    "",
+    "",
+    ""
+   ]
+  ]
+ },
+ {
+  "tab": "Quotations",
+  "rows": [
+   [
+    "Vendor",
+    "Quotation date",
+    "Wall type",
+    "Length quoted (m)",
+    "Total amount (Rs)",
+    "GST included?",
+    "Validity (days)",
+    "Completion time (days)",
+    "Quotation file link",
+    "Remarks"
+   ],
+   [
+    "Wall Co",
+    "22-Oct-2026",
+    "Precast",
+    "500",
+    "12,50,000",
+    "Yes",
+    "30",
+    "45.5",
+    "https://d.example/w1",
+    "best"
+   ],
+   [
+    "Other Wall",
+    "sometime in Nov",
+    "Brick",
+    "",
+    "",
+    "",
+    "-0.4",
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "23-Oct-2026"
+   ],
+   [
+    "Third",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ]
+  ]
+ },
+ {
+  "tab": "Summary",
+  "rows": [
+   [
+    "never read"
+   ]
+  ]
+ }
+]

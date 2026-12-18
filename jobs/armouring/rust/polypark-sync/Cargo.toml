@@ -1,0 +1,15 @@
+[package]
+name = "armouring-polypark-sync"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+job_base.workspace = true
+armouring_common.workspace = true
+anyhow.workspace = true
+chrono.workspace = true
+regex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+sha2 = "0.11"

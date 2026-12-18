@@ -1,0 +1,75 @@
+[
+ {
+  "tab": "Gate Master",
+  "rows": [
+   [
+    "Gate",
+    "Name"
+   ],
+   [
+    "G1",
+    "Foundation"
+   ]
+  ]
+ },
+ {
+  "tab": "Tracker",
+  "rows": [
+   [
+    "Activity ID",
+    "Gate",
+    "Activity / milestone",
+    "Area",
+    "Contractor / Vendor",
+    "Delay / Blocker Reason",
+    "Next Action Due",
+    "Source Ref",
+    "Status",
+    "Responsible Person"
+   ],
+   [
+    "B-1",
+    "Gate 1",
+    "Piling",
+    "Bay A",
+    "L&T",
+    "",
+    "12-Dec-2026",
+    "Ref 1",
+    "Completed",
+    "Praveen"
+   ],
+   [
+    "MTG-5",
+    "",
+    "Meeting item",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "On hold",
+    "Praveen"
+   ]
+  ]
+ },
+ {
+  "tab": "Items Required",
+  "rows": [
+   [
+    "Item ID",
+    "Item / service",
+    "Related Activity ID",
+    "Suggested type & specification (Claude – to confirm)",
+    "Vendor / Source"
+   ],
+   [
+    "IT-1",
+    "Crane hire",
+    "B-1",
+    "20T",
+    "ABC Cranes"
+   ]
+  ]
+ }
+]

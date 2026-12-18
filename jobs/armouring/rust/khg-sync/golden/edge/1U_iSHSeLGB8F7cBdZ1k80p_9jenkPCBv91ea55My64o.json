@@ -1,0 +1,117 @@
+[
+ {
+  "tab": "Tracker",
+  "rows": [
+   [
+    "Activity ID",
+    "Activity / Milestone",
+    "Status"
+   ],
+   [
+    "G1-01",
+    "Gate from the id only",
+    "done"
+   ],
+   [
+    "2026",
+    "Number id",
+    "on hold"
+   ]
+  ]
+ },
+ {
+  "tab": "Activities",
+  "rows": [
+   [
+    "Activity ID",
+    "Activity / Milestone"
+   ],
+   [
+    "LF1",
+    "never read: Tracker comes first"
+   ]
+  ]
+ },
+ {
+  "tab": "Requirements",
+  "rows": [
+   [
+    "Item / service",
+    "Activity ID"
+   ],
+   [
+    "First of the two tabs",
+    "G1-01"
+   ]
+  ]
+ },
+ {
+  "tab": "Items Required",
+  "rows": [
+   [
+    "Item / Requirement"
+   ],
+   [
+    "never read"
+   ]
+  ]
+ },
+ {
+  "tab": "Cage Work",
+  "rows": [
+   [
+    "Cage ID",
+    "Status",
+    "Responsible Person"
+   ],
+   [
+    "M",
+    "DONE",
+    "Not found"
+   ],
+   [
+    "MTG-9",
+    "done",
+    "Edge Person"
+   ],
+   [
+    "c",
+    "",
+    ""
+   ]
+  ]
+ },
+ {
+  "tab": "Meeting Updates",
+  "rows": []
+ },
+ {
+  "tab": "Daily Entries",
+  "rows": [
+   [
+    "Date",
+    "Activity ID",
+    "Material / service",
+    "Quantity",
+    "Unit",
+    "Rate Rs per unit"
+   ],
+   [
+    "1.2.2026",
+    "G1-01",
+    "Soil",
+    "1",
+    "trip",
+    "2"
+   ],
+   [
+    "x",
+    "G1-01",
+    "Soil",
+    "1",
+    "trip",
+    "2"
+   ]
+  ]
+ }
+]

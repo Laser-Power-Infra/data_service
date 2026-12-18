@@ -1,0 +1,4125 @@
+// Tables per Armouring_5_Dashboard_Flow_and_Rules.md (Rev 3).
+// No enums, except Role (user, 15-Dec-26): allowed values are String columns + CHECK constraints in the migration SQL.
+// Never `prisma db push`. Schema changes go through migration files only.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+  // .ts import extensions so prisma/seed.ts runs on plain Node 24 (type stripping), no tsx.
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ── Auth ────────────────────────────────────────────────────────────────
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique // stored lowercased
+  name         String?
+  passwordHash String?   @map("password_hash") // null for Google-only accounts
+  role         Role      @default(viewer) // lib/access/roles.ts ROLE_DEFS (admin = MD's rights on Club & Run)
+  machine      String? // operator / inspection: the one machine the assistant answers for (c5_machine.machine)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  lastLoginAt  DateTime? @map("last_login_at") @db.Timestamptz
+  factoryRights String[] @default([]) @map("factory_rights") // Factory tab: what this user may enter (lib/factory/rights.ts)
+  factoryCustom Boolean  @default(false) @map("factory_custom") // false = rights follow the role's default
+  image        String? // Google profile picture, saved at each Google sign-in
+  lastProvider String?   @map("last_provider") // how they last signed in: google | credentials
+  pages        PageAccess[]
+  deliveryChanges DeliveryChange[]
+
+  @@map("users")
+}
+
+/// The roles (lib/access/roles.ts ROLE_DEFS keeps their labels and permissions; keep the two lists equal).
+enum Role {
+  admin
+  director
+  costing
+  quotation
+  technical
+  tender
+  enquiry
+  developer
+  asset
+  projects
+  accounts
+  audit
+  cards
+  capgoods
+  logistics
+  user
+  viewer
+  planner
+  plant
+  operator
+  inspection
+}
+
+/// Page access (user, 15-Dec-26): the pages of lib/access/pages.ts one user may open, and change when `write`. Set on /dev/access.
+model PageAccess {
+  userId    String   @map("user_id")
+  page      String
+  write     Boolean  @default(false)
+  updatedBy String   @default("") @map("updated_by")
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, page])
+  @@map("page_access")
+}
+
+// Production Cards folder access (MD 12-Dec-26): the parts (lib/cards/parts/defaults.ts PART keys, "*" = all) each
+// person sees after signing in with his / her own email ID. Changed by the MD from the app; changes in card_access_log.
+model CardAccess {
+  email     String   @id // lowercased
+  name      String
+  parts     String[] @default([])
+  /// Plan vs Actual: machines this person enters reasons for ("*" = all, section head).
+  pvaMachines String[] @default([]) @map("pva_machines")
+  note      String   @default("")
+  updatedBy String   @map("updated_by")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("card_access")
+}
+
+model CardAccessLog {
+  id       Int      @id @default(autoincrement())
+  email    String
+  oldParts String[] @default([]) @map("old_parts")
+  newParts String[] @default([]) @map("new_parts")
+  oldMachines String[] @default([]) @map("old_machines")
+  newMachines String[] @default([]) @map("new_machines")
+  by       String
+  at       DateTime @default(now()) @db.Timestamptz
+
+  @@index([email, at])
+  @@map("card_access_log")
+}
+
+/// Plan vs Actual (MD 12-Dec-26, PROVISIONAL): a supervisor's reason for a planned line not met.
+model PvaReason {
+  id        Int      @id @default(autoincrement())
+  plant     String
+  day       String
+  shift     String
+  machine   String
+  prodOrder String   @map("prod_order")
+  stage     String
+  reason    String
+  remark    String   @default("")
+  enteredBy String   @map("entered_by")
+  enteredAt DateTime @default(now()) @map("entered_at") @db.Timestamptz
+
+  @@unique([plant, day, machine, prodOrder, stage], map: "pva_reasons_line_key")
+  @@map("pva_reasons")
+}
+
+/// Plan vs Actual entry reopened after the limit (section head / MD), logged.
+model PvaReopen {
+  id      Int      @id @default(autoincrement())
+  plant   String
+  day     String
+  shift   String
+  machine String
+  until   DateTime @db.Timestamptz
+  by      String
+  note    String   @default("")
+  at      DateTime @default(now()) @db.Timestamptz
+
+  @@index([plant, day], map: "pva_reopens_day_idx")
+  @@map("pva_reopens")
+}
+
+// ── Operational (md §4, §7.5, §8) ───────────────────────────────────────
+model Setting {
+  key         String   @id
+  value       Json
+  description String?
+  updatedBy   String?  @map("updated_by")
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("settings")
+}
+
+model RefreshLog {
+  id          BigInt    @id @default(autoincrement())
+  job         String
+  source      String
+  startedAt   DateTime  @map("started_at") @db.Timestamptz
+  finishedAt  DateTime? @map("finished_at") @db.Timestamptz
+  rows        Int?
+  status      String // CHECK: running | ok | error | skipped
+  error       String?
+  triggeredBy String?   @map("triggered_by")
+
+  @@index([source, startedAt])
+  @@map("refresh_log")
+}
+
+model Alert {
+  id              BigInt    @id @default(autoincrement())
+  rule            String
+  machineCode     String    @map("machine_code")
+  message         String
+  payload         Json?
+  firstSeen       DateTime  @default(now()) @map("first_seen") @db.Timestamptz
+  lastSeen        DateTime  @default(now()) @map("last_seen") @db.Timestamptz
+  sentAt          DateTime? @map("sent_at") @db.Timestamptz
+  resolvedAt      DateTime? @map("resolved_at") @db.Timestamptz
+  escalationLevel Int       @default(0) @map("escalation_level")
+
+  // Partial unique (rule, machine_code) WHERE resolved_at IS NULL lives in the migration SQL.
+  @@map("alerts")
+}
+
+// "ARMOURING NO- 5" (production entries), "AR005" (ERP) -> "ARM5"
+model MachineAlias {
+  alias       String @id
+  machineCode String @map("machine_code")
+
+  @@map("machine_alias")
+}
+
+// ── SFG dashboard sources (md §3) ───────────────────────────────────────
+model OrderLine {
+  prodOrder     String   @map("prod_order")
+  stage         String
+  sfgItem       String   @map("sfg_item")
+  customer      String?
+  cable         String?
+  coresPerCable Float?   @map("cores_per_cable")
+  orderedQty    Float    @map("ordered_qty")
+  doneQty       Float    @map("done_qty")
+  qtyUnit       String   @map("qty_unit") // CHECK: CORE_KM | CABLE_KM
+  approved      Boolean?
+  loadedAt      DateTime @default(now()) @map("loaded_at") @db.Timestamptz
+
+  @@id([prodOrder, stage, sfgItem])
+  @@map("order_lines")
+}
+
+model ProductionEntry {
+  id           String   @id
+  machineRaw   String   @map("machine_raw")
+  machineCode  String   @map("machine_code")
+  prodOrderRaw String?  @map("prod_order_raw") // may hold two order numbers
+  prodOrders   String[] @default([]) @map("prod_orders")
+  cable        String?
+  drumNo       String?  @map("drum_no")
+  qtyM         Float    @map("qty_m")
+  enteredAt    DateTime @map("entered_at") @db.Timestamptz
+  enteredBy    String?  @map("entered_by")
+  shiftDay     DateTime @map("shift_day") @db.Date
+  shift        String // CHECK: DAY | NIGHT
+  isDuplicate  Boolean  @default(false) @map("is_duplicate") // same drum twice on one machine
+  loadedAt     DateTime @default(now()) @map("loaded_at") @db.Timestamptz
+
+  @@index([machineCode, shiftDay])
+  @@map("production_entries")
+}
+
+model MenPosted {
+  date     DateTime @db.Date
+  shift    String
+  empCode  String   @map("emp_code")
+  costCode String   @map("cost_code")
+  name     String?
+  loadedAt DateTime @default(now()) @map("loaded_at") @db.Timestamptz
+
+  @@id([date, shift, empCode, costCode])
+  @@map("men_posted")
+}
+
+// N.D. batches are dropped by the loader (md §7.1), never stored.
+model Stock {
+  id       BigInt    @id @default(autoincrement())
+  itemCode String    @map("item_code")
+  item     String?
+  batch    String?
+  godown   String?
+  qty      Float
+  mfgDate  DateTime? @map("mfg_date") @db.Date
+  isDead   Boolean   @default(false) @map("is_dead")
+  loadedAt DateTime  @default(now()) @map("loaded_at") @db.Timestamptz
+
+  @@index([itemCode])
+  @@map("stock")
+}
+
+// ── Google Sheets sources (md §3) ───────────────────────────────────────
+model SfgUnconsumed {
+  id           BigInt   @id @default(autoincrement())
+  prodOrder    String   @map("prod_order")
+  stage        String
+  prevStage    String?  @map("prev_stage")
+  item         String?
+  customer     String?
+  unconsumedKm Float    @map("unconsumed_km")
+  loadedAt     DateTime @default(now()) @map("loaded_at") @db.Timestamptz
+
+  @@index([stage])
+  @@map("sfg_unconsumed")
+}
+
+model PlanJob {
+  machineCode  String    @map("machine_code")
+  rowNo        Int       @map("row_no")
+  planDate     DateTime? @map("plan_date") @db.Date
+  cableItem    String?   @map("cable_item")
+  armourType   String?   @map("armour_type")
+  armourSize   String?   @map("armour_size")
+  cableLengthM Float?    @map("cable_length_m")
+  priority     Int?
+  markComplete Boolean   @default(false) @map("mark_complete")
+  loadedAt     DateTime  @default(now()) @map("loaded_at") @db.Timestamptz
+
+  @@id([machineCode, rowNo])
+  @@map("plan_jobs")
+}
+
+model Lot {
+  lotNo         String   @id @map("lot_no")
+  machineCode   String   @map("machine_code")
+  cableItem     String?  @map("cable_item")
+  armourType    String?  @map("armour_type")
+  armourSize    String?  @map("armour_size")
+  bobbinsNeeded Int      @map("bobbins_needed")
+  bobbinsWound  Int      @default(0) @map("bobbins_wound")
+  approved      Boolean  @default(false)
+  completed     Boolean  @default(false)
+  priority      Int?
+  prodOrders    String[] @default([]) @map("prod_orders") // production order nos found on the lot's row and its plan row
+  loadedAt      DateTime @default(now()) @map("loaded_at") @db.Timestamptz
+
+  @@map("lots")
+}
+
+model BobbinLog {
+  date            DateTime @db.Date
+  shift           String
+  bobbinNo        String   @map("bobbin_no")
+  offTime         String   @map("off_time") // HH:MM as entered
+  spoolingMachine String?  @map("spooling_machine")
+  operator        String?
+  lotNo           String?  @map("lot_no")
+  item            String?
+  turns           Int?
+  outerDiaMm      Float?   @map("outer_dia_mm")
+  lengthM         Float?   @map("length_m")
+  weightKg        Float?   @map("weight_kg")
+  loadedAt        DateTime @default(now()) @map("loaded_at") @db.Timestamptz
+
+  @@id([date, shift, bobbinNo, offTime])
+  @@map("bobbin_log")
+}
+
+model BobbinStatus {
+  date     DateTime @db.Date
+  state    String // loaded, filled, empty, badly wound, workshop, broken
+  item     String   @default("")
+  count    Int
+  loadedAt DateTime @default(now()) @map("loaded_at") @db.Timestamptz
+
+  @@id([date, state, item])
+  @@map("bobbin_status")
+}
+
+model BobbinsOwned {
+  fromDate DateTime @id @map("from_date") @db.Date
+  owned    Int
+  loadedAt DateTime @default(now()) @map("loaded_at") @db.Timestamptz
+
+  @@map("bobbins_owned")
+}
+
+/// Daily bobbin count check from Bobbin Status G:J: bobbins counted vs owned that day (documentation.md, source `owned`).
+model BobbinCountCheck {
+  date         DateTime @id @db.Date
+  totalCounted Int?     @map("total_counted")
+  owned        Int?
+  difference   Int?
+  loadedAt     DateTime @default(now()) @map("loaded_at") @db.Timestamptz
+
+  @@map("bobbin_count_check")
+}
+
+model MachineSpeed {
+  machineCode String   @id @map("machine_code")
+  stage       String?
+  kmPerDay    Float    @map("km_per_day")
+  daysPerWeek Int?     @map("days_per_week")
+  loadedAt    DateTime @default(now()) @map("loaded_at") @db.Timestamptz
+
+  @@map("machine_speeds")
+}
+
+model MachineDaily {
+  machineCode  String   @id @map("machine_code")
+  name         String?
+  erpCostCode  String?  @map("erp_cost_code")
+  mustRun      Boolean  @default(false) @map("must_run")
+  shiftsPerDay Int?     @map("shifts_per_day")
+  menPerShift  Int?     @map("men_per_shift")
+  loadedAt     DateTime @default(now()) @map("loaded_at") @db.Timestamptz
+
+  @@map("machine_daily")
+}
+
+// ── KGP cards (docs/KGP_4_Cards_Build_Spec.md) ──────────────────────────
+// Every issue is kept. One data table per card; each row points at its issue.
+model CardIssue {
+  id          Int       @id @default(autoincrement())
+  version     String // as written in the sheet's Version column; it has no year, so it is unique only with d0
+  issueDate   DateTime  @map("issue_date") @db.Date
+  rev         Int
+  d0          DateTime  @db.Date // first day of the card
+  loadedAt    DateTime  @default(now()) @map("loaded_at") @db.Timestamptz
+  s8PulledAt  String?   @map("s8_pulled_at") // issues built in the app: time of the SFG pull they were built from
+  notPlanned  String[]  @default([]) @map("not_planned") // orders / items the build could not plan, with the reason
+  prevIssueId   Int?    @map("prev_issue_id") // the issue this one replaces (Card 3 guide v4, section 2)
+  issueNote     String  @default("") @map("issue_note") // the text the issuer writes for this version
+  issuedBy      String? @map("issued_by") // who asked for this version: user email, or "MCP <email>" (versions are made only on request)
+  review        Boolean @default(false) // true until the issue is confirmed: prints the review mark
+  checks        Json?   // Card No. 3 cover: lot run order check, extruder capacity check, proposed stock limits, SFG data as of
+  rosterName    String? @map("roster_name") // title of the roster sheet Card 2 was built from
+  labourProblem String? @map("labour_problem") // why Card 2 could not be built, if so
+  drumProblem   String? @map("drum_problem") // why Cards 3 and 4 could not be built, if so
+  fingerprint   String? // hash of what was built: a scheduled run stores no new revision when it is unchanged
+  cardNo        Int?      @unique @map("card_no") // Card 1 guide v4: "Production Card No. n"; null on issues before v4
+  cardName      String?   @map("card_name") // the name the issuer gave this version (user, 11-Dec-26); printed instead of "Production Card No. n"
+  periodEnd     DateTime? @map("period_end") @db.Date // last day with a planned job
+  rulesVersion  Int?      @map("rules_version") // card1_rules version the plan used
+  bottleneck    String? // slowest step: the candidate machine with the most machine-days of work
+  halts         Json?   // [{ machine, day, note }]: off days with a note, e.g. the Sioplas kV changeover (no job line)
+  frozen        Json? // what the card pages would otherwise read live, as at the build: { r2, men, readAt }; null = read live (issues before 01-Dec-26)
+  snapshotId    Int?    @map("snapshot_id") // source_snapshots row the card was planned from; null = before 01-Dec-26 or imported
+
+  plan         CardPlan[]
+  labour       CardLabour[]
+  spareMen     CardSpareMen[]
+  drumNeed     CardDrumNeed[]
+  drumAssembly CardDrumAssembly[]
+  drumStock    CardDrumStock[]
+  notPlannedRows CardNotPlanned[]
+  toConfirm      CardToConfirm[]
+  notPlanned5    Card5NotPlanned[]
+  toConfirm5     Card5ToConfirm[]
+
+  @@unique([version, d0])
+  @@unique([issueDate, rev])
+  @@map("card_issues")
+}
+
+// Card 1: one planned job per machine per day.
+model CardPlan {
+  id         Int       @id @default(autoincrement())
+  issueId    Int       @map("issue_id")
+  issue      CardIssue @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  rowNo      Int       @map("row_no") // the tab's row order = the order jobs run in
+  day        DateTime  @db.Date
+  process    String
+  machine    String
+  prodOrder  String    @map("prod_order")
+  mc         String
+  partyCable String    @map("party_cable")
+  lot        String
+  qty        Float
+  unit       String
+  sizeCore   String    @map("size_core")
+  material   String
+  feed       String
+  feedStatus String    @map("feed_status") // CHECK: ok | drum | wait | halt
+  job        String
+  drumNote   String?   @map("drum_note") // ACSR: drums needed from the yard that day
+  materials  Json      @default("[]") // [{material, kg}] for the raw-material tables
+  timeUsed   Float     @default(0) @map("time_used") // share of the machine day used (qty / rate)
+  // The 8 cards (guides v1, 26-Nov-26, section 2); null / empty on issues built before them.
+  customer   String? // party short name
+  cable      String? // cable text
+  jobSpec    String?   @map("job_spec") // job without the change suffix
+  change     Boolean   @default(false) // armour differs from the previous armouring job
+  feeds      Json      @default("[]") // [{item, source, fromMachine, firstDay, lastDay, stockQty, unit, drumCode, drumName, drumMetres}]
+  labels     Json      @default("[]") // Card No. 3 row labels: Compound change, Strip change, Day shift only, n shifts, FG drums…, Priority · MD …
+
+  @@index([issueId, rowNo])
+  @@map("card_plan")
+}
+
+// Card 1 cover: orders not planned, with the reason.
+model CardNotPlanned {
+  id        Int       @id @default(autoincrement())
+  issueId   Int       @map("issue_id")
+  issue     CardIssue @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  seq       Int
+  orderText String    @map("order_text")
+  reason    String
+
+  @@index([issueId, seq])
+  @@map("card_not_planned")
+}
+
+// Card 1 cover: values to confirm (rule notes and blanks found while building).
+model CardToConfirm {
+  id      Int       @id @default(autoincrement())
+  issueId Int       @map("issue_id")
+  issue   CardIssue @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  seq     Int
+  text    String
+
+  @@index([issueId, seq])
+  @@map("card_to_confirm")
+}
+
+// The 8 cards: orders not planned, grouped by customer + lot + reason code (guide 1, section 3).
+model Card5NotPlanned {
+  id         Int       @id @default(autoincrement())
+  issueId    Int       @map("issue_id")
+  issue      CardIssue @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  seq        Int
+  customer   String
+  orders     String
+  lot        String
+  reasonCode String?   @map("reason_code") // one code of c5_reason_code; null = none fits ("to confirm")
+  crQty      Float?    @map("cr_qty") // BALANCE_MISMATCH: Club & Run pending km
+  sfgQty     Float?    @map("sfg_qty")
+
+  @@index([issueId, seq])
+  @@map("card5_not_planned")
+}
+
+// The 8 cards: values to confirm, from c5_to_confirm plus the autoToConfirm rules.
+model Card5ToConfirm {
+  id        Int       @id @default(autoincrement())
+  issueId   Int       @map("issue_id")
+  issue     CardIssue @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  seq       Int
+  machine   String
+  orderRef  String    @map("order_ref")
+  field     String
+  valueUsed String    @map("value_used")
+  who       String
+
+  @@index([issueId, seq])
+  @@map("card5_to_confirm")
+}
+
+// ── The 8 cards' rules (kgp_cards_v5_rules.json, R2), replaced whole on each new version ──
+model C5Section {
+  seq     Int      @id
+  section String   @unique
+  groups  String[]
+  cardNo  Int      @map("card_no")
+  fileKey String   @map("file_key")
+  // Card No. 2 templates (v5.1): card title, the head the section card is for, the shift supervisors who act on it.
+  title       String @default("")
+  head        String @default("")
+  supervisors String @default("")
+
+  @@map("c5_section")
+}
+
+model C5Machine {
+  seq              Int      @id
+  machine          String   @unique
+  grp              String
+  section          String
+  shift            String
+  feedFromIfNoJobs String[] @map("feed_from_if_no_jobs")
+  inspection       String? // checklist variant of its inspection card (Card No. 2); null = no inspection card
+
+  @@map("c5_machine")
+}
+
+model C5MachineRate {
+  id        Int    @id @default(autoincrement())
+  machine   String
+  seq       Int
+  condition String
+  value     String
+  unit      String
+
+  @@map("c5_machine_rate")
+}
+
+// feedSources, actionLabels, pageLabels, loadStatus, cardFormat, colours and the version, keyed "<kind>:<code>".
+model C5Label {
+  key   String @id
+  label String
+
+  @@map("c5_label")
+}
+
+model C5ActionOwner {
+  action String @id
+  who    String
+
+  @@map("c5_action_owner")
+}
+
+model C5ReasonCode {
+  code  String @id
+  label String
+
+  @@map("c5_reason_code")
+}
+
+model C5ToConfirm {
+  seq       Int    @id
+  machine   String
+  orderRef  String @map("order_ref")
+  field     String
+  valueUsed String @map("value_used")
+  who       String
+
+  @@map("c5_to_confirm")
+}
+
+model C5OrderReason {
+  prodOrder  String  @id @map("prod_order")
+  reasonCode String  @map("reason_code")
+  stagesText String? @map("stages_text")
+
+  @@map("c5_order_reason")
+}
+
+// Card 1 rules of the MD (card1_rules_v4.json). Each change is a new version; old versions are kept.
+model Card1Rules {
+  version Int      @id
+  rules   Json
+  by      String // user email, "MCP <email>" or the seed file
+  why     String
+  changes Json     @default("[]") // [{path, old, new}]
+  at      DateTime @default(now()) @db.Timestamptz
+
+  @@map("card1_rules")
+}
+
+// Card 2: operator and helpers per machine per shift.
+model CardLabour {
+  id        Int       @id @default(autoincrement())
+  issueId   Int       @map("issue_id")
+  issue     CardIssue @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  rowNo     Int       @map("row_no")
+  day       DateTime  @db.Date
+  shift     String // CHECK: Day | Night
+  machine   String
+  operator  String?
+  helpers   String[]  @default([])
+  menNeeded Int       @map("men_needed")
+  menGiven  Int       @map("men_given")
+  note      String?
+
+  @@index([issueId, rowNo])
+  @@map("card_labour")
+}
+
+// Card 2: men on duty but not on a machine.
+model CardSpareMen {
+  issueId Int       @map("issue_id")
+  issue   CardIssue @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  day     DateTime  @db.Date
+  shift   String // CHECK: Day | Night
+  men     String[]  @default([])
+
+  @@id([issueId, day, shift])
+  @@map("card_spare_men")
+}
+
+// Card 3: finished-goods drums needed per order.
+model CardDrumNeed {
+  id          Int       @id @default(autoincrement())
+  issueId     Int       @map("issue_id")
+  issue       CardIssue @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  rowNo       Int       @map("row_no")
+  usedOn      DateTime  @map("used_on") @db.Date
+  readyBy     DateTime  @map("ready_by") @db.Date
+  late        Boolean   @default(false)
+  drumSize    String    @map("drum_size")
+  drumCode    String?   @map("drum_code") // RM Drum code; null on issues built before 24-Nov-26, and on an order with no drum size
+  drumsNeeded Int       @map("drums_needed")
+  fromStock   Int       @map("from_stock")
+  toAssemble  Int       @map("to_assemble")
+  prodOrder   String    @map("prod_order")
+  partyCable  String    @map("party_cable")
+  lot         String
+  note        String?
+
+  @@index([issueId, rowNo])
+  @@map("card_drum_need")
+}
+
+// Card 4: drums to assemble per day.
+model CardDrumAssembly {
+  id            Int       @id @default(autoincrement())
+  issueId       Int       @map("issue_id")
+  issue         CardIssue @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  rowNo         Int       @map("row_no")
+  assembleBy    DateTime  @map("assemble_by") @db.Date
+  was           DateTime? @db.Date // the date it should have been ready, when late
+  drumSize      String    @map("drum_size")
+  drumCode      String?   @map("drum_code") // null on issues built before 24-Nov-26
+  drums         Int
+  flangesNeeded Int       @map("flanges_needed")
+  flangesFrom   String    @map("flanges_from")
+  prodOrder     String    @map("prod_order")
+  partyCable    String    @map("party_cable")
+  lot           String
+  usedOn        DateTime  @map("used_on") @db.Date
+
+  @@index([issueId, rowNo])
+  @@map("card_drum_assembly")
+}
+
+// Cards 3 and 4: drum and flange stock as it was at that issue, so an old card keeps its figures.
+model CardDrumStock {
+  issueId    Int       @map("issue_id")
+  issue      CardIssue @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  drumCode   String    @map("drum_code") // S7 A; issues built before 24-Nov-26 hold the size key here
+  drumSize   String    @map("drum_size")
+  drums      Int?
+  flangesKgp Int?      @map("flanges_kgp")
+  flangesPp  Int?      @map("flanges_pp")
+
+  @@id([issueId, drumCode])
+  @@map("card_drum_stock")
+}
+
+// ── Card 1 sources (docs/final guide for card 1.md, section 3) ───────────
+// Replaced whole on every sync. The guide's Lot / Order / OrderLine are Kgp* here: Lot and OrderLine
+// already belong to the Armouring 5 dashboard. The guide's CardJob is CardPlan above.
+// No foreign keys between them: an order line may name an order Club & Run does not list.
+// Every input the planner reads, as one sync read it (Deepak 01-Dec-26, Part 3): the planner's tables plus SFG's raw
+// PD/Done records, ED running totals and split lines of the Kharagpur orders. A sync that reads the same data again only
+// moves last_seen_at, so the data in force at any past time is the newest row with taken_at <= that time.
+model SourceSnapshot {
+  id          Int      @id @default(autoincrement())
+  takenAt     DateTime @default(now()) @map("taken_at") @db.Timestamptz // first sync that read this data
+  lastSeenAt  DateTime @default(now()) @map("last_seen_at") @db.Timestamptz // last sync that read the same data
+  trigger     String // CHECK: sync | card
+  sfgPulledAt String?  @map("sfg_pulled_at") // SFG load time, "yyyy-mm-dd hh:mm IST"
+  fingerprint String // sha256 of data
+  data        Json // { tables, inputs, ed, splits }
+
+  @@index([takenAt])
+  @@map("source_snapshots")
+}
+
+// SFG manual PD/Done edits, found by comparing each sync with the snapshot before it: SFG itself keeps only the latest value.
+model SfgInputChange {
+  id        BigInt   @id @default(autoincrement())
+  lineId    String   @map("line_id") // SFG line key: order || MC || BOM || item
+  updatedAt String?  @map("updated_at") // SFG's own time of the edit (plant time)
+  updatedBy String?  @map("updated_by")
+  oldDone   String?  @map("old_done")
+  newDone   String?  @map("new_done")
+  oldPd     String?  @map("old_pd")
+  newPd     String?  @map("new_pd")
+  seenAt    DateTime @default(now()) @map("seen_at") @db.Timestamptz // sync that found it
+  snapshotId Int     @map("snapshot_id")
+
+  @@index([lineId])
+  @@map("sfg_input_changes")
+}
+
+model SyncRun {
+  id         Int      @id @default(autoincrement())
+  source     String
+  tab        String
+  at         DateTime @default(now()) @db.Timestamptz
+  rows       Int
+  ok         Boolean
+  s8PulledAt String?  @map("s8_pulled_at")
+
+  @@map("sync_runs")
+}
+
+model KgpLot {
+  lotNo        String  @id @map("lot_no")
+  runOrder     Float   @map("run_order") // decimal: MD lots 25.1–25.4 run between 25 and 26 (MD 08-Dec-26)
+  approvedByMd Boolean @map("approved_by_md")
+  // The rest of the Club & Run Lots tab, stored as is for display.
+  whatClubbed              String?   @map("what_clubbed")
+  created                  DateTime? @db.Date
+  orders                   Int?
+  balanceKm                Float?    @map("balance_km")
+  conductorPendingCoreKm   Float?    @map("conductor_pending_core_km")
+  insulationPendingCoreKm  Float?    @map("insulation_pending_core_km")
+  sentToPlant              Boolean?  @map("sent_to_plant")
+  status                   String?
+  remarks                  String?
+
+  @@map("kgp_lots")
+}
+
+model KgpOrder {
+  prodOrder     String  @id @map("prod_order")
+  mcNo          String? @map("mc_no")
+  party         String?
+  cable         String?
+  sizeSqmm      Float?  @map("size_sqmm")
+  cores         Float?
+  insulation    String?
+  lotNo         String? @map("lot_no")
+  runOrderInLot Float?  @map("run_order_in_lot")
+  supplyFrom    String? @map("supply_from")
+  // The rest of the Club & Run Orders tab, stored as is for display. Never plan from these balances (rules).
+  armour            String?
+  orderDate         DateTime? @map("order_date") @db.Date
+  approved          String?
+  conductorBalCoreKm  Float?  @map("conductor_bal_core_km")
+  insulationBalCoreKm Float?  @map("insulation_bal_core_km")
+  layingBalKm       Float?    @map("laying_bal_km")
+  innerBalKm        Float?    @map("inner_bal_km")
+  armouringBalKm    Float?    @map("armouring_bal_km")
+  finishBalKm       Float?    @map("finish_bal_km")
+  pendingFrom       String?   @map("pending_from")
+  remarks           String?
+  suggestedLot      String?   @map("suggested_lot")
+  toConfirm         Json?     @map("to_confirm") // SFG balances far from ours, kept until the MD accepts them
+  onHold            Boolean   @default(false) @map("on_hold") // MD: held, not to be lotted now
+  urgent            Boolean   @default(false) // MD: urgent, may join a running lot (CR-G-40)
+  customerDate      DateTime? @map("customer_date") @db.Date
+  promisedOn        DateTime? @map("promised_on") @db.Date // FG ready date given when the MD decided
+  addedAt           DateTime? @map("added_at") @db.Timestamptz // when the sync added it; null = came from the sheet
+  mdComplete        String[]  @default([]) @map("md_complete") // CR-B-08: stages the MD marked Complete (CONDUCTOR … FINISH); kept across syncs
+
+  @@map("kgp_orders")
+}
+
+// Every change to a Club & Run lot or order (plan of 23-Nov, Part 1.3).
+model ClubChange {
+  id       BigInt   @id @default(autoincrement())
+  at       DateTime @default(now()) @db.Timestamptz
+  by       String // user email, "MCP <email>" or "sync"
+  tbl      String // CHECK: lot | order
+  key      String // lot no or production order
+  field    String
+  oldValue String?  @map("old_value")
+  newValue String?  @map("new_value")
+
+  @@index([tbl, key])
+  @@map("club_changes")
+}
+
+model KgpOrderLine {
+  id        Int     @id @default(autoincrement())
+  prodOrder String  @map("prod_order")
+  fgType    String? @map("fg_type")
+  stage     String
+  sfgCode   String  @map("sfg_code")
+  sfgItem   String  @map("sfg_item")
+  netQty    Float   @map("net_qty")
+  doneQty   Float   @map("done_qty")
+  balance   Float
+  scope     String?
+  sfgBom    String? @map("sfg_bom")
+  fgItemCode String? @map("fg_item_code") // S8 Order lines N
+  contractNo String? @map("contract_no") // S8 Order lines Q
+  sfgLevel4  String?   @map("sfg_level4") // SFG_LEVEL_4_NAME: 7 STRAND / 37 STRAND / SHAPED / COMPACT
+  pulledAt   DateTime? @map("pulled_at") @db.Timestamptz // time of the SFG pull
+
+  @@unique([prodOrder, stage, sfgCode])
+  @@map("kgp_order_lines")
+}
+
+// Card 1 guide, drum source update of 24-Nov-26: the FG drum of each production order, from the RAW MATERIALS
+// REQUIREMENT sheet (contract + FG item). An order with no drum there has no row. Used by Cards 1, 3 and 4.
+model RaccoonDrum {
+  prodOrder  String @id @map("prod_order")
+  contractNo String @map("contract_no") // S8 Order lines Q
+  drumCode   String @map("drum_code") // RM AR
+  drumSize   String @map("drum_size") // RM AS, normalised
+  drumKm     Float  @map("drum_km") // RM AO ÷ 1000
+
+  @@map("raccoon_drums")
+}
+
+model BomLine {
+  id           Int    @id @default(autoincrement())
+  sfgBom       String @map("sfg_bom")
+  lineNo       Float  @map("line_no")
+  materialCode String @map("material_code")
+  material     String
+  kgPerKm      Float  @map("kg_per_km")
+
+  @@unique([sfgBom, lineNo])
+  @@map("bom_lines")
+}
+
+model RmStock {
+  itemCode       String @id @map("item_code")
+  item           String
+  qtyForPlanning Float  @map("qty_for_planning")
+
+  @@map("rm_stock")
+}
+
+model MachineMen {
+  machine      String  @id
+  menPerShift  Int?    @map("men_per_shift")
+  mustRunDaily Boolean @map("must_run_daily")
+
+  @@map("machine_men")
+}
+
+model MdRules {
+  id        Int      @id @default(autoincrement())
+  code      String? // the rule's own number, e.g. CR-B-04; a replacement keeps the code of the rule it replaces
+  topic     String // the rule's title
+  rule      String // MD sir's wording, as given
+  summary   String? // written by the agent(reframed)
+  details   Json? // the rest of the rule as given: section, rule_type, condition, on_fail, message_on_fail ...
+  givenOn   DateTime @map("given_on") @db.Date
+  newRuleId Int?     @map("new_rule_id") // set on an old rule: the rule that replaced it
+  newRule   MdRules?  @relation("OldToNew", fields: [newRuleId], references: [id])
+  oldRules  MdRules[] @relation("OldToNew") // the rules this one replaced
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz // set by delete_rule: the rule is kept but no longer in force
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([topic])
+  @@index([code])
+  @@map("md_rules")
+}
+// Expected FG ready date of each order, one snapshot a day: the plan view shows how far it moved since the day before.
+model ClubEta {
+  day       DateTime  @db.Date
+  prodOrder String    @map("prod_order")
+  fgReady   DateTime? @map("fg_ready") @db.Date
+  estimated Boolean   @default(false)
+
+  @@id([day, prodOrder])
+  @@map("club_eta")
+}
+
+// In-app assistant: every question asked, what it matched (null = unanswered, the MD's ask-admin list), and the view used.
+model AssistantLog {
+  id       BigInt   @id @default(autoincrement())
+  at       DateTime @default(now()) @db.Timestamptz
+  userId   String   @map("user_id")
+  role     String
+  path     String
+  issueId  Int?     @map("issue_id")
+  machine  String?
+  question String
+  matched  String? // question id from lib/assistant/questions.ts
+  view     String? // CHECK: issued | live | rule
+  source   String // CHECK: text | voice | button
+  lang     String?
+  // AI mode only (matched = "ai"): what the answer cost, for the monthly cap.
+  inputTokens  Int?    @map("input_tokens")
+  outputTokens Int?    @map("output_tokens")
+  costUsd      Float?  @map("cost_usd")
+
+  @@index([at])
+  @@index([userId, source, at])
+  @@map("assistant_log")
+}
+
+// Developer feedback from any user (assistant concept §6). Only approved items are the developer's backlog.
+model Feedback {
+  id         Int       @id @default(autoincrement())
+  at         DateTime  @default(now()) @db.Timestamptz
+  userId     String    @map("user_id")
+  role       String
+  kind       String // CHECK: bug | change | feature
+  path       String
+  issueId    Int?      @map("issue_id")
+  machine    String?
+  text       String
+  expected   String?
+  actual     String?
+  needsMd    Boolean   @default(false) @map("needs_md") // rule or card-format request: a change request only after the MD's yes
+  status     String    @default("new") // CHECK: new | need_detail | rejected | merged | approved | in_progress | in_test | released
+  mergedInto Int?      @map("merged_into") // duplicate of this item
+  merged     Feedback?  @relation("Merge", fields: [mergedInto], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  duplicates Feedback[] @relation("Merge")
+  priority   String? // CHECK: high | medium | low (set on approval)
+  target     DateTime? @db.Date
+  reason     String? // why rejected, or what detail is needed
+  decidedBy  String?   @map("decided_by")
+  decidedAt  DateTime? @map("decided_at") @db.Timestamptz
+
+  @@index([status])
+  @@index([userId])
+  @@map("feedback")
+}
+
+// ── Dhulagori plant (demo) ──────────────────────────────────────────────
+// Dhulagori's own tables (MD 01-Dec-26: separate plant). Nothing here is read by a Kharagpur page, and no Kharagpur table is used for Dhulagori.
+/// ERP (master): production receipts per day, godown and item, from STK_MOVEMENT_FY (TNATURE = PROD, received > 0).
+/// Kharagpur godowns are never stored.
+model DgErpProd {
+  id         Int      @id @default(autoincrement())
+  day        DateTime @db.Date
+  godownCode String   @map("godown_code")
+  godownName String   @map("godown_name")
+  itemCode   String   @map("item_code")
+  itemName   String   @map("item_name")
+  itemNature String?  @map("item_nature")
+  itemGroup  String?  @map("item_group") // item master L3
+  um         String?
+  qty        Float
+  txnCount   Int      @map("txn_count")
+
+  @@index([godownCode, day])
+  @@map("dhulagori_erp_prod")
+}
+
+/// Grid (cross-check only): one production entry from the shop-floor app. Kharagpur plants are never stored.
+model DgGridProd {
+  id          String   @id
+  day         DateTime @db.Date
+  plantCode   String   @map("plant_code")
+  plantName   String?  @map("plant_name")
+  machineCode String?  @map("machine_code")
+  machineName String   @map("machine_name")
+  machineType String?  @map("machine_type")
+  itemCode    String?  @map("item_code")
+  itemName    String?  @map("item_name")
+  um          String?
+  qtyM        Float    @map("qty_m")
+
+  @@index([machineName, day])
+  @@map("dhulagori_grid_prod")
+}
+
+model DgSyncRun {
+  id         Int       @id @default(autoincrement())
+  source     String // ERP | GRID
+  startedAt  DateTime  @default(now()) @map("started_at") @db.Timestamptz
+  finishedAt DateTime? @map("finished_at") @db.Timestamptz
+  rows       Int?
+  ok         Boolean   @default(false)
+  error      String?
+
+  @@map("dhulagori_sync_runs")
+}
+
+/// The MD's confirmation of one machine's capacity. Append-only: the latest row for a machine is in force.
+model DgMachineConfirm {
+  id          Int      @id @default(autoincrement())
+  machine     String // ERP godown code
+  um          String
+  confirmed   Boolean // false = confirmation withdrawn
+  figures     Json // the estimate as shown when confirmed
+  note        String? // the MD's reason
+  value       Float? // the MD's capacity per working day, in `um`; replaces the ERP estimate while this row is in force
+  basis       String? // normal | best | custom | entered (entered = by hand, ERP had not enough data)
+  by          String
+  at          DateTime @default(now()) @db.Timestamptz
+
+  @@index([machine, um, at])
+  @@map("dhulagori_machine_confirms")
+}
+
+/// Dhulagori rule set. Starts empty. Never edited in place: every change is a new version with its reason.
+model DgRule {
+  id        Int      @id @default(autoincrement())
+  ruleNo    Int      @map("rule_no")
+  version   Int
+  text      String
+  reason    String
+  status    String // ACTIVE | DELETED
+  by        String
+  at        DateTime @default(now()) @db.Timestamptz
+
+  @@unique([ruleNo, version])
+  @@map("dhulagori_rules")
+}
+
+/// How the capacity estimate is worked out. Append-only: the latest row is in force; none = the defaults (6 months, 20 days, median).
+model DgCapacitySetting {
+  id      Int      @id @default(autoincrement())
+  months  Int // length of the window
+  minDays Int      @map("min_days") // under this many working days = not enough data
+  basis   String // what "normal" means: average | median | best
+  reason  String
+  by      String
+  at      DateTime @default(now()) @db.Timestamptz
+
+  @@map("dhulagori_capacity_settings")
+}
+
+/// One demo card version: the cards exactly as the data stood when the MD asked for it. Never made automatically.
+model DgCardVersion {
+  id      Int      @id @default(autoincrement())
+  version Int      @unique
+  note    String?
+  data    Json
+  by      String
+  at      DateTime @default(now()) @db.Timestamptz
+
+  @@map("dhulagori_card_versions")
+}
+
+// ── Factory (build plan of 07-Dec-26) ───────────────────────────────────
+
+/// A drawing or datasheet, linked automatically to every order whose FG item code or Club & Run cable matches.
+/// Only the link is kept (Drive, SharePoint…): the file stays where it is.
+model FactoryDrawing {
+  id         Int      @id @default(autoincrement())
+  title      String
+  url        String
+  matchKind  String   @map("match_kind") // CHECK: fg_item | cable
+  matchValue String   @map("match_value")
+  addedBy    String   @map("added_by")
+  addedAt    DateTime @default(now()) @map("added_at") @db.Timestamptz
+
+  @@index([matchKind, matchValue])
+  @@map("factory_drawings")
+}
+
+/// Every change made on the Factory screens: who, when, what (as club_changes does for Club & Run).
+model FactoryChange {
+  id       BigInt   @id @default(autoincrement())
+  at       DateTime @default(now()) @db.Timestamptz
+  by       String
+  tbl      String // the table changed, e.g. drawing
+  key      String // the row's id
+  action   String // CHECK: add | remove | edit
+  detail   Json?
+
+  @@index([tbl, key])
+  @@map("factory_changes")
+}
+
+/// One order-copy mail read from the order mailbox (phase 1b). Read-only copy of what the mail said; the mail itself
+/// stays in Gmail. status: read = fields extracted; waiting = not read yet (no AI key or month's AI limit reached);
+/// failed = could not be read (error says why).
+model OrderMail {
+  id          Int       @id @default(autoincrement())
+  gmailId     String    @unique @map("gmail_id")
+  threadId    String    @map("thread_id")
+  receivedAt  DateTime  @map("received_at") @db.Timestamptz
+  sender      String
+  subject     String
+  attachments Json // [{ name, mimeType, size }]
+  fields      Json? // what the order copy says: PO no., contract no., party, items
+  status      String // CHECK: read | waiting | failed
+  error       String?
+  costUsd     Float?    @map("cost_usd")
+  readAt      DateTime  @default(now()) @map("read_at") @db.Timestamptz
+  links       OrderMailLink[]
+
+  @@index([receivedAt])
+  @@map("order_mails")
+}
+
+/// An order-copy mail traced to a production order, with the key it was matched on. by = "job" for an automatic
+/// match (redone on every sync), or the email of the person who linked it by hand (kept).
+model OrderMailLink {
+  id        Int       @id @default(autoincrement())
+  mailId    Int       @map("mail_id")
+  mail      OrderMail @relation(fields: [mailId], references: [id], onDelete: Cascade)
+  prodOrder String    @map("prod_order")
+  matchedOn String    @map("matched_on") // CHECK: contract | party_size | person
+  key       String
+  by        String
+  at        DateTime  @default(now()) @db.Timestamptz
+
+  @@unique([mailId, prodOrder])
+  @@index([prodOrder])
+  @@map("order_mail_links")
+}
+
+/// Phase 1c: the sales chain of each ordered item, copied from the ERP through the SFG Data API (read-only). Every table
+/// below is a snapshot: a sync replaces it whole. One row per open contract line (oracle_open_contract / oracle_bal_mc_ag_contract).
+model SalesContractLine {
+  contractNo    String    @map("contract_no")
+  slno          Int
+  contractDate  DateTime? @map("contract_date") @db.Date
+  accCode       String?   @map("acc_code")
+  party         String?
+  poNo          String?   @map("po_no") // party's PO / LOA no. (PARTYREFNO)
+  poDate        DateTime? @map("po_date") @db.Date
+  enquiryNo     String?   @map("enquiry_no")
+  enquiryDate   DateTime? @map("enquiry_date") @db.Date
+  quotationNo   String?   @map("quotation_no")
+  quotationDate DateTime? @map("quotation_date") @db.Date
+  tenderNo      String?   @map("tender_no")
+  owner         String? // marketing person (EMP_NAME)
+  itemCode      String    @map("item_code")
+  itemName      String?   @map("item_name")
+  um            String?
+  qtyOrdered    Float     @map("qty_ordered") // NET_QTYORDER
+  qtyOffered    Float     @map("qty_offered") // INSPO_QTY
+  qtyInspected  Float     @map("qty_inspected") // INSPE_QTY
+  qtyDi         Float     @map("qty_di") // DIDM_QTY
+  qtyBilled     Float     @map("qty_billed")
+  rate          Float?
+  rateType      String?   @map("rate_type") // FIRM | VARIABLE
+  pvType        String?   @map("pv_type") // PV_CAL_TYPE
+  pvDays        Int?      @map("pv_days")
+  pvBaseDate    String?   @map("pv_base_date") // as written in the ERP, e.g. "01-01-2025" or "APRIL 2023"
+  pvCircular    String?   @map("pv_circular")
+  pvRateBasis   String?   @map("pv_rate_basis") // RATE_BASIS_PV
+  deliveryTerms String?   @map("delivery_terms")
+  planSchedule  String?   @map("plan_schedule") // ORDER_PLAN_SCH, e.g. "30-SEP-24-1500,31-OCT-24-200"
+  validUpto     DateTime? @map("valid_upto") @db.Date
+  ld            String?
+  pulledAt      DateTime  @map("pulled_at") @db.Timestamptz
+
+  @@id([contractNo, slno])
+  @@index([poNo])
+  @@index([itemCode])
+  @@map("sales_contract_lines")
+}
+
+/// Marketing contract (MC, the sales order) lines: oracle_open_mc.
+model SalesMcLine {
+  mcNo         String    @map("mc_no")
+  slno         Int
+  contractNo   String?   @map("contract_no")
+  itemCode     String    @map("item_code")
+  itemName     String?   @map("item_name")
+  qty          Float
+  qtyOffered   Float     @map("qty_offered")
+  qtyInspected Float     @map("qty_inspected")
+  qtyDi        Float     @map("qty_di")
+  qtyBilled    Float     @map("qty_billed")
+  stock        Float // finished stock booked to this MC (MC_STOCK)
+  pulledAt     DateTime  @map("pulled_at") @db.Timestamptz
+
+  @@id([mcNo, slno])
+  @@index([contractNo])
+  @@map("sales_mc_lines")
+}
+
+/// Production order → MC → contract, per FG item: oracle_prod_ord_ag_open_mc (one row per distinct link).
+model SalesProdOrder {
+  prodOrder  String   @map("prod_order")
+  mcNo       String   @map("mc_no")
+  contractNo String   @map("contract_no") // "" when the ERP has none
+  fgItemCode String   @map("fg_item_code")
+  pulledAt   DateTime @map("pulled_at") @db.Timestamptz
+
+  @@id([prodOrder, mcNo, contractNo, fgItemCode])
+  @@index([contractNo, fgItemCode])
+  @@map("sales_prod_orders")
+}
+
+/// Inspection offers (calls) with quantity still to inspect: oracle_balance_insp_ag_offer.
+model SalesOffer {
+  offerNo      String    @map("offer_no")
+  slno         Int
+  offerDate    DateTime? @map("offer_date") @db.Date
+  proposeDate  DateTime? @map("propose_date") @db.Date // INSP_PROPOSE_DATE
+  mcNo         String?   @map("mc_no")
+  contractNo   String?   @map("contract_no")
+  contractSlno Int?      @map("contract_slno")
+  itemCode     String    @map("item_code")
+  qtyOffered   Float     @map("qty_offered")
+  qtyInspected Float     @map("qty_inspected")
+  qtyBalance   Float     @map("qty_balance")
+  pulledAt     DateTime  @map("pulled_at") @db.Timestamptz
+
+  @@id([offerNo, slno])
+  @@index([contractNo, contractSlno])
+  @@map("sales_offers")
+}
+
+/// Requests to offer an item for inspection, entered in the SFG dashboard: request_for_offer.
+model SalesOfferRequest {
+  reqId       String    @id @map("req_id")
+  mcNo        String    @map("mc_no")
+  mcSlno      Int       @map("mc_slno")
+  itemCode    String    @map("item_code")
+  qty         Float
+  proposeDate DateTime? @map("propose_date") @db.Date
+  requestedBy String?   @map("requested_by")
+  requestedAt DateTime? @map("requested_at") @db.Timestamptz
+  pulledAt    DateTime  @map("pulled_at") @db.Timestamptz
+
+  @@index([mcNo])
+  @@map("sales_offer_requests")
+}
+
+/// Inspected quantity still waiting for its DI: oracle_balance_di_ag_ic.
+model SalesInspection {
+  inspectionNo   String    @map("inspection_no")
+  slno           Int
+  inspectionDate DateTime? @map("inspection_date") @db.Date
+  offerNo        String?   @map("offer_no")
+  mcNo           String?   @map("mc_no")
+  itemCode       String    @map("item_code")
+  qty            Float
+  qtyDiPending   Float     @map("qty_di_pending")
+  pulledAt       DateTime  @map("pulled_at") @db.Timestamptz
+
+  @@id([inspectionNo, slno])
+  @@index([mcNo])
+  @@map("sales_inspections")
+}
+
+model SalesSyncRun {
+  id         Int       @id @default(autoincrement())
+  startedAt  DateTime  @default(now()) @map("started_at") @db.Timestamptz
+  finishedAt DateTime? @map("finished_at") @db.Timestamptz
+  rows       Json? // rows per table
+  ok         Boolean   @default(false)
+  error      String?
+
+  @@map("sales_sync_runs")
+}
+
+/// Phase 2: one photo taken at a factory entry point. The file is in Vercel Blob (private); only its path is kept here.
+model FactoryPhoto {
+  id         Int      @id @default(autoincrement())
+  point      String // CHECK: material_external | material_inhouse | steel_bobbin
+  blobPath   String   @map("blob_path")
+  name       String
+  mimeType   String   @map("mime_type")
+  size       Int
+  takenBy    String   @map("taken_by")
+  takenAt    DateTime @default(now()) @map("taken_at") @db.Timestamptz
+  /// What OCR read from the photos of one entry (the same for every photo of it), and its cost.
+  ocr        Json?
+  ocrCostUsd Float?   @map("ocr_cost_usd")
+  receiptId  Int?     @map("receipt_id")
+  receipt    MaterialReceipt? @relation(fields: [receiptId], references: [id], onDelete: SetNull)
+  coilId     Int?     @map("coil_id")
+  coil       SteelCoil? @relation(fields: [coilId], references: [id], onDelete: SetNull)
+
+  @@index([point, takenAt])
+  @@map("factory_photos")
+}
+
+/// Phase 2: material received at the cable plant, as checked and saved by a person (OCR only drafts it).
+model MaterialReceipt {
+  id       Int      @id @default(autoincrement())
+  source   String // CHECK: intercompany | bought | inhouse
+  party    String // supplier, sister company or in-house unit
+  docNo    String   @map("doc_no") // invoice, challan or transfer slip no.
+  docDate  DateTime? @map("doc_date") @db.Date
+  note     String?
+  savedBy  String   @map("saved_by")
+  savedAt  DateTime @default(now()) @map("saved_at") @db.Timestamptz
+  lines    MaterialReceiptLine[]
+  photos   FactoryPhoto[]
+
+  @@index([savedAt])
+  @@map("material_receipts")
+}
+
+model MaterialReceiptLine {
+  id        Int     @id @default(autoincrement())
+  receiptId Int     @map("receipt_id")
+  receipt   MaterialReceipt @relation(fields: [receiptId], references: [id], onDelete: Cascade)
+  seq       Int
+  itemText  String  @map("item_text") // as written on the document
+  itemCode  String? @map("item_code") // matched item; null = not linked yet
+  linkedBy  String? @map("linked_by") // how itemCode was set: "code" | "name" | a person's email
+  qty       Float?
+  unit      String?
+  weightKg  Float?  @map("weight_kg")
+  lotNo     String? @map("lot_no") // coil, lot or batch no.
+  drumCode  String? @map("drum_code")
+
+  @@index([itemCode])
+  @@map("material_receipt_lines")
+}
+
+/// Phase 2: a steel armour coil issued to spooling, and the bobbins wound from it.
+model SteelCoil {
+  id       Int      @id @default(autoincrement())
+  coilNo   String   @map("coil_no")
+  heatNo   String?  @map("heat_no")
+  weightKg Float?   @map("weight_kg")
+  itemText String?  @map("item_text") // strip / wire size as on the tag
+  savedBy  String   @map("saved_by")
+  savedAt  DateTime @default(now()) @map("saved_at") @db.Timestamptz
+  bobbins  CoilBobbin[]
+  photos   FactoryPhoto[]
+
+  @@index([coilNo])
+  @@map("steel_coils")
+}
+
+model CoilBobbin {
+  id       Int     @id @default(autoincrement())
+  coilId   Int     @map("coil_id")
+  coil     SteelCoil @relation(fields: [coilId], references: [id], onDelete: Cascade)
+  bobbinNo String  @map("bobbin_no")
+  weightKg Float?  @map("weight_kg")
+  /// Lot of the bobbin's latest Bobbin Log row, found automatically when saved; null = not in the bobbin log yet.
+  lotNo    String? @map("lot_no")
+
+  @@unique([coilId, bobbinNo])
+  @@index([bobbinNo])
+  @@map("coil_bobbins")
+}
+
+/// Phase 2: the ERP item master (PPT_ITEM_MAST), copied for matching what a document says to an item code.
+model FactoryItem {
+  code     String   @id
+  name     String
+  unit     String?
+  grp      String?
+  syncedAt DateTime @default(now()) @map("synced_at") @db.Timestamptz
+
+  @@map("factory_items")
+}
+
+/// Phase 3: the IS scale of sampling, per standard and edition (IS 7098-1 / IS 1554-1, Appendix A Table 9). Editable by
+/// an admin, so a new edition is loaded without a rebuild.
+model IsSampling {
+  standard String
+  edition  String
+  lotFrom  Int    @map("lot_from") // drums in the lot, from
+  lotTo    Int?   @map("lot_to") // to; null = and above
+  sample   Int // drums to sample
+  accept   Int // defectives allowed
+
+  @@id([standard, edition, lotFrom])
+  @@map("is_sampling")
+}
+
+/// Phase 3: one acceptance check on the cut sample of a stage's output. limit null = given per lot (from the drawing / GTP).
+model IsCheck {
+  id       Int     @id @default(autoincrement())
+  standard String
+  edition  String
+  stage    String // conductor | insulation | inner | armouring | outer | testing
+  name     String
+  unit     String?
+  kind     String // CHECK: min | max | ok   (value ≥ limit, value ≤ limit, or pass/fail)
+  limit    Float?
+  onlyFor  String? @map("only_for") // XLPE | PVC: the check applies to that insulation only
+  note     String?
+  seq      Int     @default(0)
+  active   Boolean @default(true)
+
+  @@index([standard, edition, stage])
+  @@map("is_checks")
+}
+
+/// Phase 3: sampling of one Club & Run lot at one stage. The drums to cut are picked at random when it starts.
+model StageLot {
+  id        Int      @id @default(autoincrement())
+  lotNo     String   @map("lot_no")
+  stage     String
+  standard  String
+  edition   String
+  drums     Int // N
+  sample    Int // n
+  accept    Int // defectives allowed
+  picked    Int[] // drum numbers (1..N) picked at random
+  limits    Json     @default("{}") // { checkId: limit } for checks whose limit is given per lot
+  startedBy String   @map("started_by")
+  startedAt DateTime @default(now()) @map("started_at") @db.Timestamptz
+  samples   CutSample[]
+
+  @@unique([lotNo, stage])
+  @@map("stage_lots")
+}
+
+/// Phase 3: one reading of one check on one picked drum, with the limit and edition it was judged against.
+model CutSample {
+  id         Int      @id @default(autoincrement())
+  stageLotId Int      @map("stage_lot_id")
+  stageLot   StageLot @relation(fields: [stageLotId], references: [id], onDelete: Cascade)
+  drumNo     Int      @map("drum_no")
+  checkId    Int      @map("check_id")
+  checkName  String   @map("check_name")
+  value      Float? // null for a pass/fail check
+  ok         Boolean? // the pass/fail check's result as entered
+  limit      Float?
+  kind       String
+  pass       Boolean
+  edition    String
+  by         String
+  at         DateTime @default(now()) @db.Timestamptz
+
+  @@unique([stageLotId, drumNo, checkId])
+  @@map("cut_samples")
+}
+
+/// MC and DI mails: requests for an MC (manufacturing clearance) or a DI, their approvals (a DI needs finance and marketing),
+/// and the reply giving the MC no., read from the
+/// order mailbox (all sales / marketing mail is forwarded there). Read-only towards Gmail; no AI: contract, MC and
+/// production order nos are found by the ERP's own number formats.
+model McMail {
+  id          Int      @id @default(autoincrement())
+  gmailId     String   @unique @map("gmail_id")
+  threadId    String   @map("thread_id")
+  receivedAt  DateTime @map("received_at") @db.Timestamptz
+  sender      String
+  subject     String
+  topic       String   @default("mc") // CHECK: mc | di (DI = dispatch instruction request)
+  kind        String // CHECK: request | approval | finance_approval | marketing_approval | mc_reply | other
+  contractNos String[] @default([]) @map("contract_nos")
+  offerNos    String[] @default([]) @map("offer_nos")
+  inspectionNos String[] @default([]) @map("inspection_nos")
+  mcNos       String[] @default([]) @map("mc_nos")
+  prodOrders  String[] @default([]) @map("prod_orders")
+  snippet     String? // the first lines of the mail, for a person to check the reading
+  readAt      DateTime @default(now()) @map("read_at") @db.Timestamptz
+
+  @@index([threadId])
+  @@index([receivedAt])
+  @@map("mc_mails")
+}
+
+/// Invoices (sale bills) with the freight order (FO) and dispatch (transporter, LR, truck) of each line, from the
+/// "LASER MFG SALE BILL" Google Sheet (also the source of the tender app's supply history). Read-only towards the sheet.
+/// Only lines of contracts this app holds are kept; a sync replaces the table.
+model SaleBillLine {
+  id          Int       @id @default(autoincrement())
+  billNo      String    @map("bill_no")
+  billDate    DateTime? @map("bill_date") @db.Date
+  contractNo  String    @map("contract_no")
+  itemCode    String    @map("item_code")
+  itemName    String?   @map("item_name")
+  um          String?
+  qty         Float?
+  amount      Float?
+  poNo        String?   @map("po_no")
+  foNo        String?   @map("fo_no")
+  transporter String?
+  lrNo        String?   @map("lr_no")
+  lrDate      DateTime? @map("lr_date") @db.Date
+  truckNo     String?   @map("truck_no")
+  toPlace     String?   @map("to_place")
+  freightRate Float?    @map("freight_rate") // UNIT_FREIGHT_RATE of the FO
+  freightBasis String?  @map("freight_basis")
+  pulledAt    DateTime  @map("pulled_at") @db.Timestamptz
+
+  @@index([contractNo, itemCode])
+  @@index([foNo])
+  @@map("sale_bill_lines")
+}
+
+/// The BOM fixed at MC stage for each contract item: a non-chain (MRP) BOM, with its drum and packing length, from the
+/// RAW MATERIAL REQUIREMENT sheet through the SFG Data API (load_bom_data). Only contracts this app holds; a sync replaces it.
+model McBom {
+  contractNo String   @map("contract_no")
+  itemCode   String   @map("item_code")
+  bomId      String   @map("bom_id") // non-chain BOM
+  drumCode   String?  @map("drum_code")
+  drumName   String?  @map("drum_name")
+  packingM   Float?   @map("packing_m")
+  pulledAt   DateTime @map("pulled_at") @db.Timestamptz
+
+  @@id([contractNo, itemCode])
+  @@map("mc_boms")
+}
+
+/// A change seen between two syncs in the BOM fixed at MC stage: field = bom | drum | packing. Kept for good.
+model McBomChange {
+  id         Int      @id @default(autoincrement())
+  contractNo String   @map("contract_no")
+  itemCode   String   @map("item_code")
+  field      String // CHECK: bom | drum | packing
+  oldValue   String?  @map("old_value")
+  newValue   String?  @map("new_value")
+  at         DateTime @default(now()) @db.Timestamptz
+
+  @@index([contractNo, itemCode])
+  @@map("mc_bom_changes")
+}
+
+/// The chain (production) BOM predefined for each non-chain (MRP) BOM: load_mrp_prod_bom. A sync replaces it.
+model BomChainMap {
+  mrpBom  String @map("mrp_bom")
+  prodBom String @map("prod_bom")
+
+  @@id([mrpBom, prodBom])
+  @@index([prodBom])
+  @@map("bom_chain_map")
+}
+
+/// The raw materials of each non-chain BOM fixed at MC stage, per unit of the finished item (BOM_RM_MASTER).
+model NonChainBomLine {
+  bomId        String @map("bom_id")
+  lineNo       Float  @map("line_no")
+  materialCode String @map("material_code")
+  material     String
+  qty          Float
+  um           String?
+
+  @@id([bomId, lineNo])
+  @@map("non_chain_bom_lines")
+}
+
+/// FIFO price layers of each raw material / consumable: the year's opening stock, then every day's receipts from outside
+/// the item's own flow (purchase GRNI, in-house make PROD, other plant ILTR, returns, adjustments), with their value.
+/// From STK_OPENING_FY and STK_MOVEMENT_FY (SFG Data API). Only items used in this plant's BOMs. A sync replaces it.
+model RmLayer {
+  itemCode String   @map("item_code")
+  day      DateTime @db.Date
+  seq      Int // opening = 0, then receipts in date order
+  qty      Float
+  value    Float
+
+  @@id([itemCode, seq])
+  @@map("rm_layers")
+}
+
+/// What left the stock of each item per day (consumed in production, sold, sent to the other plant): FIFO uses up
+/// the layers in this order. Moves between godowns and machines are not counted.
+model RmOut {
+  itemCode String   @map("item_code")
+  day      DateTime @db.Date
+  qty      Float
+
+  @@id([itemCode, day])
+  @@map("rm_out")
+}
+
+/// The RM cost of one production stage (an SFG line of a production order), fixed at the FIFO price as on the day the
+/// stage's production started. Written once, when the stage is first seen started; never recomputed.
+model StageCost {
+  prodOrder   String   @map("prod_order")
+  sfgCode     String   @map("sfg_code")
+  stage       String
+  sfgBom      String?  @map("sfg_bom")
+  startedOn   DateTime @map("started_on") @db.Date
+  startedFrom String   @map("started_from") // CHECK: done_change | commitment (first_seen allowed by the check, not written)
+  perUnit     Float    @map("per_unit") // RM cost per unit of the SFG
+  materials   Json // [{ code, name, qtyPerUnit, rate, amount, priced }]
+  fixedAt     DateTime @default(now()) @map("fixed_at") @db.Timestamptz
+
+  @@id([prodOrder, sfgCode])
+  @@map("stage_costs")
+}
+
+/// A person's call on whether a contract line may be offered for inspection in part (Offers to raise). No row = by order value.
+model OfferPartChoice {
+  contractNo String   @map("contract_no")
+  slno       Int
+  choice     String // CHECK: yes | no
+  setBy      String   @map("set_by")
+  setAt      DateTime @default(now()) @map("set_at") @db.Timestamptz
+
+  @@id([contractNo, slno])
+  @@map("offer_part_choices")
+}
+
+/// Per contract line on Offers to raise: inspection required (default, no row) or waived.
+model OfferLineInspection {
+  contractNo String   @map("contract_no")
+  slno       Int
+  inspection String // CHECK: waived
+  setBy      String   @map("set_by")
+  setAt      DateTime @default(now()) @map("set_at") @db.Timestamptz
+
+  @@id([contractNo, slno])
+  @@map("offer_line_inspection")
+}
+
+/// An inspection offer raised from this app (the ERP stays read-only): counted against the line until the ERP copy shows it.
+model OfferEntry {
+  id         Int       @id @default(autoincrement())
+  contractNo String    @map("contract_no")
+  slno       Int
+  mcNo       String?   @map("mc_no")
+  itemCode   String    @map("item_code")
+  qty        Float
+  offerDate  DateTime  @map("offer_date") @db.Date
+  stockFrom  String    @map("stock_from") // own | same item | same client | production
+  note       String?
+  raisedBy   String    @map("raised_by")
+  raisedAt   DateTime  @default(now()) @map("raised_at") @db.Timestamptz
+  cancelledAt DateTime? @map("cancelled_at") @db.Timestamptz
+  cancelledBy String?  @map("cancelled_by")
+
+  @@index([contractNo, slno])
+  @@map("offer_entries")
+}
+
+// Poly Park (Dhulagarh) conductor machine rules (MD, 09-Dec-26): one row per version. A change is always a new
+// version with the MD's approval date; old versions are kept (lib/dhulagori/conductor-rules.ts).
+model ConductorRuleSet {
+  version    Int      @id
+  rules      Json // [{machine, priority, item_type[], strands_min, strands_max, sqmm_min, sqmm_max, condition}]
+  tieBreaks  Json     @default("[]") @map("tie_breaks") // [{sqmm, order[], text}]
+  openPoints Json     @default("[]") @map("open_points") // points the MD still has to answer
+  approvedOn DateTime @map("approved_on") @db.Date
+  approvedBy String   @map("approved_by") // always "MD"
+  note       String   @default("")
+  savedBy    String   @map("saved_by")
+  savedAt    DateTime @default(now()) @map("saved_at") @db.Timestamptz
+
+  @@map("conductor_rule_sets")
+}
+
+// ── Business Flow – Phase A (Stage 0 Tender → 1 Enquiry → 2 Quotation → 3 Sales Contract) ──────────────────────────
+// Company-level tables (default schema only). The office-LAN sync (scripts/flow-sync.ts, lib/flow/store.ts) upserts
+// them by key: a changed field is written to flow_change_log, a row the source no longer gives is kept with gone_at set
+// (baseline rule 6: old data is never overwritten silently). Field names follow lib/flow/types.ts; dates are the
+// sources' yyyy-mm-dd text.
+
+/// Stage 0: ERP TENDER DUMP, with the Tender Executive Dashboard's own fields (written by that source only).
+model FlowTender {
+  tenderVrno          String    @id @map("tender_vrno")
+  tenderRefNo         String?   @map("tender_ref_no")
+  vrDate              String?   @map("vr_date")
+  utility             String?
+  customer            String?
+  description         String?
+  tenderType          String?   @map("tender_type")
+  dueDate             String?   @map("due_date")
+  bidSubmitted        String?   @map("bid_submitted")
+  minQtnLakh          Float?    @map("min_qtn_lakh")
+  maxQtnLakh          Float?    @map("max_qtn_lakh")
+  aiRelevance         String?   @map("ai_relevance")
+  approvals           Json? // { app, aps, apm }
+  assignedTo          String?   @map("assigned_to")
+  participation       String? // Pre | Post | Not participated
+  participationReason String?   @map("participation_reason")
+  result              Json? // { ourRank, l1, l2, competitors }
+  emd                 Json? // { emd, bg, utr }
+  won                 Boolean?
+  docketNo            String?   @map("docket_no") // tender dashboard → Stage 1 (ENQ docket)
+  contractNo          String?   @map("contract_no") // tender dashboard → Stage 3
+  loiPoNo             String?   @map("loi_po_no") // tender dashboard → Stage 3
+  ourValue            Float?    @map("our_value")
+  diffPct             Float?    @map("diff_pct") // our value vs L1, %
+  location            String?
+  value               Float?
+  deadline            String?
+  nextAction          String?   @map("next_action")
+  extra               Json? // the other tender dashboard columns, as given
+  inErp               Boolean   @default(false) @map("in_erp") // row given by TENDER DUMP
+  inDashboard         Boolean   @default(false) @map("in_dashboard") // row given by the Tender Executive Dashboard
+  firstSeenAt         DateTime  @default(now()) @map("first_seen_at") @db.Timestamptz
+  syncedAt            DateTime  @default(now()) @map("synced_at") @db.Timestamptz
+  changedAt           DateTime? @map("changed_at") @db.Timestamptz
+  goneAt              DateTime? @map("gone_at") @db.Timestamptz
+
+  @@index([tenderRefNo])
+  @@index([vrDate])
+  @@index([docketNo])
+  @@index([contractNo])
+  @@map("flow_tenders")
+}
+
+/// Stage 1: LASERPOWER ENQUIRY terminal (and enquiry mails), one row per docket.
+model FlowEnquiry {
+  docketNo       String    @id @map("docket_no")
+  enquiryDate    String?   @map("enquiry_date")
+  party          String?
+  utility        String?
+  quotationNo    String?   @map("quotation_no")
+  contractNo     String?   @map("contract_no")
+  lostOrScope    String?   @map("lost_or_scope")
+  quotationDate  String?   @map("quotation_date")
+  accountHolder  String?   @map("account_holder")
+  allocatedTo    String?   @map("allocated_to")
+  status         String?
+  emailId        String?   @map("email_id")
+  emailSubject   String?   @map("email_subject")
+  contactNo      String?   @map("contact_no")
+  reverseAuction Boolean?  @map("reverse_auction")
+  cvaValue       Float?    @map("cva_value")
+  type           String?
+  item           String?
+  tenderQty      Float?    @map("tender_qty")
+  priceBasis     String?   @map("price_basis")
+  alRate         Float?    @map("al_rate")
+  cuRate         Float?    @map("cu_rate")
+  tenderRefNo    String?   @map("tender_ref_no")
+  cvaText        String?   @map("cva_text") // CVA value as typed (laser-tender shows it as text, often several lines)
+  attachment     String?
+  alAlloyRate    Float?    @map("al_alloy_rate")
+  semiconRate    Float?    @map("semicon_rate")
+  xlpeRate       Float?    @map("xlpe_rate")
+  st2Rate        Float?    @map("st2_rate")
+  steelRate      Float?    @map("steel_rate")
+  fillerRate     Float?    @map("filler_rate")
+  source         String // terminal | mail
+  needsHuman     Boolean   @default(false) @map("needs_human")
+  needsHumanWhy  String?   @map("needs_human_why")
+  firstSeenAt    DateTime  @default(now()) @map("first_seen_at") @db.Timestamptz
+  syncedAt       DateTime  @default(now()) @map("synced_at") @db.Timestamptz
+  changedAt      DateTime? @map("changed_at") @db.Timestamptz
+  goneAt         DateTime? @map("gone_at") @db.Timestamptz
+
+  @@index([quotationNo])
+  @@index([contractNo])
+  @@index([tenderRefNo])
+  @@index([enquiryDate])
+  @@map("flow_enquiries")
+}
+
+/// Stage 2: ERP QTN DUMP lines.
+model FlowQuotationLine {
+  quotationNo   String    @map("quotation_no")
+  slno          Int
+  quotationDate String?   @map("quotation_date")
+  tenderVrno    String?   @map("tender_vrno")
+  enquiryNo     String?   @map("enquiry_no")
+  enquirySlno   Int?      @map("enquiry_slno")
+  accCode       String?   @map("acc_code")
+  client        String?
+  projectName   String?   @map("project_name")
+  itemCode      String?   @map("item_code")
+  itemName      String?   @map("item_name")
+  um            String?
+  qty           Float?
+  value         Float?
+  rate          Float?
+  staffCode     String?   @map("staff_code")
+  closed        String?
+  contractNo    String?   @map("contract_no")
+  contractQty   Float?    @map("contract_qty")
+  firstSeenAt   DateTime  @default(now()) @map("first_seen_at") @db.Timestamptz
+  syncedAt      DateTime  @default(now()) @map("synced_at") @db.Timestamptz
+  changedAt     DateTime? @map("changed_at") @db.Timestamptz
+  goneAt        DateTime? @map("gone_at") @db.Timestamptz
+
+  @@id([quotationNo, slno])
+  @@index([tenderVrno])
+  @@index([contractNo])
+  @@index([quotationDate])
+  @@map("flow_quotation_lines")
+}
+
+/// Stage 3: ERP CONT DUMP lines (history and closed lines; open lines' live progress is in sales_contract_lines).
+model FlowContractLine {
+  contractNo      String    @map("contract_no")
+  slno            Int
+  contractDate    String?   @map("contract_date")
+  customerCode    String?   @map("customer_code")
+  itemCode        String?   @map("item_code")
+  itemName        String?   @map("item_name")
+  partyOrderNo    String?   @map("party_order_no")
+  partyOrderDate  String?   @map("party_order_date")
+  quotationNo     String?   @map("quotation_no")
+  quotationSlno   Int?      @map("quotation_slno")
+  tenderVrno      String?   @map("tender_vrno")
+  um              String?
+  rate            Float?
+  contractQty     Float?    @map("contract_qty")
+  cancelledQty    Float?    @map("cancelled_qty")
+  invoiceQty      Float?    @map("invoice_qty")
+  mfgClearanceQty Float?    @map("mfg_clearance_qty")
+  balance         Float?
+  value           Float?
+  firstSeenAt     DateTime  @default(now()) @map("first_seen_at") @db.Timestamptz
+  syncedAt        DateTime  @default(now()) @map("synced_at") @db.Timestamptz
+  changedAt       DateTime? @map("changed_at") @db.Timestamptz
+  goneAt          DateTime? @map("gone_at") @db.Timestamptz
+
+  @@id([contractNo, slno])
+  @@index([quotationNo])
+  @@index([tenderVrno])
+  @@index([partyOrderNo])
+  @@index([contractDate])
+  @@map("flow_contract_lines")
+}
+
+/// Planned RM cost per contract item: Power BI Master Data "CONT EX 2" (HOME: TDR COST / WR COST / T VA % / W VA %;
+/// TVA: T VA % only). TDR COST = BOM qty × today's RM rate per unit; VA % = (sale rate incl. PV − cost) / cost, RM only.
+model FlowContractPlan {
+  contractNo      String    @map("contract_no")
+  slno            Int?
+  itemCode        String    @map("item_code")
+  todayRateCost   Float?    @map("today_rate_cost") // TDR COST, Rs per unit
+  workingRateCost Float?    @map("working_rate_cost") // WR COST, Rs per unit (null = not filled)
+  todayVaPct      Float?    @map("today_va_pct") // T VA %, in % (148 = 148 %)
+  workingVaPct    Float?    @map("working_va_pct") // W VA %, in %
+  saleRateIncPv   Float?    @map("sale_rate_inc_pv")
+  pvRate          Float?    @map("pv_rate")
+  source          String? // home | tva
+  firstSeenAt     DateTime  @default(now()) @map("first_seen_at") @db.Timestamptz
+  syncedAt        DateTime  @default(now()) @map("synced_at") @db.Timestamptz
+  changedAt       DateTime? @map("changed_at") @db.Timestamptz
+  goneAt          DateTime? @map("gone_at") @db.Timestamptz
+
+  @@id([contractNo, itemCode])
+  @@map("flow_contract_plans")
+}
+
+/// RM rate in force per material and date range: SFG Data API date_wise_rm_rate (Rs per material unit).
+model FlowRmRate {
+  itemCode    String    @map("item_code")
+  fromDate    String    @map("from_date") // yyyy-mm-dd
+  toDate      String?   @map("to_date")
+  rate        Float?
+  itemName    String?   @map("item_name")
+  firstSeenAt DateTime  @default(now()) @map("first_seen_at") @db.Timestamptz
+  syncedAt    DateTime  @default(now()) @map("synced_at") @db.Timestamptz
+  changedAt   DateTime? @map("changed_at") @db.Timestamptz
+  goneAt      DateTime? @map("gone_at") @db.Timestamptz
+
+  @@id([itemCode, fromDate])
+  @@map("flow_rm_rates")
+}
+
+/// Quotation-stage costing per enquiry item: CLAUDE COSTINGS "ITEM COSTING" (Claude's and Touhid's side; Touhid's approved).
+model FlowQuotedCost {
+  itemId      String    @id @map("item_id")
+  docket      String? // ENQ-21330 (no year suffix)
+  party       String?
+  quotationNo String?   @map("quotation_no")
+  itemCode    String?   @map("item_code")
+  itemName    String?   @map("item_name")
+  qtyKm       Float?    @map("qty_km")
+  category    String?
+  claude      Json? // { rmCostPerKm, exWorksPerKm, profitPct, freightPerKm, … }
+  touhid      Json?
+  firstSeenAt DateTime  @default(now()) @map("first_seen_at") @db.Timestamptz
+  syncedAt    DateTime  @default(now()) @map("synced_at") @db.Timestamptz
+  changedAt   DateTime? @map("changed_at") @db.Timestamptz
+  goneAt      DateTime? @map("gone_at") @db.Timestamptz
+
+  @@index([quotationNo])
+  @@index([docket])
+  @@map("flow_quoted_costs")
+}
+
+/// ERP staff master (EMP_MASTER, oracle_f0e2d745): quotation OUR_STAFF_MASTER_CODE → name.
+model FlowStaff {
+  staffCode   String    @id @map("staff_code")
+  name        String?
+  department  String?
+  designation String?
+  firstSeenAt DateTime  @default(now()) @map("first_seen_at") @db.Timestamptz
+  syncedAt    DateTime  @default(now()) @map("synced_at") @db.Timestamptz
+  changedAt   DateTime? @map("changed_at") @db.Timestamptz
+  goneAt      DateTime? @map("gone_at") @db.Timestamptz
+
+  @@map("flow_staff")
+}
+
+/// Mails per order document (Mail Documents – Mapping Guideline). Sender kept only for @laserpowerinfra.com, else "external".
+model FlowMailTrail {
+  mailKey     String    @id @map("mail_key") // key_type|order_key|link (or date|subject without a link)
+  orderKey    String    @map("order_key") // document no., upper-case, no spaces
+  keyType     String    @map("key_type") // CHECK: contract | mc | prod_order | quotation | docket | tender | offer | di | party_order | party
+  mailDate    String?   @map("mail_date")
+  subject     String?
+  sender      String?
+  docType     String?   @map("doc_type")
+  fileName    String?   @map("file_name")
+  status      String? // Original / Revised / Approved / Unapproved / Draft
+  link        String?
+  driveLink   String?   @map("drive_link")
+  source      String?
+  pulledAt    DateTime  @default(now()) @map("pulled_at") @db.Timestamptz
+  firstSeenAt DateTime  @default(now()) @map("first_seen_at") @db.Timestamptz
+  syncedAt    DateTime  @default(now()) @map("synced_at") @db.Timestamptz
+  changedAt   DateTime? @map("changed_at") @db.Timestamptz
+  goneAt      DateTime? @map("gone_at") @db.Timestamptz
+
+  @@index([orderKey])
+  @@map("flow_mail_trail")
+}
+
+/// One read of one source by the LAN sync. `problem` set = the read failed and the last good rows were kept.
+model FlowSyncRun {
+  id         Int       @id @default(autoincrement())
+  source     String
+  startedAt  DateTime  @default(now()) @map("started_at") @db.Timestamptz
+  finishedAt DateTime? @map("finished_at") @db.Timestamptz
+  rows       Int?
+  added      Int?
+  changed    Int?
+  gone       Int?
+  problem    String?
+
+  @@index([source, id])
+  @@map("flow_sync_runs")
+}
+
+/// Every change to a flow table: who, when, which row and field, old and new value, why (baseline rule 6).
+model FlowChangeLog {
+  id        Int      @id @default(autoincrement())
+  who       String
+  at        DateTime @default(now()) @map("changed_at") @db.Timestamptz
+  tableName String   @map("table_name")
+  rowKey    String   @map("row_key")
+  field     String
+  oldValue  String?  @map("old_value")
+  newValue  String?  @map("new_value")
+  why       String?
+
+  @@index([tableName, rowKey])
+  @@index([at])
+  @@map("flow_change_log")
+}
+
+/// Standard time, owner and escalation per stage (0 Tender + the 16 baseline stages). NULL = "MD to give".
+model FlowStageLimit {
+  stageNo      Int       @id @map("stage_no")
+  stageName    String    @map("stage_name")
+  standardDays Float?    @map("standard_days")
+  owner        String?
+  backupOwner  String?   @map("backup_owner")
+  hod          String?
+  escalateTo   String?   @map("escalate_to")
+  setBy        String?   @map("set_by")
+  setOn        DateTime? @map("set_on") @db.Timestamptz
+
+  @@map("flow_stage_limits")
+}
+
+/// One master-table tab of the Power BI Master Data sheet (lib/master/tabs.ts): the state of its last copy.
+model MasterSheetTab {
+  key       String    @id
+  tab       String
+  headers   Json // the sheet's header row at the last good copy
+  rows      Int       @default(0)
+  syncedAt  DateTime? @map("synced_at") @db.Timestamptz // last good copy
+  checkedAt DateTime  @default(now()) @map("checked_at") @db.Timestamptz // last attempt
+  problem   String? // last attempt failed: the last good rows were kept
+
+  @@map("master_sheet_tabs")
+}
+
+/// One row of a master-table tab, as the sheet has it: { header: value }, days as yyyy-mm-dd. Replaced as a whole per tab.
+model MasterSheetRow {
+  key   String
+  rowNo Int    @map("row_no") // the sheet's row number
+  data  Json
+
+  @@id([key, rowNo])
+  @@map("master_sheet_rows")
+}
+
+/// WhatsApp contacts by party and the company they relate to, imported from the party contact sheet (lib/master/contacts.ts).
+model MasterContact {
+  whatsappNo   String  @id @map("whatsapp_no") // digits with country code
+  partyCompany String? @map("party_company") // null: the sheet has no party for this contact
+  contactName  String  @map("contact_name") // as saved in WhatsApp
+  relation     String // LASER, GMD, OTHER
+  matchStatus  String? @map("match_status") // Confirmed, Likely, Verify (check before messaging)
+
+  @@map("master_contact")
+}
+
+/// The usage log (lib/access/usage.ts): sign-ins, page views and changes – who, when, which screen, what, old and new value.
+/// who = the user's name (else email), or "Claude (draft)" for changes made by Claude or a script.
+model UsageLog {
+  id       BigInt   @id @default(autoincrement())
+  at       DateTime @default(now()) @db.Timestamptz
+  userId   String?  @map("user_id")
+  email    String?
+  who      String
+  kind     String // CHECK: login | view | edit
+  screen   String // the page's path, e.g. /kgp/factory/offers
+  what     String? // the entity and key changed, e.g. setting:offer_rules
+  field    String?
+  oldValue String?  @map("old_value")
+  newValue String?  @map("new_value")
+
+  @@index([at])
+  @@index([email, at])
+  @@index([kind, at])
+  @@map("usage_log")
+}
+
+// ── Laser-tender (LASERPOWER ENQUIRY): enquiry → quotation ─────────────────────────────────────────────────────────
+// Copied as-is from Laser-Power-Infra/laser-tender prisma/schema.prisma (11-Dec-26), migration 20261211120000_laser_tender_enquiry.
+// Its User model / Role enum are not brought: only this app's users prevail (docs/order-chain-merge-base.md).
+// Views, sequences and functions (v_pending_dockets, next_docket_no(), …) live only in that migration's SQL.
+
+model SmartsheetTender {
+  id                            String   @id @default(uuid())
+  createdAt                     DateTime @default(now())
+  updatedAt                     DateTime @updatedAt
+  enquiryDate                   String?
+  partyName                     String?
+  docketNumber                  String?  @unique
+  utility                       String?
+  quotationNumber               String?
+  quotationDate                 String?
+  accountHolder                 String?
+  allocatedTo                   String?
+  status                        String?
+  reverseAuctionApplicable      String?
+  cvaValue                      String?
+  tenderPurchase                String?
+  attachmentUrl                 String?
+  proposedErpItemName           String?
+  proposedQty                   String?
+  priceBasis                    String?
+  aluminiumPrice                Float?
+  aluminiumAlloyPrice           Float?
+  copperTapePrice               Float?
+  extrudedSemiconductivePrice   Float?
+  htXlpePrice                   Float?
+  pvcTypeSt2Price               Float?
+  galvanisedSteelFlatStripPrice Float?
+  fillerPrice                   Float?
+  contractNo                    String?
+  emailId                       String?
+  emailSubjectLine              String?
+  contactNo                     String?
+  LostStillScope               String?
+  costingScanAttemptedAt       DateTime?
+  lastSyncedAt                  DateTime @default(now())
+}
+
+
+model CostingScanRun {
+  id            String    @id @default(uuid())
+  createdAt     DateTime  @default(now())
+  startedAt     DateTime  @default(now())
+  finishedAt    DateTime?
+  durationMs    Int?
+  total         Int       @default(0)
+  scanned       Int       @default(0)
+  matched       Int       @default(0)
+  notFound      Int       @default(0)
+  failed        Int       @default(0)
+  remaining     Int       @default(0)
+  status        String    @default("running")
+  error         String?
+  source        String    @default("scan")
+  networkCount  Int       @default(0)
+  appsheetCount Int       @default(0)
+  noAttachment  Int       @default(0)
+  parsedCount   Int       @default(0)
+  queuePublished   Int    @default(0)
+  queueFailed      Int    @default(0)
+  queueSkippedNoUrl Int   @default(0)
+  queueSkippedParsed Int  @default(0)
+
+  @@index([startedAt])
+}
+
+
+model SalesContract {
+  id                      String   @id @default(uuid())
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+  quotationNumber         String  
+  contractNumber          String?
+  contractDate            String?
+  customerName            String?
+  partyOrderNo            String?
+  partyOrderDate          String?
+  itemCode                String
+  itemName                String?
+  priceBasis              String?
+  deliveryDate            String?
+  contractQty             String?
+  netContractQty          String?
+  rate                    String?
+  mfgClrnQty              String?
+  balanceContractQty      String?
+  pendingOfferAgainstMC   String?
+  pendingDIAgainstInspection String?
+  pendingDIAgainstContract String?
+  balanceDispatchQty      String?
+  cancelledQty            String?
+  invoiceQty              String?
+  percentBalContractQty   String?
+  itemScheduleName        String?
+  ourStaffName            String?
+  accountClass            String?
+  basicValue              String?
+  closedFlag              String?
+
+  @@unique([quotationNumber, itemCode])
+}
+model Enquiry {
+  column1                              String?
+  docket_no                            String   @id
+  enquiry_status                       String?
+  created_by                           String?
+  entry_datetime                       DateTime? @db.Timestamptz(6)
+  enquiry_date                         DateTime? @db.Date
+  difference_in_days                   Int?
+  party_name                           String?
+  enquiry_from_email                   String?
+  email_subject                        String?
+  reference_no                         String?
+  account_holder                       String?
+  enquiries_since_2018                 String?
+  orders_since_2018                    String?
+  matching_docket_no                   String?
+  party_business_activity_type         String?
+  enquiry_type                         String?
+  enquiry_category                     String?
+  accept_regret_transfer               String?
+  reason_regret_transfer               String?
+  due_date                             DateTime? @db.Date
+  project_name                         String?
+  utility                              String?
+  enquiry_tender_no                    String?
+  att_specifications                   String?
+  att_gtp_format                       String?
+  att_title_block                      String?
+  gtp_requirement                      String?
+  csd_requirement                      String?
+  dd_requirement                       String?
+  sample_required                      String?
+  type_test_requirement                String?
+  interest_pct                         Decimal? @db.Decimal
+  inspection_commission                String?
+  erp_inquiry_voucher_no               String?
+  erp_inquiry_voucher_date             DateTime? @db.Date
+  qtn_submitted_for_verification       String?
+  qtn_verified_by_d_roy                String?
+  order_expectation                    String?
+  last_updated_comment                 String?
+  final_csd_attachment                 String?
+  csd_attachment_process               String?
+  final_dd_attachment                  String?
+  dd_attachment_process                String?
+  final_bom_attachment                 String?
+  bom_attachment_process               String?
+  quotation_no                         String?
+  quotation_date                       DateTime? @db.Date
+  modified_by                          String?
+  acc_holder_contact_list              String?
+  modified_at                          DateTime? @db.Timestamptz(6)
+  duplicate_no                         String?
+  marketing_team_job_count             String?
+  total_jobs                           String?
+  tender_docket_no_mkt                 String?
+  corrigendum_issued_date              DateTime? @db.Date
+  corrigendum_attached                 String?
+  corrigendum_reviewed_by_acc_holder   String?
+  enquiry_contact_person               String?
+  terms_conditions                     String?
+  terms_conditions_1                   String?
+  enquiry_contact_no                   String?
+  forwarded_to_uic                     Boolean?
+  allocated_to                         String?
+  lost_still_scope                     String?
+  contract_no                          String?
+  reverse_auction                      Boolean?
+  cva_value                            Decimal? @db.Decimal
+  price_basis                          String?
+  status_note                          String?
+  rm_rate_al                           Decimal? @db.Decimal
+  rm_rate_cu                           Decimal? @db.Decimal
+  master                               String   @default("smartsheet")
+  mirrored_at                          DateTime? @db.Timestamptz(6)
+  smartsheet_row_id                    BigInt?
+  source_sheet_id                      BigInt?
+  legacy                               Json     @default("{}")
+  field_source                         Json     @default("{}")
+  row_version                          Int      @default(1)
+  created_at                           DateTime @default(now()) @db.Timestamptz(6)
+  updated_at                           DateTime @default(now()) @db.Timestamptz(6)
+  updated_by                           String?
+  deleted_at                           DateTime? @db.Timestamptz(6)
+
+  @@index([enquiry_date(sort: Desc)], map: "enquiry_enquiry_date_idx")
+  @@index([party_name], map: "enquiry_party_idx")
+  @@index([account_holder], map: "enquiry_account_holder_idx")
+  @@index([allocated_to], map: "enquiry_allocated_idx")
+  @@index([quotation_no], map: "enquiry_quotation_no_idx")
+  @@index([updated_at], map: "enquiry_updated_idx")
+  @@map("enquiry")
+}
+
+model EnquiryItem {
+  id                                   BigInt   @id @default(autoincrement())
+  primary_column                       String?
+  docket_no                            String 
+  party_item_name                      String?
+  utility                              String?
+  state                                String?
+  country                              String?
+  instruction_of_account_holder        String?
+  remark_by_account_holder             String?
+  ah_update_ts_attached                String?
+  ah_update_gtp_attached               String?
+  propose_old_quotation_no             String?
+  conductor                            String?
+  armouring                            String?
+  voltage_grade                        String?
+  item_schedule                        String?
+  std_length                           String?
+  party_length                         String?
+  spec_master_available                String?
+  propose_erp_item                     String?
+  remarks_of_proposer                  String?
+  all_technical_job_completed          String?
+  comment_of_md_no_erp_code            String?
+  duplicate_item                       String?
+  duplicate_item_2                     String?
+  enquiry_status                       String?
+  special_rate_requirement             String?
+  special_value_addition_pct           Decimal? @db.Decimal
+  special_rate_approval_dvg            String?
+  qty                                  Decimal? @db.Decimal
+  unit                                 String?
+  freight                              Decimal? @db.Decimal
+  truck_type                           String?
+  gst_pct                              Decimal? @db.Decimal
+  firm_pct                             Decimal? @db.Decimal
+  mfg_pct                              Decimal? @db.Decimal
+  prof_pct                             Decimal? @db.Decimal
+  intt_pct                             Decimal? @db.Decimal
+  insp_pct                             Decimal? @db.Decimal
+  ttr_charges_pct                      Decimal? @db.Decimal
+  remarks_extra_consumption            String?
+  freight_reviewed_by_logistic         String?
+  destination_pin_code                 String?
+  actual_lg_pct                        Decimal? @db.Decimal
+  actual_non_chain_bom_id              String?
+  quotation_no                         String?
+  akshat_approval_bom_lg               Boolean?
+  base_date                            DateTime? @db.Date
+  created_by                           String?
+  created_at_src                       DateTime? @db.Timestamptz(6)
+  master                               String   @default("smartsheet")
+  mirrored_at                          DateTime? @db.Timestamptz(6)
+  item_list                            String   @default("ERP 11")
+  smartsheet_row_id                    BigInt?
+  source_sheet_id                      BigInt?
+  legacy                               Json     @default("{}")
+  row_version                          Int      @default(1)
+  created_at                           DateTime @default(now()) @db.Timestamptz(6)
+  updated_at                           DateTime @default(now()) @db.Timestamptz(6)
+  updated_by                           String?
+  deleted_at                           DateTime? @db.Timestamptz(6)
+  item_costings                        ItemCosting[]
+  attachments                          Attachment[]
+  costing_input                        CostingItemInput?
+
+  @@index([docket_no], map: "enquiry_item_docket_idx")
+  @@index([propose_erp_item], map: "enquiry_item_erp_idx")
+  @@index([utility], map: "enquiry_item_utility_idx")
+  @@index([updated_at], map: "enquiry_item_updated_idx")
+  @@map("enquiry_item")
+}
+
+model RefParty {
+  name   String  @id
+  active Boolean @default(true)
+
+  @@map("ref_party")
+}
+
+model RefUtility {
+  name   String  @id
+  active Boolean @default(true)
+
+  @@map("ref_utility")
+}
+
+model RefErpItem {
+  code   String  @id
+  name   String
+  label  String  @unique
+  active Boolean @default(true)
+
+  @@map("ref_erp_item")
+}
+
+model RefPicklist {
+  list_key   String
+  sort_order Int
+  value      String
+
+  @@id([list_key, sort_order])
+  @@map("ref_picklist")
+}
+
+// Copied as it is from the tender executive dashboard (same model there); filled by sync/supply_history_sync.ts.
+model SupplyHistory {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  fy             String?
+  saleBillNumber String?
+  saleBillDate   String?
+  partyName      String?
+  itemCode       String?
+  itemSchedule   String?
+  itemName       String?
+  lrNo           String?
+  truckNo        String?
+  partyRefNo     String?
+  partyRefDate   String?
+  contractVrNo   String?
+  quotationNo    String?
+  utility        String?
+  docketNo       String?
+  rate           Float?
+  invoiceQty     Float?
+  invoiceAmt     Float?
+
+  documentUrls        String?
+  attachmentUrl       String?
+  email               String?
+  contactNo           String?
+  certificateUrl      String?
+  certificateFileName String?
+  certificateSentDate DateTime?
+
+  lastSyncedAt DateTime @default(now())
+
+  // Performance certificates whose partyReferenceNo matches this row's partyRefNo.
+  performanceCertificates PerformanceCertificate[] @relation("CertSupplyHistory")
+
+  @@unique([saleBillNumber, itemCode])
+}
+
+// Copied as it is from the tender executive dashboard (same model there); filled by sync/supply_history_sync.ts.
+model PerformanceCertificate {
+  id        String   @id @default(uuid())
+  serial    Int      @unique @default(autoincrement())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  certificateName String?
+  certificateUrl  String?
+  partyName       String?
+  utilityOrClient String?
+  utilityNames    String?
+  itemSchedule    String?
+  useNotUse       String?
+
+  // AI-extracted from the certificate document.
+  issueDate   DateTime?
+  signingDate DateTime?
+
+  // Party reference printed on the certificate; also links the matching SupplyHistory rows.
+  partyReferenceNo String?
+
+  // Set when this certificate is a duplicate; points at the original.
+  duplicateOfId String?
+  duplicateOf   PerformanceCertificate?  @relation("CertDuplicate", fields: [duplicateOfId], references: [id], onDelete: SetNull)
+  duplicates    PerformanceCertificate[] @relation("CertDuplicate")
+
+  // SupplyHistory rows whose partyRefNo matches this certificate's partyReferenceNo.
+  supplyHistories SupplyHistory[] @relation("CertSupplyHistory")
+
+  @@index([duplicateOfId])
+  @@map("performance_certificates")
+}
+
+model SheetSnapshot {
+  sheet_key String
+  tab_name  String
+  row_no    Int
+  data      Json
+  synced_at DateTime @default(now()) @db.Timestamptz(6)
+
+  @@id([sheet_key, tab_name, row_no])
+  @@index([data], map: "sheet_snapshot_gin", type: Gin)
+  @@map("sheet_snapshot")
+}
+
+/// Current copy of the ERP tables served at 192.168.1.190:8090 (Laser logistics). Replaced each run by sync/logistics_sync.ts.
+model ErpSnapshot {
+  table_name String
+  row_no     Int
+  data       Json
+  synced_at  DateTime @default(now()) @db.Timestamptz(6)
+
+  @@id([table_name, row_no])
+  @@map("erp_snapshot")
+}
+
+/// What each logistics page showed on a day (view = ready | planning | preplan | deadlines), for history.
+model LogisticsHistory {
+  snapshot_date DateTime @db.Date
+  view          String
+  row_no        Int
+  data          Json
+  saved_at      DateTime @default(now()) @db.Timestamptz(6)
+
+  @@id([snapshot_date, view, row_no])
+  @@map("logistics_history")
+}
+
+model RmRate {
+  rate_date  DateTime @db.Date
+  rm_name    String
+  rate       Decimal  @db.Decimal
+  rate_unit  String?
+  source_tab String
+
+  @@id([rate_date, rm_name, source_tab])
+  @@map("rm_rate")
+}
+
+model FreightRate {
+  id            BigInt   @id @default(autoincrement())
+  from_location String?
+  to_location   String?
+  to_pin        String?
+  vehicle_type  String?
+  rate_per_trip Decimal  @db.Decimal
+  rate_date     DateTime @db.Date
+  abnormal      Boolean  @default(false)
+  source_ref    String?
+
+  @@index([to_pin, vehicle_type], map: "freight_rate_pin_idx")
+  @@map("freight_rate")
+}
+
+model DrumMaster {
+  drum_code       String   @id
+  description     String?
+  flange_dia_inch Decimal? @db.Decimal
+  length_m        Decimal? @db.Decimal
+  cost_col_n      Decimal? @db.Decimal
+  cost_col_d      Decimal? @db.Decimal
+  drum_bom_id     String?
+  source_ref      String?
+
+  @@map("drum_master")
+}
+
+model DrumsPerTruck {
+  drum_code    String
+  vehicle_type String
+  max_drums    Int
+
+  @@id([drum_code, vehicle_type])
+  @@map("drums_per_truck")
+}
+
+model NonChainBom {
+  bom_id      String
+  erp_code    String?
+  rm_name     String
+  consumption Decimal @db.Decimal
+  unit        String?
+
+  @@id([bom_id, rm_name])
+  @@index([erp_code], map: "non_chain_bom_erp_idx")
+  @@map("non_chain_bom")
+}
+
+enum CostingStatus {
+  DRAFT
+  UNDER_REVIEW
+  CHANGES_REQUESTED
+  APPROVED
+  SUPERSEDED
+
+  @@map("costing_status")
+}
+
+model CostingRun {
+  id              BigInt          @id @default(autoincrement())
+  docket_no       String
+  revision        Int             @default(1)
+  status          CostingStatus   @default(DRAFT)
+  rm_rate_policy  String          @default("FIRM")
+  rm_base_date    DateTime?       @db.Date
+  excel_file_id   String?
+  excel_file_name String?
+  touhid_remarks  String?
+  created_by      String?
+  created_at      DateTime        @default(now()) @db.Timestamptz(6)
+  updated_at      DateTime        @default(now()) @db.Timestamptz(6)
+  items           ItemCosting[]
+  reviews         CostingReview[]
+
+  @@unique([docket_no, revision])
+  @@map("costing_run")
+}
+
+model ItemCosting {
+  id             BigInt       @id @default(autoincrement())
+  run_id         BigInt
+  item_id        BigInt?
+  it_code        String?
+  erp_item       String?
+  qty            Decimal?     @db.Decimal
+  unit           String?
+  bom_id         String?
+  bom_match_note String?
+  rm_cost        Decimal?     @db.Decimal
+  drum_cost      Decimal?     @db.Decimal
+  freight        Decimal?     @db.Decimal
+  ex_works       Decimal?     @db.Decimal
+  price_ex_gst   Decimal?     @db.Decimal
+  gst            Decimal?     @db.Decimal
+  price_incl_gst Decimal?     @db.Decimal
+  inputs         Json         @default("{}")
+  breakdown      Json         @default("{}")
+  run            CostingRun   @relation(fields: [run_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  item           EnquiryItem? @relation(fields: [item_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  rm_details     RmDetail[]
+
+  @@map("item_costing")
+}
+
+model RmDetail {
+  id                 BigInt      @id @default(autoincrement())
+  item_costing_id    BigInt
+  rm_name            String
+  consumption        Decimal     @db.Decimal
+  unit               String?
+  rate               Decimal?    @db.Decimal
+  rate_date          DateTime?   @db.Date
+  amount             Decimal?    @db.Decimal
+  consumption_source String
+  source_ref         String?
+  formula            String?
+  item_costing       ItemCosting @relation(fields: [item_costing_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@map("rm_detail")
+}
+
+model CostingReview {
+  id         BigInt     @id @default(autoincrement())
+  run_id     BigInt
+  author     String
+  comment    String
+  created_at DateTime   @default(now()) @db.Timestamptz(6)
+  run        CostingRun @relation(fields: [run_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@map("costing_review")
+}
+
+model Attachment {
+  id                       BigInt       @id @default(autoincrement())
+  docket_no                String
+  item_id                  BigInt?
+  kind                     String?
+  filename                 String
+  storage_path             String
+  sha256                   String?
+  bytes                    BigInt?
+  source                   String       @default("upload")
+  smartsheet_attachment_id BigInt?
+  uploaded_by              String?
+  uploaded_at              DateTime     @default(now()) @db.Timestamptz(6)
+  item                     EnquiryItem? @relation(fields: [item_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([docket_no], map: "attachment_docket_idx")
+  @@map("attachment")
+}
+
+model AuditLog {
+  id         BigInt   @id @default(autoincrement())
+  at         DateTime @default(now()) @db.Timestamptz(6)
+  actor      String?
+  action     String
+  table_name String
+  pk         String
+  changes    Json
+
+  @@index([table_name, pk, at(sort: Desc)], map: "audit_log_pk_idx")
+  @@map("audit_log")
+}
+
+model SyncState {
+  job                  String    @id
+  last_success_at      DateTime? @db.Timestamptz(6)
+  last_modified_cursor DateTime? @db.Timestamptz(6)
+  detail               Json?
+
+  @@map("sync_state")
+}
+
+model SyncLog {
+  id           BigInt    @id @default(autoincrement())
+  job          String
+  started_at   DateTime  @default(now()) @db.Timestamptz(6)
+  finished_at  DateTime? @db.Timestamptz(6)
+  ok           Boolean?
+  rows_read    Int?
+  rows_written Int?
+  message      String?
+
+  @@map("sync_log")
+}
+
+// People tenders are allocated to; phone (digits with country code) is for the WhatsApp enquiry follow-up (lib/tender/allocation-reminder.ts).
+model TenderAssignee {
+  name  String  @id
+  phone String?
+
+  @@map("tender_assignee")
+}
+
+/// Enquiry follow-up asks on WhatsApp (migration 20261215130000_enquiry_followup), read and written by lib/tender/followup.ts in raw SQL.
+/// state: waiting | answered | closed; verdict: update | no_reply | issue (CHECK constraints).
+model EnquiryFollowup {
+  id               String    @id
+  person           String
+  phone            String
+  docket           String
+  sends            Int       @default(1)
+  first_sent_at    DateTime
+  last_sent_at     DateTime
+  state            String    @default("waiting")
+  reply_text       String?
+  reply_at         DateTime?
+  reply_message_id String?
+  verdict          String?
+  verdict_note     String?
+  escalated_at     DateTime?
+  escalation_note  String?
+  test             Boolean   @default(false)
+  no_response_count Int      @default(0)
+  resend_after     DateTime?
+
+  @@index([state, person])
+  @@map("enquiry_followup")
+}
+
+model AppSetting {
+  key   String @id
+  value String
+
+  @@map("app_setting")
+}
+
+model PageSummary {
+  href      String   @id
+  text      String
+  edited_by String?
+  edited_at DateTime @default(now()) @db.Timestamptz(6)
+
+  @@map("page_summary")
+}
+
+model EnquiryMail {
+  thread_id        String    @id
+  kind             String?
+  matched_on       String?
+  mail_date        DateTime? @db.Timestamp(6)
+  feed_updated     DateTime? @db.Timestamp(6)
+  first_from       String?
+  first_from_email String?
+  latest_from      String?
+  to_details       String?
+  cc_details       String?
+  subject          String?
+  company          String?
+  msg_count        Int?
+  attach_names     String?
+  attach_links     String?
+  body             String?
+  ocr_text         String?
+  status           String
+  docket_no        String?
+  reason           String?
+  candidates       Json      @default("[]")
+  extracted        Json?
+  extract_model    String?
+  input_tokens     Int       @default(0)
+  output_tokens    Int       @default(0)
+  cost_usd         Decimal   @default(0) @db.Decimal
+  extracted_at     DateTime? @db.Timestamptz(6)
+  first_seen_at    DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at       DateTime  @default(now()) @db.Timestamptz(6)
+  decided_by       String?
+
+  @@index([status, first_seen_at(sort: Desc)], map: "enquiry_mail_status_idx")
+  @@index([docket_no], map: "enquiry_mail_docket_idx")
+  @@map("enquiry_mail")
+}
+
+// Full Car List tab of the CAR MAINTENANCE SHEET (sync/sheets.config.json key CAR_MAINTENANCE), rebuilt on every gsheets sync.
+// All text, as the sheet shows it: its date columns mix formats ("19-11-2026", "Apr-21", "LIFE TIME").
+model Car {
+  car_number         String  @id
+  row_no             Int
+  make_model         String?
+  reg_date           String?
+  mfg_date           String?
+  owner              String?
+  engine_no          String?
+  chassis_no         String?
+  location           String?
+  used_by            String?
+  state_location     String?
+  purchase_date      String?
+  vendor             String?
+  insurer            String?
+  policy_no          String?
+  insurance_expiry   String?
+  road_tax_upto      String?
+  puc                String?
+  remarks            String?
+  vehicle_status     String?
+  all_docs_available String?
+
+  @@map("car")
+}
+
+// Quotation price-move trigger (lib/priceMove.ts): one row per quotation, holding its current revision. A rise re-quotes in place
+// (rev + 1, new rate and validity, base = new price); first_quote_date stays, it starts the one-month life cycle.
+// al_qty_per_unit = BOM aluminium kg/km, markup_factor = the costing markups; closed_at = ERP contract found (lib/priceMove.ts).
+model PriceQuote {
+  id               Int       @id @default(autoincrement())
+  quotation_no     String    @default("")
+  docket_no        String?
+  erp_code         String?
+  bom_id           String    @default("")
+  markup_factor    Decimal   @default(1) @db.Decimal
+  closed_at        DateTime? @db.Timestamptz(6)
+  closed_reason    String?
+  party_name       String
+  party_email      String
+  item             String
+  quantity         Decimal   @db.Decimal
+  unit             String?
+  al_qty_per_unit  Decimal   @db.Decimal
+  margin           Decimal?  @db.Decimal
+  price_basis      String
+  account_name     String
+  account_email    String
+  first_quote_date DateTime  @db.Date
+  rev              Int       @default(1)
+  quote_date       DateTime  @db.Date
+  validity_date    DateTime  @db.Date
+  quoted_rate      Decimal   @db.Decimal
+  quote_al         Decimal   @db.Decimal
+  base_al          Decimal   @db.Decimal
+  discount_offered Decimal   @default(0) @db.Decimal
+  fall_total       Decimal   @default(0) @db.Decimal
+  created_by       String?
+  created_at       DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at       DateTime  @default(now()) @db.Timestamptz(6)
+  events           PriceQuoteEvent[]
+
+  @@map("price_quote")
+}
+
+// Every trigger that fired, with the mails sent (n8n message ids). mail_error: the withdrawal went but the new quotation mail did not.
+model PriceQuoteEvent {
+  id             Int        @id @default(autoincrement())
+  quote_id       Int
+  quote          PriceQuote @relation(fields: [quote_id], references: [id])
+  at             DateTime   @default(now()) @db.Timestamptz(6)
+  rev            Int
+  kind           String
+  base_al        Decimal    @db.Decimal
+  al_now         Decimal    @db.Decimal
+  move_pct       Decimal    @db.Decimal
+  rate_before    Decimal    @db.Decimal
+  new_rate       Decimal?   @db.Decimal
+  discount_now   Decimal?   @db.Decimal
+  discount_total Decimal    @db.Decimal
+  message_ids    String
+  mail_error     String?
+  status         String     @default("SENT") // DRAFT (waits for approval), SENT, REJECTED
+  mails          Json?      // the drafted mails, sent as they are on approval
+  decision       Json?      // what approval applies to the quotation
+  approved_by    String?    // approver's email, or "auto" when auto-send is on
+  approved_at    DateTime?  @db.Timestamptz(6)
+
+  @@index([quote_id])
+  @@map("price_quote_event")
+}
+
+/// Costing inputs an admin types per item (laser-tender, 11-Dec-26). layers: [{ rm_name, kg }] kg per km; pct: { mfg, prof, intt, insp, ttr, extra } fractions; drum_per_km overrides the STD DRUM calculation.
+model CostingItemInput {
+  item_id     BigInt      @id
+  layers      Json        @default("[]")
+  pct         Json        @default("{}")
+  drum_per_km Decimal?    @db.Decimal
+  updated_by  String?
+  updated_at  DateTime    @default(now()) @db.Timestamptz(6)
+  item        EnquiryItem @relation(fields: [item_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@map("costing_item_input")
+}
+
+// ── Drum purchase (docs/club-and-run-drum-purchase-developer-guide.md, phases 1–2; Puja 12-Dec-26) ─────────────────
+// The app is the system of record (section 1A): sheets are imported once, never written. Kept in the main schema with
+// a plant column ("kgp" | "dhulagori"), because stock and transfers span both plants.
+
+/// Drum material items: flange, inner / outer batten (legging), packing gutka, tie rod, bush plate. Flanges carry
+/// diameter × thickness × C, read from the name: stock and need are matched by flange, not by drum (4.3).
+model DpItem {
+  code      String   @id // ERP item code (SP07…), or "TXT:<name>" when the item has none
+  name      String
+  kind      String // CHECK: flange | inner_batten | outer_batten | gutka | tie_rod | bush_plate | other
+  unit      String   @default("NO")
+  dia       Float?
+  thick     Float?
+  c         Float?
+  seg       Int      @default(0)
+  flangeKey String?  @map("flange_key")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([flangeKey])
+  @@map("dp_items")
+}
+
+/// The drum BOM: per drum code, each item and its quantity per drum (2 flanges, 4–8 tie rods, inner batten CFT…).
+model DpDrumBom {
+  id          Int      @id @default(autoincrement())
+  drumCode    String   @map("drum_code")
+  drumName    String   @map("drum_name")
+  itemCode    String   @map("item_code")
+  qtyPerDrum  Float    @map("qty_per_drum")
+  source      String
+  confirmedBy String?  @map("confirmed_by")
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@unique([drumCode, itemCode])
+  @@map("dp_drum_bom")
+}
+
+model DpVendor {
+  name    String   @id
+  aliases String[] @default([])
+  active  Boolean  @default(true)
+
+  @@map("dp_vendors")
+}
+
+/// Vendor matrix (4.2) and the delivery-time master (Puja 12-Dec-26): per vendor × item group (or item) × plant.
+/// Lead days = leadDays × ceil(qty / perQty) when perQty is set, else leadDays; blank = the default in settings.
+model DpVendorRule {
+  id        Int      @id @default(autoincrement())
+  vendor    String
+  itemGroup String   @map("item_group") // flange | inner_batten | outer_batten | gutka | tie_rod | bush_plate, or an item code
+  plant     String
+  priority  Int      @default(1)
+  speed     String? // fast | slow
+  leadDays  Float?   @map("lead_days")
+  perQty    Float?   @map("per_qty")
+  capPerDay Float?   @map("cap_per_day")
+  moq       Float?
+  moqUnit   String?  @map("moq_unit")
+  note      String?
+  active    Boolean  @default(true)
+  updatedBy String?  @map("updated_by")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@unique([vendor, itemGroup, plant])
+  @@map("dp_vendor_rules")
+}
+
+/// Per contract + item, from the Samrat–Vinay–Dhiraj sheet (RAW MATERIALS REQUIREMENT): pack length AO, drum type AQ,
+/// drum code AR, drum name AS, outer batten flag AU (blank = not decided). FINANCIAL CLEARANCE (BL) is not read.
+model DpOrderDrum {
+  key        String   @id // column A "Contract No+ item"
+  packLength Float?   @map("pack_length")
+  drumType   String?  @map("drum_type")
+  drumCode   String?  @map("drum_code")
+  drumName   String?  @map("drum_name")
+  outerFlag  String?  @map("outer_flag")
+  importedAt DateTime @default(now()) @map("imported_at") @db.Timestamptz
+
+  @@map("dp_order_drums")
+}
+
+/// Stock per plant × item: ERP STOCK_REPORT (by godown, KGP sheds = Kharagpur, S1–S10 = Poly Park).
+model DpStock {
+  plant    String
+  itemCode String   @map("item_code")
+  qty      Float
+  source   String // erp
+  asOf     DateTime @map("as_of") @db.Timestamptz
+
+  @@id([plant, itemCode, source])
+  @@map("dp_stock")
+}
+
+/// Drum production receipts (kind drum: made = PROD received) and flange issues to drum assembly (kind flange: issued =
+/// PROD issued) per plant, day and item, from ERP STK_MOVEMENT_FY. For the production-entry check. A sync replaces it.
+model DpProduction {
+  plant    String
+  day      DateTime @db.Date
+  itemCode String   @map("item_code")
+  itemName String   @map("item_name")
+  kind     String // drum | flange
+  made     Float    @default(0)
+  issued   Float    @default(0)
+  asOf     DateTime @map("as_of") @db.Timestamptz
+
+  @@id([plant, day, itemCode])
+  @@map("dp_production")
+}
+
+/// Requisitions, numbers continuing from the sheet's. balance = qty − delivered (col M). status: null (blank) |
+/// PENDING | CLOSED; approval: null (not approved) | APPROVED | CANCELLED.
+model DpRequisition {
+  reqNo       Int       @id @map("req_no")
+  date        DateTime? @db.Date
+  requester   String
+  plant       String
+  itemText    String    @map("item_text")
+  itemCode    String?   @map("item_code")
+  mcNo        String?   @map("mc_no")
+  qty         Float
+  delivered   Float     @default(0)
+  status      String?
+  approval    String?
+  approvedBy  String?   @map("approved_by")
+  approvedAt  DateTime? @map("approved_at") @db.Timestamptz
+  planBacked  Boolean?  @map("plan_backed")
+  reason      String?
+  remarks     String?
+  source      String    @default("app") // sheet | app | draft
+  importNote  String?   @map("import_note")
+  createdBy   String?   @map("created_by")
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([plant, itemCode])
+  @@map("dp_requisitions")
+}
+
+/// Who changed what and when (section 8: every approval, transfer and receipt).
+model DpChange {
+  id       BigInt   @id @default(autoincrement())
+  at       DateTime @default(now()) @db.Timestamptz
+  by       String
+  tbl      String
+  key      String
+  field    String
+  oldValue String?  @map("old_value")
+  newValue String?  @map("new_value")
+
+  @@index([tbl, key])
+  @@map("dp_changes")
+}
+
+// ── Marketing module (MD mail 14-Dec-26, docs/marketing/03-Developer-Guide.md §3) ──────────────────────────────
+// Migrations 2026121413…_marketing*. Lists are String + CHECK in the migration. The module reads and writes these
+// tables with plain SQL (lib/marketing), so the models only keep the schema in step with the migrations.
+
+/// §3.1 Tender with its extraction (§3.2), submission and result (§3.10). tender_ref default: TND-<year>-<running no.>.
+model MktTender {
+  id                 BigInt    @id @default(autoincrement())
+  tenderRef          String    @unique @default(dbgenerated("((('TND-'::text || to_char((now() AT TIME ZONE 'Asia/Kolkata'::text), 'YYYY'::text)) || '-'::text) || lpad((nextval('mkt_tender_ref_seq'::regclass))::text, 4, '0'::text))")) @map("tender_ref")
+  source             String
+  sourceId           String?   @map("source_id")
+  nitNo              String?   @map("nit_no")
+  clientName         String?   @map("client_name")
+  clientId           String?   @map("client_id")
+  company            String?
+  tenderType         String?   @map("tender_type")
+  workDescription    String?   @map("work_description")
+  productGroup       String?   @map("product_group")
+  quantity           Decimal?  @db.Decimal
+  unit               String?
+  country            String    @default("India")
+  funding            String?
+  exportFit          String?   @map("export_fit")
+  lastSubmissionDate DateTime? @map("last_submission_date") @db.Date
+  openingDate        DateTime? @map("opening_date") @db.Date
+  tenderFee          Decimal?  @map("tender_fee") @db.Decimal
+  emdAmount          Decimal?  @map("emd_amount") @db.Decimal
+  estimatedCost      Decimal?  @map("estimated_cost") @db.Decimal
+  currency           String    @default("INR")
+  bidValidityDays    Int?      @map("bid_validity_days")
+  contractPeriodDays Int?      @map("contract_period_days")
+  priceType          String?   @map("price_type")
+  documentLink       String?   @map("document_link")
+  costingAttached    Boolean?  @map("costing_attached")
+  stage              String    @default("New")
+  fitResult          String    @default("Not checked") @map("fit_result")
+  owner              String?
+  extraction         Json?
+  submittedOn        DateTime? @map("submitted_on") @db.Date
+  emdMode            String?   @map("emd_mode")
+  emdRef             String?   @map("emd_ref")
+  submissionMailId   String?   @map("submission_mail_id")
+  snapshot           Json? // R4: the row as submitted; never written again
+  result             String    @default("Awaiting")
+  resultDate         DateTime? @map("result_date") @db.Date
+  ourPrice           Decimal?  @map("our_price") @db.Decimal
+  l1Price            Decimal?  @map("l1_price") @db.Decimal
+  orderReceived      Boolean   @default(false) @map("order_received")
+  docketNo           String?   @map("docket_no")
+  contractRef        String?   @map("contract_ref")
+  createdBy          String?   @map("created_by")
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedBy          String?   @map("updated_by")
+  updatedAt          DateTime  @default(now()) @map("updated_at") @db.Timestamptz
+
+  decisions    MktBidDecision[]
+  certificates MktTenderCert[]
+
+  @@index([lastSubmissionDate], map: "mkt_tender_last_date_idx")
+  @@index([stage], map: "mkt_tender_stage_idx")
+  @@map("mkt_tender")
+}
+
+/// §3.8 Bid / No bid proposal and the approver's decision (R9).
+model MktBidDecision {
+  id         BigInt    @id @default(autoincrement())
+  tenderId   BigInt    @map("tender_id")
+  tender     MktTender @relation(fields: [tenderId], references: [id], onDelete: Cascade)
+  proposal   String
+  reason     String
+  proposedBy String    @map("proposed_by")
+  proposedOn DateTime  @default(now()) @map("proposed_on") @db.Timestamptz
+  decision   String?
+  decidedBy  String?   @map("decided_by")
+  decidedOn  DateTime? @map("decided_on") @db.Timestamptz
+  note       String?
+
+  @@index([tenderId], map: "mkt_bid_decision_tender_idx")
+  @@map("mkt_bid_decision")
+}
+
+/// §3.5, R7: source and verification of a performance certificate (performance_certificates.id; no relation: that table is replaced whole by its sync).
+model MktCertVerification {
+  certificateId      String    @id @map("certificate_id")
+  issuerName         String?   @map("issuer_name")
+  issuerDesignation  String?   @map("issuer_designation")
+  receivedVia        String?   @map("received_via")
+  sourceMailId       String?   @map("source_mail_id")
+  verificationStatus String    @default("Received") @map("verification_status")
+  verifiedBy         String?   @map("verified_by")
+  verifiedOn         DateTime? @map("verified_on") @db.Date
+  verificationMethod String?   @map("verification_method")
+  updatedBy          String?   @map("updated_by")
+  updatedAt          DateTime  @default(now()) @map("updated_at") @db.Timestamptz
+
+  @@map("mkt_cert_verification")
+}
+
+/// Certificates going with a bid (R7: only verified ones).
+model MktTenderCert {
+  tenderId      BigInt    @map("tender_id")
+  tender        MktTender @relation(fields: [tenderId], references: [id], onDelete: Cascade)
+  certificateId String    @map("certificate_id")
+  attachedBy    String?   @map("attached_by")
+  attachedAt    DateTime  @default(now()) @map("attached_at") @db.Timestamptz
+
+  @@id([tenderId, certificateId])
+  @@map("mkt_tender_cert")
+}
+
+/// §3.6 Certificate collection drive: one request per past supply (customer + PO + item schedule).
+model MktCertRequest {
+  id              BigInt    @id @default(autoincrement())
+  partyName       String    @map("party_name")
+  partyRefNo      String    @default("") @map("party_ref_no")
+  itemSchedule    String    @default("") @map("item_schedule")
+  customerContact String?   @map("customer_contact")
+  requestedOn     DateTime? @map("requested_on") @db.Date
+  requestMailId   String?   @map("request_mail_id")
+  reminderCount   Int       @default(0) @map("reminder_count")
+  lastReminderOn  DateTime? @map("last_reminder_on") @db.Date
+  status          String    @default("To request")
+  owner           String?
+  createdBy       String?   @map("created_by")
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedBy       String?   @map("updated_by")
+  updatedAt       DateTime  @default(now()) @map("updated_at") @db.Timestamptz
+
+  @@unique([partyName, partyRefNo, itemSchedule])
+  @@map("mkt_cert_request")
+}
+
+/// §3.14 Export repeat buyers (watchlist).
+model MktExportBuyer {
+  id               BigInt   @id @default(autoincrement())
+  country          String
+  utility          String
+  lastPurchase     String?  @map("last_purchase")
+  lastTenderStatus String?  @map("last_tender_status")
+  note             String?
+  link             String?
+  registerStatus   String?  @map("register_status")
+  createdBy        String?  @map("created_by")
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedBy        String?  @map("updated_by")
+  updatedAt        DateTime @default(now()) @map("updated_at") @db.Timestamptz
+
+  @@map("mkt_export_buyer")
+}
+
+/// §3.15 Management Action Tracker.
+model MktAction {
+  id             BigInt    @id @default(autoincrement())
+  area           String
+  action         String
+  owner          String?
+  amountOrCount  String?   @map("amount_or_count")
+  ageTrigger     String?   @map("age_trigger")
+  nextAction     String?   @map("next_action")
+  dueDate        DateTime? @map("due_date") @db.Date
+  status         String    @default("Pending")
+  managementNote String?   @map("management_note")
+  createdBy      String?   @map("created_by")
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedBy      String?   @map("updated_by")
+  updatedAt      DateTime  @default(now()) @map("updated_at") @db.Timestamptz
+
+  @@map("mkt_action")
+}
+
+// ── Distribution Projects (MD mail 14-Dec-26; docs/distribution-projects/03-Developer-Guide.md section 3) ──────────
+// EPC projects: billing, payment follow-up, retention, contractor payments, site progress. Source tables come from the
+// ERP / Power BI extract (lib/dist/import.ts; "id" is the extract's own key); fields marked "app" are the website's and
+// are never written by an import. Read and written through SQL in lib/dist (so the tests run on PGlite).
+
+model DistProject {
+  id        String   @id
+  name      String
+  state     String?
+  category  String?
+  client    String?
+  loaValue  Decimal? @map("loa_value") @db.Decimal(18, 2)
+  status    String?
+  hodUserId String?  @map("hod_user_id") // app
+  syncedAt  DateTime @default(now()) @map("synced_at") @db.Timestamptz
+  bills     DistBill[]
+
+  @@map("dist_project")
+}
+
+model DistLocation {
+  id               String  @id
+  projectId        String  @map("project_id")
+  locCode          String  @map("loc_code")
+  village          String?
+  surveyDone       Boolean @default(false) @map("survey_done")
+  jmrDone          Boolean @default(false) @map("jmr_done")
+  physicallyClosed Boolean @default(false) @map("physically_closed")
+  supervisor       String? // as the source names him
+  supervisorUserId String? @map("supervisor_user_id") // app
+
+  @@index([projectId])
+  @@map("dist_location")
+}
+
+model DistBoqItem {
+  id        String   @id
+  projectId String   @map("project_id")
+  itemCode  String   @map("item_code")
+  item      String?
+  boqQty    Float    @map("boq_qty")
+  unit      String?
+  saleRate  Decimal? @map("sale_rate") @db.Decimal(18, 4) // null = rate missing
+
+  @@index([projectId, itemCode], map: "dist_boq_item_project_item_idx")
+  @@map("dist_boq_item")
+}
+
+model DistPoLine {
+  id         String    @id
+  projectId  String    @map("project_id")
+  itemCode   String    @map("item_code")
+  orderedQty Float     @map("ordered_qty")
+  poNo       String?   @map("po_no")
+  poDate     DateTime? @map("po_date") @db.Date
+
+  @@index([projectId, itemCode], map: "dist_po_line_project_item_idx")
+  @@map("dist_po_line")
+}
+
+model DistIssue {
+  id         String    @id
+  projectId  String    @map("project_id")
+  itemCode   String    @map("item_code")
+  issuedQty  Float     @map("issued_qty")
+  issueValue Decimal?  @map("issue_value") @db.Decimal(18, 2)
+  date       DateTime? @db.Date
+
+  @@index([projectId, itemCode], map: "dist_issue_project_item_idx")
+  @@map("dist_issue")
+}
+
+model DistConsumption {
+  id           String    @id
+  projectId    String    @map("project_id")
+  contractorId String?   @map("contractor_id")
+  itemCode     String    @map("item_code")
+  consumedQty  Float     @map("consumed_qty")
+  date         DateTime? @db.Date
+
+  @@index([projectId, itemCode], map: "dist_consumption_project_item_idx")
+  @@index([contractorId], map: "dist_consumption_contractor_idx")
+  @@map("dist_consumption")
+}
+
+/// type: Supply | Erection | RA | PV | Final. followupStage: lib/dist/followup.ts STAGES (CHECK in the migration).
+model DistBill {
+  billNo         String    @id @map("bill_no")
+  projectId      String    @map("project_id")
+  project        DistProject @relation(fields: [projectId], references: [id])
+  billDate       DateTime  @map("bill_date") @db.Date
+  partyBillNo    String?   @map("party_bill_no")
+  type           String
+  amount         Decimal   @db.Decimal(18, 2)
+  allocated      Decimal   @default(0) @db.Decimal(18, 2)
+  balance        Decimal   @db.Decimal(18, 2)
+  followupStage  String    @default("Followup Yet To Do") @map("followup_stage") // app
+  ownerUserId    String?   @map("owner_user_id") // app
+  nextActionDate DateTime? @map("next_action_date") @db.Date // app
+  lastContactAt  DateTime? @map("last_contact_at") @db.Timestamptz // app
+  log            DistFollowupLog[]
+
+  @@index([projectId])
+  @@index([ownerUserId])
+  @@map("dist_bill")
+}
+
+/// mode: visit | call | mail | letter.
+model DistFollowupLog {
+  id            BigInt    @id @default(autoincrement())
+  billNo        String    @map("bill_no")
+  bill          DistBill  @relation(fields: [billNo], references: [billNo])
+  at            DateTime  @default(now()) @db.Timestamptz
+  byUserId      String    @map("by_user_id")
+  contactPerson String?   @map("contact_person")
+  mode          String
+  note          String
+  stageFrom     String    @map("stage_from")
+  stageTo       String    @map("stage_to")
+  nextAction    String?   @map("next_action")
+  nextDate      DateTime? @map("next_date") @db.Date
+
+  @@index([billNo, at])
+  @@map("dist_followup_log")
+}
+
+model DistReceipt {
+  id        String   @id
+  projectId String?  @map("project_id")
+  client    String?
+  date      DateTime @db.Date
+  amount    Decimal  @db.Decimal(18, 2)
+  refNo     String?  @map("ref_no")
+
+  @@index([date])
+  @@map("dist_receipt")
+}
+
+model DistAllocation {
+  id        String  @id
+  receiptId String  @map("receipt_id")
+  billNo    String  @map("bill_no")
+  amount    Decimal @db.Decimal(18, 2)
+
+  @@index([billNo])
+  @@index([receiptId])
+  @@map("dist_allocation")
+}
+
+/// kind: CN | DN | PV-CN | PV-DN.
+model DistNote {
+  id     String    @id
+  billNo String    @map("bill_no")
+  kind   String
+  amount Decimal   @db.Decimal(18, 2)
+  date   DateTime? @db.Date
+
+  @@index([billNo])
+  @@map("dist_note")
+}
+
+/// kind: P JV | NP JV.
+model DistJv {
+  id        String    @id
+  projectId String    @map("project_id")
+  kind      String
+  amount    Decimal   @db.Decimal(18, 2)
+  date      DateTime? @db.Date
+
+  @@map("dist_jv")
+}
+
+/// kind: Interim | Final | Erection-Final.
+model DistRetention {
+  id            String    @id
+  billNo        String    @map("bill_no")
+  kind          String
+  amount        Decimal   @db.Decimal(18, 2)
+  claimableFrom DateTime? @map("claimable_from") @db.Date
+  claimedOn     DateTime? @map("claimed_on") @db.Date
+  releasedOn    DateTime? @map("released_on") @db.Date
+
+  @@index([billNo])
+  @@map("dist_retention")
+}
+
+model DistContractor {
+  id           String  @id
+  name         String
+  withMaterial Boolean @default(true) @map("with_material")
+
+  @@map("dist_contractor")
+}
+
+model DistContractorBill {
+  id           String    @id
+  contractorId String    @map("contractor_id")
+  projectId    String    @map("project_id")
+  billNo       String?   @map("bill_no")
+  date         DateTime? @db.Date
+  itemCode     String?   @map("item_code")
+  qty          Float?
+  amount       Decimal   @db.Decimal(18, 2)
+
+  @@index([contractorId, projectId], map: "dist_contractor_bill_contractor_project_idx")
+  @@map("dist_contractor_bill")
+}
+
+model DistContractorPayment {
+  id           String    @id
+  contractorId String    @map("contractor_id")
+  projectId    String    @map("project_id")
+  date         DateTime? @db.Date
+  amount       Decimal   @db.Decimal(18, 2)
+  onHold       Boolean   @default(false) @map("on_hold") // app (phase P3)
+  holdReason   String?   @map("hold_reason") // app
+
+  @@index([contractorId, projectId], map: "dist_contractor_payment_contractor_project_idx")
+  @@map("dist_contractor_payment")
+}
+
+/// status: running | closed.
+model DistFundAllocation {
+  id        String  @id
+  adviceNo  String  @map("advice_no")
+  projectId String  @map("project_id")
+  amount    Decimal @db.Decimal(18, 2)
+  status    String
+
+  @@map("dist_fund_allocation")
+}
+
+/// status: open | done | waived. One live (not done) flag per rule and thing: partial unique index in the migration.
+model DistFlag {
+  id          BigInt    @id @default(autoincrement())
+  ruleCode    String    @map("rule_code")
+  projectId   String?   @map("project_id")
+  refKey      String    @map("ref_key")
+  message     String
+  raisedAt    DateTime  @default(now()) @map("raised_at") @db.Timestamptz
+  ownerUserId String?   @map("owner_user_id")
+  status      String    @default("open")
+  closedBy    String?   @map("closed_by")
+  closedAt    DateTime? @map("closed_at") @db.Timestamptz
+
+  @@map("dist_flag")
+}
+
+/// status: proposed | approved | replaced | off. A changed rule is a new row; the old one points to it (replacedBy).
+model DistRule {
+  id         Int       @id @default(autoincrement())
+  code       String
+  topic      String
+  rule       String
+  condition  Json
+  onFail     String    @map("on_fail")
+  givenOn    DateTime  @map("given_on") @db.Date
+  status     String    @default("proposed")
+  replacedBy Int?      @map("replaced_by")
+  next       DistRule? @relation("DistRuleReplaced", fields: [replacedBy], references: [id])
+  previous   DistRule[] @relation("DistRuleReplaced")
+
+  @@index([code])
+  @@map("dist_rule")
+}
+
+model DistChange {
+  id       BigInt   @id @default(autoincrement())
+  at       DateTime @default(now()) @db.Timestamptz
+  by       String
+  tbl      String
+  key      String
+  field    String
+  oldValue String?  @map("old_value")
+  newValue String?  @map("new_value")
+
+  @@index([tbl, key])
+  @@map("dist_change")
+}
+
+model DistSyncRun {
+  id     Int      @id @default(autoincrement())
+  source String
+  tbl    String
+  at     DateTime @default(now()) @db.Timestamptz
+  rows   Int      @default(0)
+  ok     Boolean
+  note   String?
+
+  @@index([tbl, id])
+  @@map("dist_sync_run")
+}
+
+// Marketing phase 2 (migration 20261214170000_marketing_qr).
+
+/// §3.3 one QR line of a tender; status by the QR check (lib/marketing/qr.ts) or by hand.
+model MktQrLine {
+  id                  BigInt   @id @default(autoincrement())
+  tenderId            BigInt   @map("tender_id")
+  qrType              String   @map("qr_type")
+  category            String
+  productGroup        String?  @map("product_group")
+  itemMatch           String?  @map("item_match")
+  requirementText     String   @map("requirement_text")
+  minValue            Decimal? @map("min_value") @db.Decimal
+  valueUnit           String?  @map("value_unit")
+  periodYears         Int?     @map("period_years")
+  proofRequired       String?  @map("proof_required")
+  certificateRequired Boolean  @default(false) @map("certificate_required")
+  mandatory           Boolean  @default(true)
+  matchStatus         String   @default("Unchecked") @map("match_status")
+  matchedEvidence     Json?    @map("matched_evidence")
+  gapNote             String?  @map("gap_note")
+  createdBy           String?  @map("created_by")
+  createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedBy           String?  @map("updated_by")
+  updatedAt           DateTime @default(now()) @map("updated_at") @db.Timestamptz
+
+  @@index([tenderId], map: "mkt_qr_line_tender_idx")
+  @@map("mkt_qr_line")
+}
+
+/// §3.4 turnover and net worth by financial year.
+model MktFinancialYear {
+  id        BigInt   @id @default(autoincrement())
+  fy        String   @unique
+  turnover  Decimal? @db.Decimal
+  netWorth  Decimal? @map("net_worth") @db.Decimal
+  audited   Boolean  @default(false)
+  file      String?
+  createdBy String?  @map("created_by")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedBy String?  @map("updated_by")
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz
+
+  @@map("mkt_financial_year")
+}
+
+/// §3.4 company certificates (ISO, BIS licence …) with validity.
+model MktCompanyCertificate {
+  id         BigInt    @id @default(autoincrement())
+  name       String
+  certNo     String?   @map("cert_no")
+  products   String?
+  validFrom  DateTime? @map("valid_from") @db.Date
+  validUntil DateTime? @map("valid_until") @db.Date
+  file       String?
+  createdBy  String?   @map("created_by")
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedBy  String?   @map("updated_by")
+  updatedAt  DateTime  @default(now()) @map("updated_at") @db.Timestamptz
+
+  @@map("mkt_company_certificate")
+}
+
+/// R4: an issued QR report; snapshot = lines, fit and missing documents as issued.
+model MktQrReport {
+  id        BigInt   @id @default(autoincrement())
+  tenderId  BigInt   @map("tender_id")
+  fitResult String   @map("fit_result")
+  snapshot  Json
+  issuedBy  String   @map("issued_by")
+  issuedAt  DateTime @default(now()) @map("issued_at") @db.Timestamptz
+
+  @@index([tenderId], map: "mkt_qr_report_tender_idx")
+  @@map("mkt_qr_report")
+}
+
+/// §3.7 trial log of the new QR route: numbered entries, locked after qr_trial_size.
+model MktQrTrial {
+  id                   BigInt   @id @default(autoincrement())
+  tenderId             BigInt   @unique @map("tender_id")
+  trialNo              Int      @unique @map("trial_no")
+  timeTakenHours       Decimal? @map("time_taken_hours") @db.Decimal
+  gapsFound            String?  @map("gaps_found")
+  reportAcceptedByTeam Boolean  @default(false) @map("report_accepted_by_team")
+  clientQueryOnQr      Boolean  @default(false) @map("client_query_on_qr")
+  remarks              String?
+  reviewedBy           String?  @map("reviewed_by")
+  createdBy            String?  @map("created_by")
+  createdAt            DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedBy            String?  @map("updated_by")
+  updatedAt            DateTime @default(now()) @map("updated_at") @db.Timestamptz
+
+  @@map("mkt_qr_trial")
+}
+
+/// §3.11 post-participation viability review, firm and variable price separately.
+model MktViability {
+  id         BigInt    @id @default(autoincrement())
+  tenderId   BigInt    @map("tender_id")
+  priceType  String    @map("price_type")
+  viable     String
+  reason     String
+  reviewedBy String?   @map("reviewed_by")
+  reviewedOn DateTime? @map("reviewed_on") @db.Date
+  createdBy  String?   @map("created_by")
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedBy  String?   @map("updated_by")
+  updatedAt  DateTime  @default(now()) @map("updated_at") @db.Timestamptz
+
+  @@unique([tenderId, priceType])
+  @@map("mkt_viability")
+}
+
+// ---- GTP (merge of laser-gtp-generation, migration 20261214180000_gtp). Field and column names are the source's, so the
+// ---- ported code (lib/gtp) and the exact copy (npm run gtp:copy) need no renaming; only the tables carry the gtp_ prefix.
+// ---- Timestamps are the source's TIMESTAMP(3). byUser / startedBy hold what the source held (Clerk ids or emails) and our users' emails.
+
+/// source DocketRecord: one row per docket. Joined to enquiry by docket number, no foreign key.
+model GtpDocket {
+  id                   String          @id @default(cuid())
+  docketNumber         String?
+  utility              String?
+  partyName            String?
+  projectRefNo         String?
+  enquiryTenderNo      String?
+  titleBlockMode       String?         @default("standard") // CHECK: standard | custom | none
+  titleBlockCustomRows Json?
+  loiNo                String?
+  Project              String?
+  generationVersion    Int?            @default(0)
+  createdAt            DateTime        @default(now())
+  updatedAt            DateTime        @updatedAt
+  attachments          GtpAttachment[]
+  mails                GtpMail[]
+  autoGtpRuns          GtpAutoRun[]
+  compares             GtpCompare[]
+
+  @@index([utility])
+  @@index([partyName])
+  @@index([docketNumber])
+  @@map("gtp_docket")
+}
+
+/// source Attachment: an uploaded Excel file. url = Vercel Blob pathname (gtp/…), or a Google Drive link on rows copied from the old app.
+model GtpAttachment {
+  id        String    @id @default(cuid())
+  recordId  String
+  name      String
+  url       String
+  type      String?
+  size      Int?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  record    GtpDocket @relation(fields: [recordId], references: [id], onDelete: Cascade)
+
+  @@index([recordId])
+  @@map("gtp_attachment")
+}
+
+/// source GtpMail: one row per step of the review flow (mailed for review, approved, mailed to the client). The latest row of a docket is its stage.
+model GtpMail {
+  id        String    @id @default(cuid())
+  recordId  String
+  stage     String // CHECK: review | approved | client
+  version   Int
+  sentTo    String?
+  cc        String?
+  byUser    String?
+  messageId String?
+  fileName  String?
+  pdf       Bytes? // the exact PDF mailed for review; the client gets this same file
+  createdAt DateTime  @default(now())
+  record    GtpDocket @relation(fields: [recordId], references: [id], onDelete: Cascade)
+
+  @@index([recordId, createdAt])
+  @@map("gtp_mail")
+}
+
+/// source AutoGtpRun: one row per click on AUTO GTP. The latest finished row of a docket is its draft.
+model GtpAutoRun {
+  id         String    @id @default(cuid())
+  recordId   String
+  status     String    @default("running") // CHECK: running | done | failed
+  step       String?
+  message    String?
+  counts     Json?
+  result     Json?
+  pages      Json?
+  startedBy  String?
+  createdAt  DateTime  @default(now())
+  finishedAt DateTime?
+  record     GtpDocket @relation(fields: [recordId], references: [id], onDelete: Cascade)
+
+  @@index([recordId, createdAt])
+  @@map("gtp_auto_run")
+}
+
+/// Compare on the GTP page (migration 20261214210000_gtp_compare): one row per click; the newest of a docket is shown.
+model GtpCompare {
+  id        String    @id @default(cuid())
+  recordId  String
+  fileId    String // Smartsheet attachment id of the Real GTP file; no relation: that list is rewritten by every refresh
+  fileName  String
+  runId     String // the gtp_auto_run whose draft was compared
+  summary   Json
+  rows      Json
+  createdBy String?
+  createdAt DateTime  @default(now())
+  record    GtpDocket @relation(fields: [recordId], references: [id], onDelete: Cascade)
+
+  @@index([recordId, createdAt])
+  @@map("gtp_compare")
+}
+
+/// source SmartsheetGtp: GTP-named files on Sales Enquiry rows in Smartsheet (id = Smartsheet attachment id). Rewritten by every refresh.
+model GtpSmartsheetFile {
+  id           String @id
+  docketNumber String
+  name         String
+
+  @@index([docketNumber])
+  @@map("gtp_smartsheet_file")
+}
+
+// Marketing phase 3 (migration 20261214200000_marketing_bg_emd).
+
+/// §3.12 bank guarantee register; refund application due by the rule bg_refund_days.
+model MktBg {
+  id               BigInt    @id @default(autoincrement())
+  bgNo             String    @map("bg_no")
+  bank             String?
+  amount           Decimal?  @db.Decimal
+  beneficiary      String?
+  purpose          String?
+  tenderId         BigInt?   @map("tender_id")
+  contractRef      String?   @map("contract_ref")
+  issueDate        DateTime? @map("issue_date") @db.Date
+  expiryDate       DateTime? @map("expiry_date") @db.Date
+  hardCopyReceived Boolean   @default(false) @map("hard_copy_received")
+  refundAppliedOn  DateTime? @map("refund_applied_on") @db.Date
+  releasedOn       DateTime? @map("released_on") @db.Date
+  owner            String?
+  status           String?
+  createdBy        String?   @map("created_by")
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedBy        String?   @map("updated_by")
+  updatedAt        DateTime  @default(now()) @map("updated_at") @db.Timestamptz
+
+  @@index([expiryDate], map: "mkt_bg_expiry_idx")
+  @@map("mkt_bg")
+}
+
+/// §3.12 EMD register.
+model MktEmd {
+  id              BigInt    @id @default(autoincrement())
+  tenderId        BigInt?   @map("tender_id")
+  beneficiary     String?
+  mode            String?
+  amount          Decimal?  @db.Decimal
+  paidOn          DateTime? @map("paid_on") @db.Date
+  refundDueOn     DateTime? @map("refund_due_on") @db.Date
+  refundedOn      DateTime? @map("refunded_on") @db.Date
+  writtenOffInErp Boolean   @default(false) @map("written_off_in_erp")
+  recoveryStatus  String?   @map("recovery_status")
+  owner           String?
+  createdBy       String?   @map("created_by")
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedBy       String?   @map("updated_by")
+  updatedAt       DateTime  @default(now()) @map("updated_at") @db.Timestamptz
+
+  @@map("mkt_emd")
+}
+
+/// §3.13 vendor registration / enlistment / empanelment with validity.
+model MktRegistration {
+  id               BigInt    @id @default(autoincrement())
+  utilityName      String    @map("utility_name")
+  registrationType String?   @map("registration_type")
+  products         String?
+  regNo            String?   @map("reg_no")
+  validFrom        DateTime? @map("valid_from") @db.Date
+  validUntil       DateTime? @map("valid_until") @db.Date
+  renewalOwner     String?   @map("renewal_owner")
+  file             String?
+  createdBy        String?   @map("created_by")
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedBy        String?   @map("updated_by")
+  updatedAt        DateTime  @default(now()) @map("updated_at") @db.Timestamptz
+
+  @@map("mkt_registration")
+}
+
+/// §3.9 costing check of a tender: drum and inspection cost quoted against standard, blocked-price note.
+model MktCostingCheck {
+  id                     BigInt   @id @default(autoincrement())
+  tenderId               BigInt   @unique @map("tender_id")
+  drumCostQuoted         Decimal? @map("drum_cost_quoted") @db.Decimal
+  drumCostStandard       Decimal? @map("drum_cost_standard") @db.Decimal
+  inspectionCostQuoted   Decimal? @map("inspection_cost_quoted") @db.Decimal
+  inspectionCostStandard Decimal? @map("inspection_cost_standard") @db.Decimal
+  blockedPriceHit        Boolean  @default(false) @map("blocked_price_hit")
+  blockedItems           String?  @map("blocked_items")
+  createdBy              String?  @map("created_by")
+  createdAt              DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedBy              String?  @map("updated_by")
+  updatedAt              DateTime @default(now()) @map("updated_at") @db.Timestamptz
+
+  @@map("mkt_costing_check")
+}
+
+/// Webhooks (user, 16-Dec-26): every event an outside system posts to /api/webhook/<source> (lib/webhook/erp.ts), kept as sent.
+model WebhookEvent {
+  id         BigInt   @id @default(autoincrement())
+  source     String // erp
+  event      String // inspection_call | inspection_report_submission
+  ref        String? // the ERP document no (inspectionOfferNo)
+  payload    Json
+  receivedAt DateTime @default(now()) @map("received_at") @db.Timestamptz
+
+  @@index([source, event, ref])
+  @@map("webhook_events")
+}
+
+// Transporter delivery log (user, 16-Dec-26; docs/delivery-log-merge-plan.md). Every "no" on a delivery is a nullable FK to its
+// document table. A no our side does not hold yet gets a bare row (seenOnly = true) so the delivery is always kept and stays
+// linked; the ERP / sale bill sync fills the row in later. Item name is kept as text (no code in the log).
+
+/// Dispatch instructions, by DI no (D126Y-1165). seenOnly = known only from a delivery so far.
+model DispatchInstruction {
+  diNo         String    @id @map("di_no")
+  diDate       DateTime? @map("di_date") @db.Date
+  contractNo   String?   @map("contract_no")
+  contractSlno Int?      @map("contract_slno")
+  mcNo         String?   @map("mc_no")
+  seenOnly     Boolean   @default(true) @map("seen_only")
+  updatedAt    DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  invoices   Invoice[]
+  deliveries Delivery[]
+
+  @@index([contractNo])
+  @@map("dispatch_instructions")
+}
+
+/// Invoices (sale bills), by invoice no; linked to the DI they were billed against.
+model Invoice {
+  invoiceNo   String    @id @map("invoice_no")
+  invoiceDate DateTime? @map("invoice_date") @db.Date
+  diNo        String?   @map("di_no")
+  contractNo  String?   @map("contract_no")
+  seenOnly    Boolean   @default(true) @map("seen_only")
+  updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  di         DispatchInstruction? @relation(fields: [diNo], references: [diNo], onUpdate: Cascade, onDelete: SetNull)
+  deliveries Delivery[]
+
+  @@index([diNo])
+  @@map("invoices")
+}
+
+/// Freight orders (FO), by FO no.
+model FreightOrder {
+  foNo      String   @id @map("fo_no")
+  seenOnly  Boolean  @default(true) @map("seen_only")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  deliveries Delivery[]
+
+  @@map("freight_orders")
+}
+
+/// Transporters, one per name (trimmed, upper case).
+model Transporter {
+  id   Int    @id @default(autoincrement())
+  name String @unique
+
+  deliveries Delivery[]
+
+  @@map("transporters")
+}
+
+/// One delivery line of the transporter log (one sheet row).
+model Delivery {
+  id               BigInt    @id @default(autoincrement())
+  invoiceNo        String?   @map("invoice_no")
+  diNo             String?   @map("di_no")
+  foNo             String?   @map("fo_no")
+  transporterId    Int?      @map("transporter_id")
+  invoiceDate      DateTime? @map("invoice_date") @db.Date
+  buyerName        String?   @map("buyer_name")
+  itemName         String?   @map("item_name")
+  drums            Int?
+  truckNo          String?   @map("truck_no")
+  driverPhone      String?   @map("driver_phone")
+  lrNo             String?   @map("lr_no")
+  toPlace          String?   @map("to_place")
+  address          String?
+  status           String    @default("pending") // CHECK: pending | delivered
+  vehicleReachedOn DateTime? @map("vehicle_reached_on") @db.Date
+  deliveredOn      DateTime? @map("delivered_on") @db.Date
+  remarks          String?
+  deliveryRemarks  String?   @map("delivery_remarks")
+  storeRemarks     String?   @map("store_remarks")
+  storeOther       String?   @map("store_other")
+  // The sheet's own columns (lib/logistics/delivery-sheet.ts), as written.
+  extraCharges String? @map("extra_charges")
+  statusText String? @map("status_text")
+  detainDays String? @map("detain_days")
+  approvedBy String? @map("approved_by")
+  rate String? @map("rate")
+  totalAmount String? @map("total_amount")
+  rateRemarks String? @map("rate_remarks")
+  remark2 String? @map("remark2")
+  billNo String? @map("bill_no")
+  billDate String? @map("bill_date")
+  billAmount String? @map("bill_amount")
+  paid String? @map("paid")
+  paidNote String? @map("paid_note")
+  transporterBillNo String? @map("transporter_bill_no")
+  submittedOn String? @map("submitted_on")
+  handoverTo String? @map("handover_to")
+  handoverRemarks String? @map("handover_remarks")
+  handoverForBooking String? @map("handover_for_booking")
+  receivedRemarks String? @map("received_remarks")
+  voucherNo String? @map("voucher_no")
+  voucherDate String? @map("voucher_date")
+  fileNo String? @map("file_no")
+  syncedAt         DateTime? @map("synced_at") @db.Timestamptz
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  invoice     Invoice?             @relation(fields: [invoiceNo], references: [invoiceNo], onUpdate: Cascade, onDelete: SetNull)
+  di          DispatchInstruction? @relation(fields: [diNo], references: [diNo], onUpdate: Cascade, onDelete: SetNull)
+  fo          FreightOrder?        @relation(fields: [foNo], references: [foNo], onUpdate: Cascade, onDelete: SetNull)
+  transporter Transporter?         @relation(fields: [transporterId], references: [id], onDelete: SetNull)
+  changes     DeliveryChange[]
+
+  @@index([invoiceNo])
+  @@index([diNo])
+  @@index([foNo])
+  @@index([transporterId])
+  @@index([status])
+  @@map("deliveries")
+}
+
+/// Every field change on a delivery: who, old, new.
+model DeliveryChange {
+  id         BigInt   @id @default(autoincrement())
+  deliveryId BigInt   @map("delivery_id")
+  userId     String?  @map("user_id")
+  field      String
+  oldValue   String?  @map("old_value")
+  newValue   String?  @map("new_value")
+  at         DateTime @default(now()) @db.Timestamptz
+
+  delivery Delivery @relation(fields: [deliveryId], references: [id], onDelete: Cascade)
+  user     User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([deliveryId])
+  @@map("delivery_changes")
+}
+
+/// Every WhatsApp message sent, every matched reply and the small model's reading of it (lib/tender/whatsapp-log.ts; /admin/whatsapp).
+model WhatsappLog {
+  id               BigInt   @id @default(autoincrement())
+  at               DateTime @default(now()) @db.Timestamptz(6)
+  direction        String // sent | received (CHECK)
+  phone            String
+  person           String?
+  docket           String?
+  text             String
+  message_id       String?  @unique
+  ok               Boolean  @default(true)
+  result           String?
+  verdict          String?
+  ai_status        String?
+  ai_note          String?
+  reverse_auction  String?
+  lost_still_scope String?
+  no_contact       Boolean?
+
+  @@index([at])
+  @@map("whatsapp_log")
+}
+
+// ── Freight auction (user, 16-Dec-26; replaces SuperProcure): lib/freight, /logistics/auction, /transporter ──
+// Bids are append-only: the only later change is removing one, with a reason. Every change to a load locks its fd_load row.
+
+/// A transporter invited to auctions. Not the delivery log's `transporters`, whose names are as typed in that sheet.
+model FdTransporter {
+  id         Int     @id @default(autoincrement())
+  name       String  @unique
+  trusted    Boolean @default(false) // marked beside its name in the bids
+  active     Boolean @default(true)
+  routes     String  @default("")
+  truckTypes String  @default("") @map("truck_types")
+  remarks    String  @default("")
+
+  contacts   FdContact[]
+  bids       FdBid[]
+  invites    FdInvite[]
+  allotments FdAllotment[]
+
+  @@map("fd_transporter")
+}
+
+/// A mobile number that may sign in on /transporter for its transporter.
+model FdContact {
+  id            Int     @id @default(autoincrement())
+  transporterId Int     @map("transporter_id")
+  name          String  @default("")
+  mobile        String  @unique // 10 digits
+  active        Boolean @default(true)
+
+  transporter FdTransporter @relation(fields: [transporterId], references: [id])
+  codes       FdLoginCode[]
+  sessions    FdSession[]
+
+  @@index([transporterId])
+  @@map("fd_contact")
+}
+
+model FdLoginCode {
+  id        Int       @id @default(autoincrement())
+  contactId Int       @map("contact_id")
+  codeHash  String    @map("code_hash")
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
+  attempts  Int       @default(0)
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  contact FdContact @relation(fields: [contactId], references: [id], onDelete: Cascade)
+
+  @@index([contactId, createdAt])
+  @@map("fd_login_code")
+}
+
+model FdSession {
+  tokenHash String   @id @map("token_hash")
+  contactId Int      @map("contact_id")
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+
+  contact FdContact @relation(fields: [contactId], references: [id], onDelete: Cascade)
+
+  @@map("fd_session")
+}
+
+/// One truck requisition, copied from the truck requirement sheet (sheet_snapshot TRUCK_REQ).
+model FdLoad {
+  id               Int      @id @default(autoincrement())
+  reqNo            String   @unique @map("req_no")
+  company          String
+  companyCode      String   @map("company_code")
+  party            String   @default("")
+  loading          String
+  unloading        String
+  unloadingAddress String   @default("") @map("unloading_address") // has the consignee's phone: a transporter sees it only after winning
+  item             String   @default("")
+  truckType        String   @map("truck_type")
+  trucksNeeded     Int      @map("trucks_needed")
+  weightMt         String   @default("") @map("weight_mt")
+  drums            String   @default("")
+  drumType         String   @default("") @map("drum_type")
+  dalaLength       String   @default("") @map("dala_length")
+  requiredDate     String   @default("") @map("required_date")
+  diNos            String   @default("") @map("di_nos")
+  stage            String   @default("NEW") // CHECK: NEW | LIVE | ALLOTMENT | FO_TRUCK | DONE | CANCELLED
+  stageReason      String   @default("") @map("stage_reason")
+  closedInSheet    Boolean  @default(false) @map("closed_in_sheet")
+  sheetChanged     Boolean  @default(false) @map("sheet_changed")
+  sheetHash        String   @default("") @map("sheet_hash")
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  auctions   FdAuction[]
+  allotments FdAllotment[]
+
+  @@index([stage])
+  @@map("fd_load")
+}
+
+model FdAuction {
+  id             Int      @id @default(autoincrement())
+  loadId         Int      @map("load_id")
+  startsAt       DateTime @map("starts_at") @db.Timestamptz(3)
+  endsAt         DateTime @map("ends_at") @db.Timestamptz(3)
+  extensionCount Int      @default(0) @map("extension_count")
+  status         String   @default("OPEN") // CHECK: OPEN | CLOSED | CANCELLED
+  endReason      String   @default("") @map("end_reason")
+
+  load    FdLoad     @relation(fields: [loadId], references: [id])
+  invites FdInvite[]
+  bids    FdBid[]
+
+  @@index([loadId])
+  @@index([status, endsAt])
+  @@map("fd_auction")
+}
+
+model FdInvite {
+  auctionId     Int @map("auction_id")
+  transporterId Int @map("transporter_id")
+
+  auction     FdAuction     @relation(fields: [auctionId], references: [id])
+  transporter FdTransporter @relation(fields: [transporterId], references: [id])
+
+  @@id([auctionId, transporterId])
+  @@map("fd_invite")
+}
+
+model FdBid {
+  id            Int       @id @default(autoincrement())
+  auctionId     Int       @map("auction_id")
+  transporterId Int       @map("transporter_id")
+  contactId     Int       @map("contact_id")
+  rate          Int // whole rupees, per truck per trip
+  trucks        Int // how many trucks this transporter can give
+  createdAt     DateTime  @map("created_at") @db.Timestamptz(3)
+  voidedAt      DateTime? @map("voided_at") @db.Timestamptz(3)
+  voidReason    String    @default("") @map("void_reason")
+
+  auction     FdAuction     @relation(fields: [auctionId], references: [id])
+  transporter FdTransporter @relation(fields: [transporterId], references: [id])
+
+  @@index([auctionId])
+  @@map("fd_bid")
+}
+
+model FdAllotment {
+  id            Int       @id @default(autoincrement())
+  loadId        Int       @map("load_id")
+  transporterId Int       @map("transporter_id")
+  trucks        Int
+  rate          Int
+  reason        String    @default("")
+  confirmedBy   String    @map("confirmed_by")
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  cancelledAt   DateTime? @map("cancelled_at") @db.Timestamptz(3)
+  foId          Int?      @map("fo_id")
+
+  load        FdLoad        @relation(fields: [loadId], references: [id])
+  transporter FdTransporter @relation(fields: [transporterId], references: [id])
+  fo          FdFo?         @relation(fields: [foId], references: [id])
+  placements  FdTruck[]
+
+  @@index([loadId])
+  @@map("fd_allotment")
+}
+
+/// One FO can cover several loads, so allotments point to it. FO numbers repeat between companies.
+model FdFo {
+  id            Int      @id @default(autoincrement())
+  companyCode   String   @map("company_code")
+  foNo          String   @map("fo_no")
+  transporterId Int      @map("transporter_id")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  allotments FdAllotment[]
+
+  @@unique([companyCode, foNo])
+  @@map("fd_fo")
+}
+
+model FdTruck {
+  id           Int      @id @default(autoincrement())
+  allotmentId  Int      @map("allotment_id")
+  truckNo      String   @map("truck_no")
+  driverMobile String   @map("driver_mobile")
+  enteredBy    String   @map("entered_by")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  allotment FdAllotment @relation(fields: [allotmentId], references: [id])
+
+  @@unique([allotmentId, truckNo])
+  @@map("fd_truck")
+}
+
+model FdAudit {
+  id        Int      @id @default(autoincrement())
+  actor     String
+  action    String
+  reqNo     String   @default("") @map("req_no")
+  detail    String   @default("")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([reqNo])
+  @@index([createdAt])
+  @@map("fd_audit")
+}

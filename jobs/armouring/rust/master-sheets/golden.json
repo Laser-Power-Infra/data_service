@@ -1,0 +1,1066 @@
+[
+ {
+  "name": "plain",
+  "columns": [
+   "A",
+   "B"
+  ],
+  "values": [
+   [
+    "A",
+    "B"
+   ],
+   [
+    "x",
+    1
+   ],
+   [
+    "y",
+    2.5
+   ]
+  ],
+  "expect": {
+   "ok": {
+    "headers": [
+     "A",
+     "B"
+    ],
+    "rows": [
+     {
+      "rowNo": 2,
+      "data": {
+       "A": "x",
+       "B": 1
+      }
+     },
+     {
+      "rowNo": 3,
+      "data": {
+       "A": "y",
+       "B": 2.5
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "empty values",
+  "columns": [
+   "A"
+  ],
+  "values": [],
+  "expect": {
+   "err": "missing column A"
+  }
+ },
+ {
+  "name": "empty header row",
+  "columns": [
+   "A"
+  ],
+  "values": [
+   []
+  ],
+  "expect": {
+   "err": "missing column A"
+  }
+ },
+ {
+  "name": "missing one",
+  "columns": [
+   "A",
+   "B"
+  ],
+  "values": [
+   [
+    "A"
+   ],
+   [
+    "x"
+   ]
+  ],
+  "expect": {
+   "err": "missing column B"
+  }
+ },
+ {
+  "name": "missing two",
+  "columns": [
+   "A",
+   "B",
+   "C"
+  ],
+  "values": [
+   [
+    "B"
+   ],
+   [
+    "x"
+   ]
+  ],
+  "expect": {
+   "err": "missing columns A, C"
+  }
+ },
+ {
+  "name": "header trimmed + number header + null",
+  "columns": [
+   "A"
+  ],
+  "values": [
+   [
+    " A ",
+    5,
+    null,
+    true,
+    ""
+   ],
+   [
+    "v",
+    "w",
+    "x",
+    "y",
+    "z"
+   ]
+  ],
+  "expect": {
+   "ok": {
+    "headers": [
+     "A",
+     "5",
+     "true"
+    ],
+    "rows": [
+     {
+      "rowNo": 2,
+      "data": {
+       "5": "w",
+       "A": "v",
+       "true": "y"
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "headers filtered, dup header",
+  "columns": [
+   "A"
+  ],
+  "values": [
+   [
+    "A",
+    "",
+    "A",
+    "B"
+   ],
+   [
+    "1",
+    "skip",
+    "2",
+    "3"
+   ]
+  ],
+  "expect": {
+   "ok": {
+    "headers": [
+     "A",
+     "A",
+     "B"
+    ],
+    "rows": [
+     {
+      "rowNo": 2,
+      "data": {
+       "A": "2",
+       "B": "3"
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "blank rows skipped, rowNo",
+  "columns": [
+   "A",
+   "B"
+  ],
+  "values": [
+   [
+    "A",
+    "B"
+   ],
+   [
+    "",
+    ""
+   ],
+   [],
+   [
+    "x"
+   ],
+   [
+    null,
+    null
+   ],
+   [
+    "",
+    "q"
+   ],
+   [
+    " ",
+    ""
+   ]
+  ],
+  "expect": {
+   "ok": {
+    "headers": [
+     "A",
+     "B"
+    ],
+    "rows": [
+     {
+      "rowNo": 4,
+      "data": {
+       "A": "x",
+       "B": null
+      }
+     },
+     {
+      "rowNo": 6,
+      "data": {
+       "A": null,
+       "B": "q"
+      }
+     },
+     {
+      "rowNo": 7,
+      "data": {
+       "A": "",
+       "B": null
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "whitespace only cell kept as empty text",
+  "columns": [
+   "A",
+   "B"
+  ],
+  "values": [
+   [
+    "A",
+    "B"
+   ],
+   [
+    "   ",
+    ""
+   ],
+   [
+    "  hi  ",
+    "\t"
+   ],
+   [
+    " z ",
+    "﻿q"
+   ]
+  ],
+  "expect": {
+   "ok": {
+    "headers": [
+     "A",
+     "B"
+    ],
+    "rows": [
+     {
+      "rowNo": 2,
+      "data": {
+       "A": "",
+       "B": null
+      }
+     },
+     {
+      "rowNo": 3,
+      "data": {
+       "A": "hi",
+       "B": ""
+      }
+     },
+     {
+      "rowNo": 4,
+      "data": {
+       "A": "z",
+       "B": "q"
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "false and zero count as data",
+  "columns": [
+   "A",
+   "B"
+  ],
+  "values": [
+   [
+    "A",
+    "B"
+   ],
+   [
+    false,
+    ""
+   ],
+   [
+    0,
+    ""
+   ],
+   [
+    "",
+    0
+   ]
+  ],
+  "expect": {
+   "ok": {
+    "headers": [
+     "A",
+     "B"
+    ],
+    "rows": [
+     {
+      "rowNo": 2,
+      "data": {
+       "A": false,
+       "B": null
+      }
+     },
+     {
+      "rowNo": 3,
+      "data": {
+       "A": 0,
+       "B": null
+      }
+     },
+     {
+      "rowNo": 4,
+      "data": {
+       "A": null,
+       "B": 0
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "day columns",
+  "columns": [
+   "DATE",
+   "VRDATE",
+   "Base Date",
+   "x"
+  ],
+  "values": [
+   [
+    "DATE",
+    "VRDATE",
+    "Base Date",
+    "x",
+    "Update"
+   ],
+   [
+    46325,
+    46325.75,
+    20000,
+    20001,
+    79999
+   ],
+   [
+    80000,
+    19999,
+    0,
+    -5,
+    1000000000
+   ],
+   [
+    "46325",
+    "07-01-2025",
+    "",
+    "",
+    ""
+   ],
+   [
+    true,
+    46325.5,
+    null,
+    1,
+    25569
+   ]
+  ],
+  "expect": {
+   "ok": {
+    "headers": [
+     "DATE",
+     "VRDATE",
+     "Base Date",
+     "x",
+     "Update"
+    ],
+    "rows": [
+     {
+      "rowNo": 2,
+      "data": {
+       "DATE": "2026-10-30",
+       "VRDATE": "2026-10-30",
+       "Base Date": 20000,
+       "x": 20001,
+       "Update": "2119-01-10"
+      }
+     },
+     {
+      "rowNo": 3,
+      "data": {
+       "DATE": 80000,
+       "VRDATE": 19999,
+       "Base Date": 0,
+       "x": -5,
+       "Update": 1000000000
+      }
+     },
+     {
+      "rowNo": 4,
+      "data": {
+       "DATE": "46325",
+       "VRDATE": "07-01-2025",
+       "Base Date": null,
+       "x": null,
+       "Update": null
+      }
+     },
+     {
+      "rowNo": 5,
+      "data": {
+       "DATE": true,
+       "VRDATE": "2026-10-30",
+       "Base Date": null,
+       "x": 1,
+       "Update": "1970-01-01"
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "day col with text and out of range number",
+  "columns": [
+   "PV Applicable Date"
+  ],
+  "values": [
+   [
+    "PV Applicable Date"
+   ],
+   [
+    45000
+   ],
+   [
+    "N/A"
+   ],
+   [
+    -1
+   ],
+   [
+    20000.5
+   ],
+   [
+    79999.99
+   ],
+   [
+    80000
+   ]
+  ],
+  "expect": {
+   "ok": {
+    "headers": [
+     "PV Applicable Date"
+    ],
+    "rows": [
+     {
+      "rowNo": 2,
+      "data": {
+       "PV Applicable Date": "2023-03-15"
+      }
+     },
+     {
+      "rowNo": 3,
+      "data": {
+       "PV Applicable Date": "N/A"
+      }
+     },
+     {
+      "rowNo": 4,
+      "data": {
+       "PV Applicable Date": -1
+      }
+     },
+     {
+      "rowNo": 5,
+      "data": {
+       "PV Applicable Date": "1954-10-03"
+      }
+     },
+     {
+      "rowNo": 6,
+      "data": {
+       "PV Applicable Date": "2119-01-10"
+      }
+     },
+     {
+      "rowNo": 7,
+      "data": {
+       "PV Applicable Date": 80000
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "date upper/lower",
+  "columns": [
+   "a"
+  ],
+  "values": [
+   [
+    "a",
+    "DATE_X",
+    "bdate",
+    "Candidate",
+    "dAtE",
+    "dat e"
+   ],
+   [
+    1,
+    40000,
+    40000,
+    40000,
+    40000,
+    40000
+   ]
+  ],
+  "expect": {
+   "ok": {
+    "headers": [
+     "a",
+     "DATE_X",
+     "bdate",
+     "Candidate",
+     "dAtE",
+     "dat e"
+    ],
+    "rows": [
+     {
+      "rowNo": 2,
+      "data": {
+       "a": 1,
+       "DATE_X": "2009-07-06",
+       "bdate": "2009-07-06",
+       "Candidate": "2009-07-06",
+       "dAtE": "2009-07-06",
+       "dat e": 40000
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "short rows",
+  "columns": [
+   "A",
+   "B",
+   "C"
+  ],
+  "values": [
+   [
+    "A",
+    "B",
+    "C"
+   ],
+   [
+    "1"
+   ],
+   [
+    "1",
+    "2"
+   ],
+   [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+   ]
+  ],
+  "expect": {
+   "ok": {
+    "headers": [
+     "A",
+     "B",
+     "C"
+    ],
+    "rows": [
+     {
+      "rowNo": 2,
+      "data": {
+       "A": "1",
+       "B": null,
+       "C": null
+      }
+     },
+     {
+      "rowNo": 3,
+      "data": {
+       "A": "1",
+       "B": "2",
+       "C": null
+      }
+     },
+     {
+      "rowNo": 4,
+      "data": {
+       "A": "1",
+       "B": "2",
+       "C": "3"
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "big and float numbers",
+  "columns": [
+   "A"
+  ],
+  "values": [
+   [
+    "A"
+   ],
+   [
+    1e+21
+   ],
+   [
+    123456789012
+   ],
+   [
+    0.1
+   ],
+   [
+    1.5e-7
+   ],
+   [
+    0
+   ],
+   [
+    2
+   ]
+  ],
+  "expect": {
+   "ok": {
+    "headers": [
+     "A"
+    ],
+    "rows": [
+     {
+      "rowNo": 2,
+      "data": {
+       "A": 1e+21
+      }
+     },
+     {
+      "rowNo": 3,
+      "data": {
+       "A": 123456789012
+      }
+     },
+     {
+      "rowNo": 4,
+      "data": {
+       "A": 0.1
+      }
+     },
+     {
+      "rowNo": 5,
+      "data": {
+       "A": 1.5e-7
+      }
+     },
+     {
+      "rowNo": 6,
+      "data": {
+       "A": 0
+      }
+     },
+     {
+      "rowNo": 7,
+      "data": {
+       "A": 2
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "unicode",
+  "columns": [
+   "Naam"
+  ],
+  "values": [
+   [
+    "Naam",
+    "Ünï"
+   ],
+   [
+    "Rs  ",
+    "ĳ"
+   ]
+  ],
+  "expect": {
+   "ok": {
+    "headers": [
+     "Naam",
+     "Ünï"
+    ],
+    "rows": [
+     {
+      "rowNo": 2,
+      "data": {
+       "Naam": "Rs",
+       "Ünï": "ĳ"
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "longer header than columns",
+  "columns": [
+   "A"
+  ],
+  "values": [
+   [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   [
+    1,
+    2,
+    3,
+    4
+   ],
+   [
+    null,
+    null,
+    null,
+    4
+   ]
+  ],
+  "expect": {
+   "ok": {
+    "headers": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "rows": [
+     {
+      "rowNo": 2,
+      "data": {
+       "A": 1,
+       "B": 2,
+       "C": 3,
+       "D": 4
+      }
+     },
+     {
+      "rowNo": 3,
+      "data": {
+       "A": null,
+       "B": null,
+       "C": null,
+       "D": 4
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "case sensitive match",
+  "columns": [
+   "ITEM_CODE"
+  ],
+  "values": [
+   [
+    "item_code"
+   ],
+   [
+    "x"
+   ]
+  ],
+  "expect": {
+   "err": "missing column ITEM_CODE"
+  }
+ },
+ {
+  "name": "real tab schedule bal mc",
+  "columns": [
+   "SCHEDULE",
+   "BAL_MC"
+  ],
+  "values": [
+   [
+    "SCHEDULE",
+    "BAL_MC",
+    "Extra"
+   ],
+   [
+    "S1",
+    1200.5,
+    "e"
+   ],
+   [
+    "S2",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "S3",
+    3,
+    "z"
+   ]
+  ],
+  "expect": {
+   "ok": {
+    "headers": [
+     "SCHEDULE",
+     "BAL_MC",
+     "Extra"
+    ],
+    "rows": [
+     {
+      "rowNo": 2,
+      "data": {
+       "SCHEDULE": "S1",
+       "BAL_MC": 1200.5,
+       "Extra": "e"
+      }
+     },
+     {
+      "rowNo": 3,
+      "data": {
+       "SCHEDULE": "S2",
+       "BAL_MC": null,
+       "Extra": null
+      }
+     },
+     {
+      "rowNo": 5,
+      "data": {
+       "SCHEDULE": "S3",
+       "BAL_MC": 3,
+       "Extra": "z"
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "real tab lot reviewed",
+  "columns": [
+   "CONTRACT",
+   "LOT REVIEWED",
+   "NO OF LOTS",
+   "TARGET MC DATE",
+   "TARGET OFFER DATE",
+   "TARGET PROP OFF",
+   "TARGET INSPECTION DATE",
+   "TARGET DI DATE",
+   "TARGET DELIVERY DATE",
+   "DIRECT DISPATCH",
+   "LOT QTY",
+   "Delivery Sch Start Date",
+   "Delivery Sch End Date",
+   "STRICK RATE",
+   "MC NO",
+   "OFF NO",
+   "PROV- PV RATE",
+   "BOM_ID",
+   "ALU/CU"
+  ],
+  "values": [
+   [
+    "CONTRACT",
+    "LOT REVIEWED",
+    "NO OF LOTS",
+    "TARGET MC DATE",
+    "TARGET OFFER DATE",
+    "TARGET PROP OFF",
+    "TARGET INSPECTION DATE",
+    "TARGET DI DATE",
+    "TARGET DELIVERY DATE",
+    "DIRECT DISPATCH",
+    "LOT QTY",
+    "Delivery Sch Start Date",
+    "Delivery Sch End Date",
+    "STRICK RATE",
+    "MC NO",
+    "OFF NO",
+    "PROV- PV RATE",
+    "BOM_ID",
+    "ALU/CU",
+    "NEW"
+   ],
+   [
+    "v0",
+    "v1",
+    "v2",
+    46303,
+    46304,
+    "v5",
+    46306,
+    46307,
+    46308,
+    "v9",
+    "v10",
+    46311,
+    46312,
+    "v13",
+    "v14",
+    "v15",
+    "v16",
+    "v17",
+    "v18",
+    "n"
+   ],
+   [
+    "v0",
+    "v1",
+    "v2",
+    46304,
+    46305,
+    "v5",
+    46307,
+    46308,
+    46309,
+    "v9",
+    "v10",
+    46312,
+    46313,
+    "v13",
+    "v14",
+    "v15",
+    "v16",
+    "v17",
+    "v18",
+    "n"
+   ]
+  ],
+  "expect": {
+   "ok": {
+    "headers": [
+     "CONTRACT",
+     "LOT REVIEWED",
+     "NO OF LOTS",
+     "TARGET MC DATE",
+     "TARGET OFFER DATE",
+     "TARGET PROP OFF",
+     "TARGET INSPECTION DATE",
+     "TARGET DI DATE",
+     "TARGET DELIVERY DATE",
+     "DIRECT DISPATCH",
+     "LOT QTY",
+     "Delivery Sch Start Date",
+     "Delivery Sch End Date",
+     "STRICK RATE",
+     "MC NO",
+     "OFF NO",
+     "PROV- PV RATE",
+     "BOM_ID",
+     "ALU/CU",
+     "NEW"
+    ],
+    "rows": [
+     {
+      "rowNo": 2,
+      "data": {
+       "CONTRACT": "v0",
+       "LOT REVIEWED": "v1",
+       "NO OF LOTS": "v2",
+       "TARGET MC DATE": "2026-10-08",
+       "TARGET OFFER DATE": "2026-10-09",
+       "TARGET PROP OFF": "v5",
+       "TARGET INSPECTION DATE": "2026-10-11",
+       "TARGET DI DATE": "2026-10-12",
+       "TARGET DELIVERY DATE": "2026-10-13",
+       "DIRECT DISPATCH": "v9",
+       "LOT QTY": "v10",
+       "Delivery Sch Start Date": "2026-10-16",
+       "Delivery Sch End Date": "2026-10-17",
+       "STRICK RATE": "v13",
+       "MC NO": "v14",
+       "OFF NO": "v15",
+       "PROV- PV RATE": "v16",
+       "BOM_ID": "v17",
+       "ALU/CU": "v18",
+       "NEW": "n"
+      }
+     },
+     {
+      "rowNo": 3,
+      "data": {
+       "CONTRACT": "v0",
+       "LOT REVIEWED": "v1",
+       "NO OF LOTS": "v2",
+       "TARGET MC DATE": "2026-10-09",
+       "TARGET OFFER DATE": "2026-10-10",
+       "TARGET PROP OFF": "v5",
+       "TARGET INSPECTION DATE": "2026-10-12",
+       "TARGET DI DATE": "2026-10-13",
+       "TARGET DELIVERY DATE": "2026-10-14",
+       "DIRECT DISPATCH": "v9",
+       "LOT QTY": "v10",
+       "Delivery Sch Start Date": "2026-10-17",
+       "Delivery Sch End Date": "2026-10-18",
+       "STRICK RATE": "v13",
+       "MC NO": "v14",
+       "OFF NO": "v15",
+       "PROV- PV RATE": "v16",
+       "BOM_ID": "v17",
+       "ALU/CU": "v18",
+       "NEW": "n"
+      }
+     }
+    ]
+   }
+  }
+ }
+]

@@ -1,0 +1,10 @@
+[
+{"lotNo":"L1","runOrder":25.1,"approvedByMd":true,"sentToPlant":true,"status":"Approved"},
+{"lotNo":"L2","runOrder":26,"approvedByMd":false,"sentToPlant":null,"status":"Draft"},
+{"lotNo":"L3","runOrder":3,"approvedByMd":true,"sentToPlant":true,"status":"Approved"},
+{"lotNo":"L4","runOrder":4,"approvedByMd":true,"sentToPlant":true,"status":"Approved"},
+{"lotNo":"L5","runOrder":5,"approvedByMd":true,"sentToPlant":true,"status":"Draft"},
+{"lotNo":"L6","runOrder":6,"approvedByMd":true,"sentToPlant":false,"status":"Approved"},
+{"lotNo":"L7","runOrder":7,"approvedByMd":true,"sentToPlant":true,"status":"Approved"},
+{"lotNo":"L8","runOrder":8,"approvedByMd":true,"sentToPlant":true,"status":null}
+]

@@ -1,0 +1,16 @@
+services:
+  data-service:
+    build: .
+    container_name: data-service
+    restart: unless-stopped
+    init: true # passes docker stop on to the service, so it ends at once
+    environment:
+      RUNNER_API_KEY: ${RUNNER_API_KEY:-}
+    ports:
+      - "127.0.0.1:8080:8080" # this machine only; ofelia will reach it over the Docker network later
+    volumes:
+      - data:/data # runs.db, the run history
+      - ./secrets:/secrets:ro # armouring.env, read by the armouring jobs
+
+volumes:
+  data:

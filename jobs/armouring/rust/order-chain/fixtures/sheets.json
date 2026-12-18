@@ -1,0 +1,99 @@
+{
+  "'Production Planning'!A1:X300": [
+    ["Plan Date", "Orders", "", "", "", "", "", "Lot Nos", "", "", "Mark Complete", "", "Lot No.", "Plan Date", "Location", "Cable Item", "Size", "Spool Length", "Spools Required", "Spools Produced", "Balance", "Status", "Manual Complete", "Priority"],
+    [46357, "P726Y-00300 / p726y 00301", "", "", "", "", "", "l1, L2;l3", "", "", true],
+    [46358, "P726Y–00305 and XP726Y-00306, P726Y-003070", "", "", "", "", "", "L4/l1", "", "", ""],
+    [46359, "P726Y - 00308", "", "", "", "", "", " L5 ", "", "", "Done", "", "l5 ", 46359, "Bay 1", "3C x 95 cable", "GI WIRE 2.5", 1200, "1,200", "10.6", "", "In progress", "", "2"],
+    ["", "", "", "", "", "", "", "", "", "", "", "", "L1", "", "", "Cable 3C", "GI STRIP 4 X 0.8", "", 40, 12, 28, "Complete", false, ""],
+    ["", "", "", "", "", "", "", "", "", "", "", "", "L4", "", "", null, null, "for P726Y-00399", "7.5", "", "", "", "yes", 1.4],
+    ["", "", "", "", "", "", "", "", "", "", "", "", "L2", "", "", "c", "s", "", "x", 1],
+    ["", "", "", "", "", "", "", "", "", "", "", "", "Lot  No 12", "", "", "c", "s", "", 5, 1],
+    ["", "", "", "", "", "", "", "", "", "", "", "", "L1", "", "", "Cable 3C again", "stripwire", "", 41, "", "", "completed soon", "", " 3.5 "],
+    ["", "", "", "", "", "", "", "", "", "", "", "", "l6", "", "", "Round wire", "", "", -2.5],
+    [],
+    ["", "", "", "", "", "", "", "", "", "", "", "", "L7", "", "", "Plain", "10 sq", "", "0", 2.5, "", "", "Y", "x"],
+    ["", "", "", "", "", "", "", "", "", "", "", "", "L3", "", "", "", "", "", 3, "", "", "", "", ""]
+  ],
+  "'Bobbin Status'!A2:E1000": [
+    [1, "Loaded", "GI 2.5", 10, 46357],
+    [2, "loaded", "GI 2.5", "5", 46357.9],
+    [3, "Empty", "", "1,000", "07-12-2026"],
+    [4, "Filled", "x", 3, ""],
+    [5, "Bobbin  Status", "Item", "No", "Date"],
+    [6, "Broken", null, 2.5, "2026-12-7"],
+    [7, "Workshop", "w", "n/a", 46358],
+    [8, "", "w", 1, 46358],
+    [9, "Empty", "e", 1, "7/12/26"],
+    [10, "Empty", "e", 2, "7.12.126"],
+    [11, "Empty", "z", 2, 20000],
+    [12, "Odd", "o", -1.5, "31-02-2026"],
+    [13, "Odd", "o", 1, "0026-01-01"],
+    [14, "Badly wound", "GI 2.5", 4],
+    [15, "Loaded", "GI 2.5 ", 1, 46357]
+  ],
+  "'Bobbin Status'!G2:L20": [
+    [46357, 100, 98, 2, 46000, 98],
+    [46358, "1,001", "", "x", "", 5],
+    ["", 1, 1, 1, "01-01-2026", "99.5"],
+    [46357, 7, 7, 0, 46000, 97],
+    ["bad"],
+    [46359]
+  ],
+  "'Bobbin Log'!A2:N": [
+    [46357, "A", "SP1", "Ram", 0.5868, "b12", "L1", "GI 2.5", "1,200.4", 950.5, "", "", "12.5", "A1"],
+    [46357.75, "", "", "", "2:05 PM", "B13", "FREE LOT", "", "", "", "", "GI 3", "", "N1"],
+    [46357, "", "", "", "", "B14", "n/a"],
+    ["07-12-2026", "B", "SP2", "x", "12:30 am", "b15", "-", "", "x", "1e2"],
+    ["2026-12-08", "B", "SP2", "x", "9.05", "B16", "Not  applicable"],
+    [46358, "B", "", "", "25:61:00", "B16", "NA"],
+    [46358, "B", "", "", "noon", "B17", "L2"],
+    [46358, "B", "", "", 1.9999999, "B18", "L 3", "", 2.5, "", "", "", 0],
+    ["", "A", "", "", "", "B19"],
+    [46358, "A", "", "", "", ""],
+    [46357, "A", "SP9", "", 0.5868, "B12", "L7", "", -3.5],
+    [46356, "C", "", "", true, "B20", 5, 7],
+    [46356, "C", "", "", "12:05 AM", "B21", "free lot x"],
+    [46356, "C", "", "", "12:05:59pm", "B22", "N/A "]
+  ],
+  "'TILL 30-JUN-26'!A1:AB": [
+    ["FY", "SALE_BILL_NUMBER", "SALE_BILL_DATE", "ACC_CODE", "ITEM_CODE", "ITEM_NAME", "UM", "INVOICE_QTY", "INVOICE_AMT", "CONTRACT_VRNO", "PARTYREFNO", "TRANSPORTER", "LRNO", "LRDATE", "TRUCKNO", "TO_PLACE", "TO_PLACE_NAME", "FREIGHT_ORDER_VRNO", "UNIT_FREIGHT_RATE", "FREIGHT_BASIS"],
+    ["26-27", "SB1", 46357, "A1", "fg1", "Cable", "KM", "1,000.5", 25000, "c1", "PO1", "Trans", "LR1", "06-dec-2026", "WB01", "KOL", "Kolkata", "fo1", "12.5", "PER MT"],
+    ["26-27", "SB2", "06-DEC-26", "A1", "FG1", "", "", "", "x", "C9", "", "", "", "2026-12-06 extra", "", "KOL", "", "", "", ""],
+    ["26-27", "", 46357, "A1", "FG1", "", "", "", "", "C1"],
+    ["26-27", "SB3", "6-foo-26", "A1", "FG2", "n", "", 0, "", "C1", "", "", 77, "", "", "", "", "FO1"],
+    ["26-27", "SB5", "2026-12-06", "A1", "FG2", "n", "", 1, 2, " C2 ", "", "", "", 12, "", "HWH", "", "fo2"]
+  ],
+  "'ONWARDS'!A1:AB": [
+    [" sale_bill_number ", "contract_vrno", "item_code", "SALE_BILL_DATE", "LRDATE", "FREIGHT_ORDER_VRNO", "ITEM_CODE"],
+    ["SB4", "C2", "IGNORED", "2026-12-7", "31-dec-99", "", "fg3"],
+    [4, "c1", "", "1-jan-126", "", "", 5]
+  ],
+  "'PV INDEX MONTHLY'!A1:AZ": [
+    ["Month", "TYPE (final/prov)", "AL (EC grade)", "CU", "", "PVC", "AL (EC grade)"],
+    [46357, "Final", "250,000.5", 800, 5, "", 1],
+    ["1-Nov-2026", "provisional", 1, "x", 3, 4],
+    ["12/1/2026", "Final", 2],
+    ["bad", "Final", 3],
+    [12, "Final", 3],
+    ["01-Dec-24", "", ""],
+    ["13/45/2026", "PROVISIONAL figures", 0]
+  ],
+  "'PV PROV open contracts'!A1:BZ": [
+    ["Contract  Number", "ITEM CODE", "LOT REVIEWED", "PV OFFER DATE", "PV BASE DATE", "BASE PRICE/ PO PRICE WITHOUT FREIGHT/ GST", "IEEMA/ CACMAI", "AL FACTOR", "AL FACTOR- PRICE ON BASE DATE", "COPPER FACTOR", "COPPER FACTOR- PRICE ON BASE DATE", "LABOUR FACTOR"],
+    ["c1", "fg1", "", 46357, "1-Nov-2026", "1,234.5", "IEEMA", 0.5, 250000, 0, 0, "0.1"],
+    ["C2", "FG3", "2nd lot", "Not offered", "", "", "", "", "", "", ""],
+    ["", "x"],
+    ["C3", "FG9", " ", "12/1/2026 not offered", 99999, "x", " ", "-1", "", "x", "7"],
+    ["C4", "FG1", "", "12/1/2026", "2026-12-01"]
+  ],
+  "'PV DATE RULE MAP'!A1:F30": [
+    ["Code", "", "", "Event", "", "Days"],
+    ["PV1", "", "", "Inspection Date", "", -30],
+    ["pv2", "", "", " Offer ", "", "15"],
+    ["PVX1", "", "", "e", "", 1],
+    ["PV3", "", "", "", "", 5],
+    ["PV4", "", "", "e", "", ""],
+    ["PV5", "", "", "e"],
+    ["PVa", "", "", "Despatch", "", "0"]
+  ]
+}

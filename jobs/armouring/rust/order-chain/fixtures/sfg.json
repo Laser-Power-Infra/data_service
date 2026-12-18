@@ -1,0 +1,126 @@
+{
+  "oracle_open_contract": [
+    { "VRNO": " C1 ", "SLNO": "1", "ITEM_CODE": "FG1", "VRDATE": "2026-09-24 00:00:00", "ACC_CODE": "A1", "ACC_NAME": " Party One ", "PARTYREFNO": "PO1", "PARTYREFDATE": "2026-09-01", "ENQUIRY_VRNO": "0", "ENQUIRY_VRDATE": "bad", "QUOTATION_VRNO": null, "QUOTATION_VRDATE": "2026-02-30", "TENDER_VRNO": "", "EMP_NAME": "X", "ITEM_NAME": "Cable", "UM": "KM", "NET_QTYORDER": "12.5", "INSPO_QTY": "1,000", "INSPE_QTY": null, "DIDM_QTY": "abc", "BILLED": " 3 ", "RATE": "100.50", "RATE_TYPE": "VARIABLE", "PV_CAL_TYPE": "PV1", "PV_CAL_DAYS": "30", "BASE_DATE": "01-01-2025", "CIRCULAR": "c", "RATE_BASIS_PV": "x", "DELIVERY_TERMS": "d", "ORDER_PLAN_SCH": "30-SEP-24-1500,31-OCT-24-200", "VALIDUPTO_DATE": "2027-03-31T00:00:00", "LD": "ld" },
+    { "VRNO": "C1", "SLNO": null, "ITEM_CODE": "FG2", "RATE": null, "PV_CAL_DAYS": "2.5", "ENQUIRY_VRNO": " E7 ", "NET_QTYORDER": "1e2", "BILLED": "-0" },
+    { "VRNO": "C1", "ITEM_CODE": "FG2" },
+    { "VRNO": "C1", "SLNO": "1.0", "ITEM_CODE": "FGX", "ITEM_NAME": "duplicate of line 1, dropped" },
+    { "VRNO": "C1", "SLNO": "x", "ITEM_CODE": "FG2" },
+    { "VRNO": "C1", "SLNO": "4", "ITEM_CODE": "   " },
+    { "VRNO": null, "SLNO": "5", "ITEM_CODE": "FG2" },
+    { "VRNO": "C1", "SLNO": 2, "ITEM_CODE": "FG5", "RATE": 5, "NET_QTYORDER": 7.25, "PV_CAL_DAYS": "", "VRDATE": "2026-9-24" },
+    { "_dry_only": "1", "VRNO": "C1", "SLNO": "9", "ITEM_CODE": "FG9", "VALIDUPTO_DATE": "2026-13-45", "VRDATE": "2026-04-31" }
+  ],
+  "oracle_bal_mc_ag_contract": [
+    { "VRNO": "C1", "SLNO": "1", "ITEM_CODE": "FG1", "ITEM_NAME": "balance copy, dropped" },
+    { "VRNO": "C2", "SLNO": " 3 ", "ITEM_CODE": "FG3", "VRDATE": "2026-10-05T10:00:00", "RATE": "x", "PV_CAL_DAYS": null }
+  ],
+  "oracle_open_mc": [
+    { "VRNO": "MC1", "SLNO": "1", "ITEM_CODE": "FG1", "CONTRACT_VRNO": "C1", "ITEM_NAME": "first", "NET_MC": "10", "INSPO_SO_QTY": "1", "INSPE_SO_QTY": "2", "DIDM_SO_QTY": "3", "BILLED": "4", "MC_STOCK": "5" },
+    { "VRNO": "MC2", "SLNO": "1", "ITEM_CODE": "FG3", "CONTRACT_VRNO": null, "NET_MC": "0.30000000000000004" },
+    { "VRNO": "MC1", "SLNO": "1", "ITEM_CODE": "FG1", "CONTRACT_VRNO": "C1", "ITEM_NAME": "last wins", "NET_MC": "11.5" },
+    { "VRNO": "MC3", "SLNO": "1.5", "ITEM_CODE": "FG1" }
+  ],
+  "oracle_prod_ord_ag_open_mc": [
+    { "PORD_NO": "P726Y-00300", "MC_NO": "MC1", "CONTRACT_VRNO": "C1", "FGITEMCODE": "FG1" },
+    { "PORD_NO": "P726Y-00300", "MC_NO": "MC1", "CONTRACT_VRNO": "C1", "FGITEMCODE": "FG1" },
+    { "PORD_NO": "P726Y-00301", "MC_NO": "MC2", "CONTRACT_VRNO": null, "FGITEMCODE": "FG3" },
+    { "PORD_NO": "P726Y-00302", "MC_NO": "MC2", "CONTRACT_VRNO": "C2" },
+    { "PORD_NO": "", "MC_NO": "MC2", "FGITEMCODE": "FG3" }
+  ],
+  "oracle_balance_insp_ag_offer": [
+    { "OFFER_VRNO": "O1", "SLNO": "1", "ITEM_CODE": "FG1", "OFFER_DATE": "2026-12-01 00:00:00", "INSP_PROPOSE_DATE": "2026-12-10", "MC_VRNO": "MC1", "CONTRACT_VRNO": "C1", "CONTRACT_SLNO": "1", "NET_OFFER_QTY": "5", "NET_INSP_ENTRY": "2", "BAL_INSP_QTY": "3" },
+    { "OFFER_VRNO": "O1", "SLNO": "2", "ITEM_CODE": "FG2", "CONTRACT_SLNO": null },
+    { "OFFER_VRNO": "O2", "SLNO": "1", "ITEM_CODE": "FG3", "OFFER_DATE": "01-12-2026" },
+    { "OFFER_VRNO": "O2", "SLNO": "", "ITEM_CODE": "FG3", "CONTRACT_SLNO": "7.5" }
+  ],
+  "request_for_offer": [
+    { "req_id": "R1", "vrno": "MC1", "slno": "1", "item_code": "FG1", "request_qty": "5", "insp_propose_date": "2026-12-20", "requested_by": " user ", "requested_at": "2026-12-01 10:30:00" },
+    { "req_id": "R2", "vrno": "MC1", "slno": "1", "item_code": "FG1", "request_qty": "x", "requested_at": "2026-12-01T24:00:00.123" },
+    { "req_id": "R3", "vrno": "MC2", "slno": "1", "item_code": "FG3", "requested_at": "2026-12-01 10:30" },
+    { "req_id": "R1", "vrno": "MC1", "slno": "1", "item_code": "FG1", "request_qty": "6", "requested_at": "garbage" },
+    { "req_id": "R4", "vrno": "MC2", "slno": null, "item_code": "FG3" },
+    { "req_id": "R5", "vrno": "MC2", "item_code": "FG3" },
+    { "_dry_only": "1", "req_id": "R6", "vrno": "MC2", "slno": "2", "item_code": "FG3", "requested_at": "2026-12-01 25:00:00" },
+    { "_dry_only": "1", "req_id": "R7", "vrno": "MC2", "slno": "2", "item_code": "FG3", "requested_at": "2026-12-01 23:60:00" }
+  ],
+  "oracle_balance_di_ag_ic": [
+    { "INSPECTION_VRNO": "I1", "INSPECTION_SLNO": "1", "ITEM_CODE": "FG1", "INSPECTION_DATE": "2026-12-05 00:00:00", "ORDER_VRNO": "O1", "MC_VRNO": "MC1", "INSPECTION_QTY": "2", "BAL_DI_QTY": "1.5" },
+    { "INSPECTION_VRNO": "I1", "INSPECTION_SLNO": "1", "ITEM_CODE": "FG1", "INSPECTION_QTY": "3" },
+    { "INSPECTION_VRNO": "I2", "ITEM_CODE": "FG1" }
+  ],
+  "oracle_86dca7b4": [
+    { "IC": " RM001 ", "NAME": " Zinc ingot ", "UM": "KG", "L2": "RAW MATERIAL", "L3": " ZINC " },
+    { "IC": "CAP1", "NAME": "Lathe", "UM": "NOS", "L2": "CAPITALS", "L3": "M" },
+    { "IC": "CAP2", "NAME": "Not skipped: the group has a space", "UM": "  ", "L2": " CAPITALS" },
+    { "IC": "SV1", "NAME": "Repair", "L2": "SERVICES" },
+    { "IC": "SC1", "NAME": "Scrap", "L2": "SCRAP & WASTAGE" },
+    { "IC": null, "NAME": "no code" },
+    { "IC": "RM9", "NAME": "   " },
+    { "IC": "RM002", "NAME": "GI wire 2.5", "UM": null, "L2": null, "L3": "" },
+    { "IC": "RM001", "NAME": "Zinc, last row wins", "UM": "MT", "L2": "RAW MATERIAL" },
+    { "IC": "I1", "NAME": "Core", "UM": "KM", "L3": "SFG" }
+  ],
+  "load_bom_data": [
+    { "contract_no": " c1 ", "item_code": "fg1", "bom_id": "NB0", "drum_code": "D0", "drum_name": "old", "packing_leanth": "900" },
+    { "contract_no": "C1", "item_code": "FG1", "bom_id": " NB1 ", "drum_code": "D1", "drum_name": " Steel drum ", "packing_leanth": "1,000" },
+    { "contract_no": "C1", "item_code": "FG2", "bom_id": "NB2", "drum_code": "", "drum_name": null, "packing_leanth": "500.5" },
+    { "contract_no": "C2", "item_code": "FG3", "bom_id": "NB3", "packing_leanth": "abc" },
+    { "contract_no": "C2", "item_code": "FG4", "bom_id": "NB4", "drum_code": "D4", "packing_leanth": "12" },
+    { "contract_no": "C9", "item_code": "FG1", "bom_id": "NB9" },
+    { "contract_no": "C1", "item_code": "", "bom_id": "NB5" },
+    { "contract_no": "C1", "item_code": "FG6", "bom_id": " " }
+  ],
+  "load_mrp_prod_bom": [
+    { "fg_mrp_bom_id": "NB1", "fg_prod_bom_id": "CB1" },
+    { "fg_mrp_bom_id": " NB1 ", "fg_prod_bom_id": "CB1" },
+    { "fg_mrp_bom_id": "NB1", "fg_prod_bom_id": "CB2" },
+    { "fg_mrp_bom_id": "NB2", "fg_prod_bom_id": null },
+    { "fg_mrp_bom_id": "", "fg_prod_bom_id": "CB3" }
+  ],
+  "oracle_bom_rm_master": [
+    { "BOM_ID": "NB1", "SLNO": "1", "BOM_ITEM_CODE": "RM001", "RM_NAME": " Zinc ", "QTYUNIT": "12.5", "UM": "KG" },
+    { "BOM_ID": "NB1", "SLNO": "", "BOM_ITEM_CODE": "RM002", "RM_NAME": "Wire", "QTYUNIT": "1,250.75", "UM": "" },
+    { "BOM_ID": "NB1", "SLNO": "3", "BOM_ITEM_CODE": "RM003", "RM_NAME": "No qty", "QTYUNIT": "" },
+    { "BOM_ID": "NB7", "SLNO": "1", "BOM_ITEM_CODE": "RM001", "RM_NAME": "BOM not copied", "QTYUNIT": "1" },
+    { "BOM_ID": "NB2", "SLNO": "2.5", "BOM_ITEM_CODE": "RM004", "RM_NAME": "Tape", "QTYUNIT": "0", "UM": "MTR" },
+    { "BOM_ID": "NB1", "SLNO": "1", "BOM_ITEM_CODE": "RM001", "RM_NAME": "Zinc, last wins", "QTYUNIT": "13", "UM": "KG" },
+    { "BOM_ID": null, "SLNO": "1", "QTYUNIT": "1" }
+  ],
+  "oracle_b7535c84": [
+    { "ITEM_CODE": "RM001", "OPEN_QTY": "100", "OPEN_VAL": "1,000.50" },
+    { "ITEM_CODE": " RM001 ", "OPEN_QTY": "-5", "OPEN_VAL": "999" },
+    { "ITEM_CODE": "RM001", "OPEN_QTY": "50.25", "OPEN_VAL": "-10" },
+    { "ITEM_CODE": "RM002", "OPEN_QTY": "10", "OPEN_VAL": "0" },
+    { "ITEM_CODE": "RM003", "OPEN_QTY": "7", "OPEN_VAL": "70.7" },
+    { "ITEM_CODE": "ZZ", "OPEN_QTY": "1", "OPEN_VAL": "1" },
+    { "ITEM_CODE": null, "OPEN_QTY": "1", "OPEN_VAL": "1" }
+  ],
+  "oracle_817039f9": [
+    { "ITEM_CODE": "RM001", "TNATURE": "GRNI", "TXN_DAY": "2026-12-01 00:00:00", "RECD": "10", "ISSUED": "0", "RECD_VAL": "150.10" },
+    { "ITEM_CODE": "RM001", "TNATURE": " GRNI ", "TXN_DAY": "2026-12-01", "RECD": "0.1", "ISSUED": null, "RECD_VAL": "0.2" },
+    { "ITEM_CODE": "RM001", "TNATURE": "PROD", "TXN_DAY": "2026-11-15 00:00:00", "RECD": "5", "ISSUED": "3", "RECD_VAL": "60" },
+    { "ITEM_CODE": "RM001", "TNATURE": "ISSI", "TXN_DAY": "2026-12-02 00:00:00", "ISSUED": "4" },
+    { "ITEM_CODE": "RM001", "TNATURE": "ISSI", "TXN_DAY": "2026-12-02 00:00:00", "ISSUED": "1,001.5" },
+    { "ITEM_CODE": "RM001", "TNATURE": "SALE", "TXN_DAY": "2026-04-01 00:00:00", "ISSUED": "2" },
+    { "ITEM_CODE": "RM001", "TNATURE": "ISTI", "TXN_DAY": "2026-12-03", "RECD": "99", "ISSUED": "99", "RECD_VAL": "99" },
+    { "ITEM_CODE": "RM001", "TNATURE": "GRNI", "TXN_DAY": null, "RECD": "9", "RECD_VAL": "9" },
+    { "ITEM_CODE": "RM001", "TNATURE": "GRNI", "TXN_DAY": "2026-12-05", "RECD": "9", "RECD_VAL": "0" },
+    { "ITEM_CODE": "RM002", "TNATURE": "RETI", "TXN_DAY": "2026-06-10 00:00:00", "RECD": "20", "RECD_VAL": "33.33" },
+    { "ITEM_CODE": "RM002", "TNATURE": "ADJI", "TXN_DAY": "2026-05-10 00:00:00", "RECD": "1", "RECD_VAL": "2" },
+    { "ITEM_CODE": "RM004", "TNATURE": "PRET", "TXN_DAY": "2026-07-01", "ISSUED": "6" },
+    { "ITEM_CODE": "RM004", "TNATURE": "ILTI", "TXN_DAY": "2026-06-01", "ISSUED": "1" },
+    { "ITEM_CODE": "ZZ", "TNATURE": "GRNI", "TXN_DAY": "2026-12-01", "RECD": "1", "RECD_VAL": "1" },
+    { "_dry_only": "1", "ITEM_CODE": "RM003", "TNATURE": "ISSI", "TXN_DAY": "2026-13-01", "ISSUED": "1" },
+    { "_dry_only": "1", "ITEM_CODE": "RM003", "TNATURE": "SRET", "TXN_DAY": "bad day", "RECD": "1", "RECD_VAL": "1" }
+  ],
+  "input_api": [
+    { "line_id": "P726Y-00300||MC1||CB2||SFG2", "commit_start": "2026-11-01 08:00" },
+    { "line_id": " P726Y-00300||MC1||CB2||SFG2 ", "commit_start": "2026-10-15" },
+    { "line_id": "P726Y-00300||MC1||CB2||SFG2", "commit_start": "2026-10-20" },
+    { "line_id": "P726Y-00301||MC2||SFG3", "commit_start": "2026-10-01" },
+    { "line_id": "P726Y-00301||MC2||X||SFG3", "commit_start": "2099-01-01" },
+    { "line_id": "P726Y-00305||MC2||X||SFG7", "commit_start": "01-10-2026" },
+    { "line_id": null, "commit_start": "2026-10-01" },
+    { "line_id": "P726Y-00300||MC1||CB1||SFG1", "commit_start": "2026-01-01" }
+  ]
+}

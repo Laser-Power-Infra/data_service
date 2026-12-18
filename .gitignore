@@ -1,0 +1,8 @@
+target/
+data/
+node_modules/
+jobs/armouring/lib/generated/
+.env
+secrets/*
+!secrets/armouring.env.example
+.env.production

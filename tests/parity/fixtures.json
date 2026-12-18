@@ -1,0 +1,28 @@
+{
+  "oracle_817039f9": [
+    { "TNATURE": "PROD", "RECD": "1200.5", "TXN_DAY": "2026-12-01 00:00:00", "GODOWN_CODE": "G101", "GODOWN_NAME": "EXTRUDER NO-53 S4 2FL WIP P0016", "ITEM_CODE": "I1", "ITEM_NAME": "CORE 3.5C", "ITEM_NATURE": "SFG", "TXN_COUNT": "2.5" },
+    { "TNATURE": "PROD", "RECD": "10", "TXN_DAY": "2026-12-02", "GODOWN_CODE": "G102", "GODOWN_NAME": " ARMOURING NO-9 WIP P006 ", "ITEM_CODE": "I2", "ITEM_NAME": null, "ITEM_NATURE": null, "TXN_COUNT": "-2.5" },
+    { "TNATURE": "PROD", "RECD": "7", "TXN_DAY": "2026-12-02", "GODOWN_CODE": "G103", "GODOWN_NAME": "LAYING WIP P0020", "ITEM_CODE": null, "ITEM_NAME": "NO CODE", "TXN_COUNT": "x" },
+    { "TNATURE": "PROD", "RECD": "5", "TXN_DAY": "2026-12-03", "GODOWN_CODE": "G201", "GODOWN_NAME": "ARMOURING NO-2 WIP KGP P0016", "ITEM_CODE": "I1", "ITEM_NAME": "KGP BY NAME", "ITEM_NATURE": "SFG", "TXN_COUNT": "1" },
+    { "TNATURE": "PROD", "RECD": "5", "TXN_DAY": "2026-12-03", "GODOWN_CODE": "G202", "GODOWN_NAME": "EXTRUDER NO-23 WIP P061", "ITEM_CODE": "I1", "ITEM_NAME": "KGP BY PLANT", "ITEM_NATURE": "SFG", "TXN_COUNT": "1" },
+    { "TNATURE": "PROD", "RECD": "0", "TXN_DAY": "2026-12-03", "GODOWN_CODE": "G104", "GODOWN_NAME": "X WIP P0016", "ITEM_CODE": "I1", "ITEM_NAME": "NOTHING RECEIVED", "ITEM_NATURE": "SFG", "TXN_COUNT": "1" },
+    { "TNATURE": "ISSUE", "RECD": "9", "TXN_DAY": "2026-12-03", "GODOWN_CODE": "G104", "GODOWN_NAME": "X WIP P0016", "ITEM_CODE": "I1", "ITEM_NAME": "NOT PRODUCTION", "ITEM_NATURE": "SFG", "TXN_COUNT": "1" },
+    { "TNATURE": "PROD", "RECD": "9", "TXN_DAY": null, "GODOWN_CODE": "G104", "GODOWN_NAME": "X WIP P0016", "ITEM_CODE": "I1", "ITEM_NAME": "NO DAY", "ITEM_NATURE": "SFG", "TXN_COUNT": "1" },
+    { "TNATURE": "PROD", "RECD": " 3e2 ", "TXN_DAY": "2026-12-04", "GODOWN_CODE": "G105", "GODOWN_NAME": null, "ITEM_CODE": "I9", "ITEM_NAME": "UNKNOWN ITEM", "ITEM_NATURE": "RM", "TXN_COUNT": "0.5" }
+  ],
+  "oracle_86dca7b4": [
+    { "IC": "I1", "UM": "MTR", "L3": "CORES" },
+    { "IC": "I2", "UM": "KG", "L3": null },
+    { "IC": "I1", "UM": "KM", "L3": "CORES-NEW" },
+    { "IC": null, "UM": "NOS", "L3": "NO CODE GROUP" }
+  ],
+  "grid_production": [
+    { "id": "g-1", "date": "2026-12-01T05:30:00", "plant_code": "P0016", "plant_name": "POLY PARK", "production_machine_code": "M53", "production_machine_name": "EXTRUDER NO-53", "equipment_name": "EQ-53", "machine_type": "EXTRUDER", "item_code": "I1", "item_name": "CORE 3.5C", "um": "MTR", "production_qty_mtr": "1500.25" },
+    { "id": "g-2", "date": "2026-12-02", "plant_code": null, "plant_name": null, "production_machine_code": null, "production_machine_name": "", "equipment_name": "EQ-ONLY", "machine_type": null, "item_code": null, "item_name": null, "um": null, "production_qty_mtr": null },
+    { "id": "g-3", "date": "2026-12-02", "plant_code": "P0061", "plant_name": "X", "production_machine_name": "KGP BY PLANT", "production_qty_mtr": "1" },
+    { "id": "g-4", "date": "2026-12-02", "plant_code": "P0016", "plant_name": "Kharagpur unit", "production_machine_name": "KGP BY NAME", "production_qty_mtr": "1" },
+    { "id": "g-5", "date": "2026-12-02", "plant_code": "P0016", "plant_name": "POLY PARK", "production_machine_name": null, "equipment_name": null, "production_qty_mtr": "1" },
+    { "id": "", "date": "2026-12-02", "plant_code": "P0016", "production_machine_name": "NO ID", "production_qty_mtr": "1" },
+    { "id": "g-7", "date": "2026-12-05", "plant_code": "P0020", "production_machine_name": "SKIP MACHINE (12+7) - 4", "production_qty_mtr": "abc" }
+  ]
+}

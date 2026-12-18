@@ -1,0 +1,731 @@
+{
+ "users": {
+  "gen": {
+   "id": "cuid"
+  },
+  "updatedAt": []
+ },
+ "card_access": {
+  "gen": {},
+  "updatedAt": [
+   "updated_at"
+  ]
+ },
+ "card_access_log": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "pva_reasons": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "pva_reopens": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "settings": {
+  "gen": {},
+  "updatedAt": [
+   "updated_at"
+  ]
+ },
+ "refresh_log": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "alerts": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "stock": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "sfg_unconsumed": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "card_issues": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "card_plan": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "card_not_planned": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "card_to_confirm": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "card5_not_planned": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "card5_to_confirm": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "c5_machine_rate": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "card_labour": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "card_drum_need": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "card_drum_assembly": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "source_snapshots": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "sfg_input_changes": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "sync_runs": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "club_changes": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "kgp_order_lines": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "bom_lines": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "md_rules": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "assistant_log": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "feedback": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "dhulagori_erp_prod": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "dhulagori_sync_runs": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "dhulagori_machine_confirms": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "dhulagori_rules": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "dhulagori_capacity_settings": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "dhulagori_card_versions": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "factory_drawings": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "factory_changes": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "order_mails": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "order_mail_links": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "sales_sync_runs": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "factory_photos": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "material_receipts": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "material_receipt_lines": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "steel_coils": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "coil_bobbins": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "is_checks": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "stage_lots": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "cut_samples": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "mc_mails": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "sale_bill_lines": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "mc_bom_changes": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "offer_entries": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "flow_sync_runs": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "flow_change_log": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "usage_log": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "SmartsheetTender": {
+  "gen": {
+   "id": "uuid"
+  },
+  "updatedAt": [
+   "updatedAt"
+  ]
+ },
+ "CostingScanRun": {
+  "gen": {
+   "id": "uuid"
+  },
+  "updatedAt": []
+ },
+ "SalesContract": {
+  "gen": {
+   "id": "uuid"
+  },
+  "updatedAt": [
+   "updatedAt"
+  ]
+ },
+ "enquiry_item": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "SupplyHistory": {
+  "gen": {
+   "id": "uuid"
+  },
+  "updatedAt": [
+   "updatedAt"
+  ]
+ },
+ "performance_certificates": {
+  "gen": {
+   "id": "uuid",
+   "serial": "autoincrement"
+  },
+  "updatedAt": [
+   "updatedAt"
+  ]
+ },
+ "freight_rate": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "costing_run": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "item_costing": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "rm_detail": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "costing_review": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "attachment": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "audit_log": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "sync_log": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "price_quote": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "price_quote_event": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "dp_items": {
+  "gen": {},
+  "updatedAt": [
+   "updated_at"
+  ]
+ },
+ "dp_drum_bom": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": [
+   "updated_at"
+  ]
+ },
+ "dp_vendor_rules": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": [
+   "updated_at"
+  ]
+ },
+ "dp_changes": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "mkt_tender": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "mkt_bid_decision": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "mkt_cert_request": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "mkt_export_buyer": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "mkt_action": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "dist_followup_log": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "dist_flag": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "dist_rule": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "dist_change": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "dist_sync_run": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "mkt_qr_line": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "mkt_financial_year": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "mkt_company_certificate": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "mkt_qr_report": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "mkt_qr_trial": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "mkt_viability": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "gtp_docket": {
+  "gen": {
+   "id": "cuid"
+  },
+  "updatedAt": [
+   "updatedAt"
+  ]
+ },
+ "gtp_attachment": {
+  "gen": {
+   "id": "cuid"
+  },
+  "updatedAt": [
+   "updatedAt"
+  ]
+ },
+ "gtp_mail": {
+  "gen": {
+   "id": "cuid"
+  },
+  "updatedAt": []
+ },
+ "gtp_auto_run": {
+  "gen": {
+   "id": "cuid"
+  },
+  "updatedAt": []
+ },
+ "gtp_compare": {
+  "gen": {
+   "id": "cuid"
+  },
+  "updatedAt": []
+ },
+ "mkt_bg": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "mkt_emd": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "mkt_registration": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "mkt_costing_check": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "webhook_events": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "dispatch_instructions": {
+  "gen": {},
+  "updatedAt": [
+   "updated_at"
+  ]
+ },
+ "invoices": {
+  "gen": {},
+  "updatedAt": [
+   "updated_at"
+  ]
+ },
+ "freight_orders": {
+  "gen": {},
+  "updatedAt": [
+   "updated_at"
+  ]
+ },
+ "transporters": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "deliveries": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": [
+   "updated_at"
+  ]
+ },
+ "delivery_changes": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "whatsapp_log": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "fd_transporter": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "fd_contact": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "fd_login_code": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "fd_load": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": [
+   "updated_at"
+  ]
+ },
+ "fd_auction": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "fd_bid": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "fd_allotment": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "fd_fo": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "fd_truck": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ },
+ "fd_audit": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": []
+ }
+}

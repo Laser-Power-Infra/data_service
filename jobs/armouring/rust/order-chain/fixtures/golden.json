@@ -1,0 +1,612 @@
+{
+ "spoolLots": [
+  {
+   "lot_no": "L5",
+   "machine_code": "ARM5",
+   "cable_item": "3C x 95 cable",
+   "armour_type": "Wire",
+   "armour_size": "GI WIRE 2.5",
+   "bobbins_needed": 1200,
+   "bobbins_wound": 11,
+   "approved": true,
+   "completed": true,
+   "priority": 2,
+   "prod_orders": [
+    "P726Y-00308"
+   ]
+  },
+  {
+   "lot_no": "L1",
+   "machine_code": "ARM5",
+   "cable_item": "Cable 3C again",
+   "armour_type": "Strip",
+   "armour_size": "stripwire",
+   "bobbins_needed": 41,
+   "bobbins_wound": 0,
+   "approved": true,
+   "completed": true,
+   "priority": 4,
+   "prod_orders": [
+    "P726Y-00300",
+    "P726Y-00301",
+    "P726Y-00305"
+   ]
+  },
+  {
+   "lot_no": "L4",
+   "machine_code": "ARM5",
+   "cable_item": null,
+   "armour_type": null,
+   "armour_size": null,
+   "bobbins_needed": 8,
+   "bobbins_wound": 0,
+   "approved": true,
+   "completed": true,
+   "priority": 1,
+   "prod_orders": [
+    "P726Y-00305",
+    "P726Y-00399"
+   ]
+  },
+  {
+   "lot_no": "L6",
+   "machine_code": "ARM5",
+   "cable_item": "Round wire",
+   "armour_type": "Wire",
+   "armour_size": null,
+   "bobbins_needed": -2,
+   "bobbins_wound": 0,
+   "approved": true,
+   "completed": false,
+   "priority": null,
+   "prod_orders": []
+  },
+  {
+   "lot_no": "L7",
+   "machine_code": "ARM5",
+   "cable_item": "Plain",
+   "armour_type": null,
+   "armour_size": "10 sq",
+   "bobbins_needed": 0,
+   "bobbins_wound": 3,
+   "approved": true,
+   "completed": true,
+   "priority": null,
+   "prod_orders": []
+  },
+  {
+   "lot_no": "L3",
+   "machine_code": "ARM5",
+   "cable_item": null,
+   "armour_type": null,
+   "armour_size": null,
+   "bobbins_needed": 3,
+   "bobbins_wound": 0,
+   "approved": true,
+   "completed": true,
+   "priority": null,
+   "prod_orders": [
+    "P726Y-00300",
+    "P726Y-00301"
+   ]
+  }
+ ],
+ "bobbinStatus": [
+  {
+   "date": "2026-12-01T00:00:00.000Z",
+   "state": "Loaded",
+   "item": "GI 2.5",
+   "count": 16
+  },
+  {
+   "date": "2026-12-07T00:00:00.000Z",
+   "state": "Empty",
+   "item": "",
+   "count": 1000
+  },
+  {
+   "date": "2026-12-07T00:00:00.000Z",
+   "state": "Broken",
+   "item": "",
+   "count": 3
+  },
+  {
+   "date": "2026-12-07T00:00:00.000Z",
+   "state": "Empty",
+   "item": "e",
+   "count": 1
+  },
+  {
+   "date": "0126-12-07T00:00:00.000Z",
+   "state": "Empty",
+   "item": "e",
+   "count": 2
+  },
+  {
+   "date": "2026-03-03T00:00:00.000Z",
+   "state": "Odd",
+   "item": "o",
+   "count": -1
+  },
+  {
+   "date": "1926-01-01T00:00:00.000Z",
+   "state": "Odd",
+   "item": "o",
+   "count": 1
+  }
+ ],
+ "checks": [
+  {
+   "date": "2026-12-01T00:00:00.000Z",
+   "total_counted": 7,
+   "owned": 7,
+   "difference": 0
+  },
+  {
+   "date": "2026-12-02T00:00:00.000Z",
+   "total_counted": 1001,
+   "owned": null,
+   "difference": null
+  },
+  {
+   "date": "2026-12-03T00:00:00.000Z",
+   "total_counted": null,
+   "owned": null,
+   "difference": null
+  }
+ ],
+ "owned": [
+  {
+   "from_date": "2025-12-09T00:00:00.000Z",
+   "owned": 97
+  },
+  {
+   "from_date": "2026-01-01T00:00:00.000Z",
+   "owned": 100
+  }
+ ],
+ "bobbinLog": [
+  {
+   "date": "2026-12-01T00:00:00.000Z",
+   "shift": "A",
+   "bobbin_no": "B12",
+   "off_time": "14:05",
+   "spooling_machine": "SP9",
+   "operator": null,
+   "lot_no": "L7",
+   "item": null,
+   "turns": -3,
+   "length_m": null,
+   "weight_kg": null
+  },
+  {
+   "date": "2026-12-01T00:00:00.000Z",
+   "shift": "N1",
+   "bobbin_no": "B13",
+   "off_time": "14:05",
+   "spooling_machine": null,
+   "operator": null,
+   "lot_no": null,
+   "item": "GI 3",
+   "turns": null,
+   "length_m": null,
+   "weight_kg": null
+  },
+  {
+   "date": "2026-12-01T00:00:00.000Z",
+   "shift": "-",
+   "bobbin_no": "B14",
+   "off_time": "-",
+   "spooling_machine": null,
+   "operator": null,
+   "lot_no": null,
+   "item": null,
+   "turns": null,
+   "length_m": null,
+   "weight_kg": null
+  },
+  {
+   "date": "2026-12-07T00:00:00.000Z",
+   "shift": "B",
+   "bobbin_no": "B15",
+   "off_time": "00:30",
+   "spooling_machine": "SP2",
+   "operator": "x",
+   "lot_no": null,
+   "item": null,
+   "turns": null,
+   "length_m": 100,
+   "weight_kg": null
+  },
+  {
+   "date": "2026-12-08T00:00:00.000Z",
+   "shift": "B",
+   "bobbin_no": "B16",
+   "off_time": "09:05",
+   "spooling_machine": "SP2",
+   "operator": "x",
+   "lot_no": null,
+   "item": null,
+   "turns": null,
+   "length_m": null,
+   "weight_kg": null
+  },
+  {
+   "date": "2026-12-02T00:00:00.000Z",
+   "shift": "B",
+   "bobbin_no": "B16",
+   "off_time": "25:61",
+   "spooling_machine": null,
+   "operator": null,
+   "lot_no": null,
+   "item": null,
+   "turns": null,
+   "length_m": null,
+   "weight_kg": null
+  },
+  {
+   "date": "2026-12-02T00:00:00.000Z",
+   "shift": "B",
+   "bobbin_no": "B17",
+   "off_time": "noon",
+   "spooling_machine": null,
+   "operator": null,
+   "lot_no": "L2",
+   "item": null,
+   "turns": null,
+   "length_m": null,
+   "weight_kg": null
+  },
+  {
+   "date": "2026-12-02T00:00:00.000Z",
+   "shift": "B",
+   "bobbin_no": "B18",
+   "off_time": "00:00",
+   "spooling_machine": null,
+   "operator": null,
+   "lot_no": "L 3",
+   "item": null,
+   "turns": 3,
+   "length_m": null,
+   "weight_kg": 0
+  },
+  {
+   "date": "2026-11-30T00:00:00.000Z",
+   "shift": "C",
+   "bobbin_no": "B20",
+   "off_time": "true",
+   "spooling_machine": null,
+   "operator": null,
+   "lot_no": "5",
+   "item": "7",
+   "turns": null,
+   "length_m": null,
+   "weight_kg": null
+  },
+  {
+   "date": "2026-11-30T00:00:00.000Z",
+   "shift": "C",
+   "bobbin_no": "B21",
+   "off_time": "00:05",
+   "spooling_machine": null,
+   "operator": null,
+   "lot_no": "free lot x",
+   "item": null,
+   "turns": null,
+   "length_m": null,
+   "weight_kg": null
+  },
+  {
+   "date": "2026-11-30T00:00:00.000Z",
+   "shift": "C",
+   "bobbin_no": "B22",
+   "off_time": "12:05",
+   "spooling_machine": null,
+   "operator": null,
+   "lot_no": null,
+   "item": null,
+   "turns": null,
+   "length_m": null,
+   "weight_kg": null
+  }
+ ],
+ "saleBills": [
+  [
+   {
+    "bill_no": "SB1",
+    "contract_no": "C1",
+    "item_code": "FG1",
+    "bill_date": "2026-12-01T00:00:00.000Z",
+    "item_name": "Cable",
+    "um": "KM",
+    "qty": 1000.5,
+    "amount": 25000,
+    "po_no": "PO1",
+    "fo_no": "FO1",
+    "transporter": "Trans",
+    "lr_no": "LR1",
+    "lr_date": "2026-12-06T00:00:00.000Z",
+    "truck_no": "WB01",
+    "to_place": "Kolkata",
+    "freight_rate": 12.5,
+    "freight_basis": "PER MT"
+   },
+   {
+    "bill_no": "SB2",
+    "contract_no": "C9",
+    "item_code": "FG1",
+    "bill_date": "2026-12-06T00:00:00.000Z",
+    "item_name": null,
+    "um": null,
+    "qty": null,
+    "amount": null,
+    "po_no": null,
+    "fo_no": null,
+    "transporter": null,
+    "lr_no": null,
+    "lr_date": "2026-12-06T00:00:00.000Z",
+    "truck_no": null,
+    "to_place": "KOL",
+    "freight_rate": null,
+    "freight_basis": null
+   },
+   {
+    "bill_no": "SB3",
+    "contract_no": "C1",
+    "item_code": "FG2",
+    "bill_date": null,
+    "item_name": "n",
+    "um": null,
+    "qty": 0,
+    "amount": null,
+    "po_no": null,
+    "fo_no": "FO1",
+    "transporter": null,
+    "lr_no": "77",
+    "lr_date": null,
+    "truck_no": null,
+    "to_place": null,
+    "freight_rate": null,
+    "freight_basis": null
+   },
+   {
+    "bill_no": "SB5",
+    "contract_no": "C2",
+    "item_code": "FG2",
+    "bill_date": "2026-12-06T00:00:00.000Z",
+    "item_name": "n",
+    "um": null,
+    "qty": 1,
+    "amount": 2,
+    "po_no": null,
+    "fo_no": "FO2",
+    "transporter": null,
+    "lr_no": null,
+    "lr_date": null,
+    "truck_no": null,
+    "to_place": "HWH",
+    "freight_rate": null,
+    "freight_basis": null
+   }
+  ],
+  [
+   {
+    "bill_no": "SB4",
+    "contract_no": "C2",
+    "item_code": "FG3",
+    "bill_date": "2026-12-07T00:00:00.000Z",
+    "item_name": null,
+    "um": null,
+    "qty": null,
+    "amount": null,
+    "po_no": null,
+    "fo_no": null,
+    "transporter": null,
+    "lr_no": null,
+    "lr_date": "2099-12-31T00:00:00.000Z",
+    "truck_no": null,
+    "to_place": null,
+    "freight_rate": null,
+    "freight_basis": null
+   },
+   {
+    "bill_no": "4",
+    "contract_no": "C1",
+    "item_code": "5",
+    "bill_date": "0126-01-01T00:00:00.000Z",
+    "item_name": null,
+    "um": null,
+    "qty": null,
+    "amount": null,
+    "po_no": null,
+    "fo_no": null,
+    "transporter": null,
+    "lr_no": null,
+    "lr_date": null,
+    "truck_no": null,
+    "to_place": null,
+    "freight_rate": null,
+    "freight_basis": null
+   }
+  ],
+  []
+ ],
+ "pvIndex": [
+  {
+   "month": "2026-12-01",
+   "provisional": false,
+   "values": {
+    "AL (EC grade)": 1,
+    "CU": 800
+   }
+  },
+  {
+   "month": "2026-11-01",
+   "provisional": true,
+   "values": {
+    "AL (EC grade)": 1,
+    "PVC": 4
+   }
+  },
+  {
+   "month": "2026-12-01",
+   "provisional": false,
+   "values": {
+    "AL (EC grade)": 2
+   }
+  },
+  {
+   "month": "2024-12-01",
+   "provisional": false,
+   "values": {}
+  },
+  {
+   "month": "2027-02-01",
+   "provisional": true,
+   "values": {
+    "AL (EC grade)": 0
+   }
+  }
+ ],
+ "pvLines": [
+  {
+   "contractNo": "C1",
+   "itemCode": "FG1",
+   "lot": "1st lot",
+   "offered": true,
+   "baseDate": "2026-11-01",
+   "basePrice": 1234.5,
+   "source": "IEEMA",
+   "factors": {
+    "AL": 0.5,
+    "LABOUR": 0.1
+   },
+   "basePrices": {
+    "AL": 250000,
+    "COPPER": 0
+   }
+  },
+  {
+   "contractNo": "C2",
+   "itemCode": "FG3",
+   "lot": "2nd lot",
+   "offered": false,
+   "baseDate": null,
+   "basePrice": null,
+   "source": null,
+   "factors": {},
+   "basePrices": {}
+  },
+  {
+   "contractNo": "C3",
+   "itemCode": "FG9",
+   "lot": "1st lot",
+   "offered": false,
+   "baseDate": null,
+   "basePrice": null,
+   "source": null,
+   "factors": {
+    "AL": -1
+   },
+   "basePrices": {
+    "COPPER": 7
+   }
+  },
+  {
+   "contractNo": "C4",
+   "itemCode": "FG1",
+   "lot": "1st lot",
+   "offered": true,
+   "baseDate": "2026-12-01",
+   "basePrice": null,
+   "source": null,
+   "factors": {},
+   "basePrices": {}
+  }
+ ],
+ "pvRules": [
+  {
+   "code": "PV1",
+   "event": "inspection date",
+   "days": -30
+  },
+  {
+   "code": "PV2",
+   "event": "offer",
+   "days": 15
+  },
+  {
+   "code": "PVA",
+   "event": "despatch",
+   "days": 0
+  }
+ ],
+ "prodOrders": [
+  "P726Y-00300",
+  "P726Y-00301",
+  "P726Y-00305",
+  "P726Y-00309"
+ ],
+ "days": [
+  [
+   null,
+   null,
+   null
+  ],
+  [
+   "2026-12-01T00:00:00.000Z",
+   "2026-12-01T00:00:00.000Z",
+   "2026-12-01"
+  ],
+  [
+   null,
+   null,
+   null
+  ],
+  [
+   null,
+   null,
+   null
+  ],
+  [
+   "2026-12-07T00:00:00.000Z",
+   null,
+   null
+  ],
+  [
+   "2026-12-07T00:00:00.000Z",
+   null,
+   null
+  ],
+  [
+   "2026-12-07T00:00:00.000Z",
+   "2026-12-07T00:00:00.000Z",
+   "2026-12-07"
+  ],
+  [
+   "2026-12-07T00:00:00.000Z",
+   "2026-12-07T00:00:00.000Z",
+   "2026-12-07"
+  ],
+  [
+   "2027-02-01T00:00:00.000Z",
+   null,
+   "2028-08-13"
+  ],
+  [
+   null,
+   null,
+   null
+  ],
+  [
+   null,
+   null,
+   null
+  ],
+  [
+   null,
+   null,
+   null
+  ]
+ ]
+}

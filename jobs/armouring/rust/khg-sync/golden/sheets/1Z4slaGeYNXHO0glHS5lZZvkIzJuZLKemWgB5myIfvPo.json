@@ -1,0 +1,427 @@
+[
+ {
+  "tab": "Gate Master",
+  "rows": [
+   [
+    "Gate",
+    "Name",
+    "Covers"
+   ],
+   [
+    "G1",
+    "Land & approvals",
+    "Land, permits"
+   ],
+   [
+    "G3",
+    "Lean-to shed",
+    ""
+   ],
+   [
+    "",
+    "No code"
+   ],
+   [
+    "G4",
+    "Utilities"
+   ]
+  ]
+ },
+ {
+  "tab": " Tracker ",
+  "rows": [
+   [
+    "Activity ID",
+    "Gate (auto)",
+    "Activity / Milestone",
+    "Workstream",
+    "Department",
+    "Area / Zone",
+    "Priority",
+    "Scope / Immediate Next Step",
+    "Responsible Person",
+    "Vendor / Agency",
+    "Depends On (Activity ID)",
+    "Needs (main blocker type)",
+    "Planned Start",
+    "Planned Finish",
+    "Actual Start",
+    "Actual Finish",
+    "Status",
+    "Completed Qty",
+    "Unit",
+    "Blocker / Delay Reason",
+    "Next Action",
+    "Target Date for Next Action",
+    "Source Ref (meeting topic)",
+    "Remarks",
+    "Confirmed by Responsible Person?",
+    "Last Meeting Update"
+   ],
+   [
+    "G1-01",
+    "Gate 1 – Land",
+    "Buy land",
+    "Civil",
+    "Projects",
+    "North",
+    "High",
+    "Sign deed",
+    "Deepak Goel",
+    "ABC Infra",
+    "",
+    "Approval",
+    "16-Sep-26",
+    "22-Oct-2026",
+    "23.11.2026",
+    "21-Nov-2026 (recd 03-Dec)",
+    "in progress",
+    "1,250.5",
+    "sqm",
+    "Rain",
+    "Follow up",
+    "10-Nov2026",
+    "Topic 4",
+    "Watch",
+    "Yes",
+    "Discussed 01-Dec"
+   ],
+   [
+    "G3-01",
+    "",
+    "Lean-to columns",
+    "Shed",
+    "",
+    "",
+    "",
+    "",
+    "New Person",
+    "",
+    "G1-01, G2-5; LF11 x-1 12",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "Done",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   [
+    "G2-01",
+    "Gate 2 – Design",
+    "Layout drawing",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "Deepak Goel",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "Cancelled by MD",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "No",
+    ""
+   ],
+   [
+    "G1-01",
+    "",
+    "dup id"
+   ],
+   [
+    "",
+    "",
+    "no id title"
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "G4-02",
+    "Gate 4",
+    "Shed utilities",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "Weird",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   [
+    "X9",
+    "",
+    "No gate at all",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "32.13.2026",
+    "5.6.2026 and 7.8.2026",
+    "",
+    "",
+    "Blocked",
+    "abc",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ]
+  ]
+ },
+ {
+  "tab": "Items Required",
+  "rows": [
+   [
+    "Item No",
+    "Item / Requirement",
+    "Linked Activity ID",
+    "Specification",
+    "Available / actual (filled by plant)",
+    "Unit",
+    "Required Qty",
+    "Available Qty",
+    "Confirmed Rate Rs",
+    "Required By",
+    "Procurement Status",
+    "Expected Arrival",
+    "Responsible Person",
+    "Vendor / Agency",
+    "Remarks"
+   ],
+   [
+    "I01",
+    "Cement",
+    "G1-01",
+    "OPC 53",
+    "20 bags",
+    "bag",
+    "1,000",
+    "200",
+    "₹ 350",
+    "30-Nov-2026",
+    "Ordered",
+    "05-Dec-26",
+    "Sanjay",
+    "UltraTech",
+    "urgent"
+   ],
+   [
+    "I01",
+    "Sand",
+    "G3-01",
+    "",
+    "",
+    "cum",
+    "50",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "Steel",
+    "G9-99",
+    "",
+    "",
+    "t",
+    "5",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "Bricks",
+    "",
+    "",
+    "",
+    "nos",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    "G1-01"
+   ],
+   [
+    "",
+    "Gravel",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ]
+  ]
+ },
+ {
+  "tab": "Meeting Updates",
+  "rows": [
+   [
+    "Date",
+    "Activity ID",
+    "Activity",
+    "Update",
+    "Approve",
+    "Approved by",
+    "Applied on"
+   ],
+   [
+    "01-Dec-2026",
+    "G1-01",
+    "Buy land",
+    "Deed signed",
+    "TRUE",
+    "MD",
+    "Applied 16-Nov-2026 15:50"
+   ],
+   [
+    "02-Dec-2026",
+    "G3-01",
+    "",
+    "Columns cast",
+    " true ",
+    "",
+    ""
+   ],
+   [
+    "no date",
+    "G1-01",
+    "",
+    "Something",
+    "",
+    "",
+    ""
+   ],
+   [
+    "03-Dec-2026",
+    "",
+    "",
+    "no aid"
+   ],
+   [
+    "04-Dec-2026",
+    "SUMMARY",
+    "Summary",
+    "All good",
+    "FALSE",
+    "",
+    "Added as MTG-12 04-Dec-2026"
+   ]
+  ]
+ },
+ {
+  "tab": "Questions & Answers",
+  "rows": [
+   [
+    "Date Asked",
+    "Asked By",
+    "Activity ID (optional)",
+    "Question – type here",
+    "Answer (filled by Claude)",
+    "Follow-up Answer (filled by Claude)",
+    "Answered On"
+   ],
+   [
+    "05-Dec-2026",
+    "MD",
+    "G3-02",
+    "When does shed start?",
+    "Next week",
+    "After rains",
+    "06-Dec-2026"
+   ],
+   [
+    "",
+    "Site",
+    "",
+    "Any blockers?",
+    "",
+    "",
+    ""
+   ],
+   [
+    "07-Dec-2026",
+    "x",
+    "",
+    "",
+    "ans",
+    "",
+    ""
+   ]
+  ]
+ }
+]

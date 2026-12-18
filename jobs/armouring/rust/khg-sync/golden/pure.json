@@ -1,0 +1,1273 @@
+[
+ {
+  "fn": "istTime",
+  "in": "20-Oct-2026 15:51",
+  "out": "2026-10-20T15:51:00+05:30"
+ },
+ {
+  "fn": "istTime",
+  "in": "20-Oct-2026 17:02 IST",
+  "out": "2026-10-20T17:02:00+05:30"
+ },
+ {
+  "fn": "istTime",
+  "in": "12-Dec-2026",
+  "out": "2026-12-12"
+ },
+ {
+  "fn": "istTime",
+  "in": " 1-jan-2026, 9:05",
+  "out": "2026-01-01T09:05:00+05:30"
+ },
+ {
+  "fn": "istTime",
+  "in": "32-Foo-2026",
+  "out": null
+ },
+ {
+  "fn": "istTime",
+  "in": "",
+  "out": null
+ },
+ {
+  "fn": "istTime",
+  "in": null,
+  "out": null
+ },
+ {
+  "fn": "istTime",
+  "in": "2026-10-20",
+  "out": null
+ },
+ {
+  "fn": "istTime",
+  "in": "5-MAY-2026 7:5",
+  "out": "2026-05-05"
+ },
+ {
+  "fn": "istTime",
+  "in": "05-May-26",
+  "out": null
+ },
+ {
+  "fn": "istTime",
+  "in": "١٢-Dec-2026",
+  "out": null
+ },
+ {
+  "fn": "istTime",
+  "in": " 3-Mar-2026  08:30",
+  "out": "2026-03-03T08:30:00+05:30"
+ },
+ {
+  "fn": "istTime",
+  "in": "3-Mar-2026T08:30",
+  "out": "2026-03-03"
+ },
+ {
+  "fn": "istTime",
+  "in": "﻿4-Apr-2026 , 1:23x",
+  "out": "2026-04-04T01:23:00+05:30"
+ },
+ {
+  "fn": "istDate",
+  "in": "20-Oct-2026 15:51",
+  "out": "2026-10-20"
+ },
+ {
+  "fn": "istDate",
+  "in": "12-Dec-2026",
+  "out": "2026-12-12"
+ },
+ {
+  "fn": "istDate",
+  "in": "x",
+  "out": null
+ },
+ {
+  "fn": "istDate",
+  "in": null,
+  "out": null
+ },
+ {
+  "fn": "companyKey",
+  "in": "Supermac Industries Pvt. Ltd.",
+  "out": "supermacindustriespvtltd"
+ },
+ {
+  "fn": "companyKey",
+  "in": "---",
+  "out": ""
+ },
+ {
+  "fn": "companyKey",
+  "in": "Ünïcode Çø 9",
+  "out": "ncode9"
+ },
+ {
+  "fn": "companyKey",
+  "in": "",
+  "out": ""
+ },
+ {
+  "fn": "addedBy",
+  "in": "Claude (contacts 13-Dec)",
+  "out": "Claude"
+ },
+ {
+  "fn": "addedBy",
+  "in": " chatgpt",
+  "out": "ChatGPT"
+ },
+ {
+  "fn": "addedBy",
+  "in": "ChatGPT",
+  "out": "ChatGPT"
+ },
+ {
+  "fn": "addedBy",
+  "in": "",
+  "out": "Manual"
+ },
+ {
+  "fn": "addedBy",
+  "in": null,
+  "out": "Manual"
+ },
+ {
+  "fn": "addedBy",
+  "in": "manual",
+  "out": "Manual"
+ },
+ {
+  "fn": "addedBy",
+  "in": "CLAUDE",
+  "out": "Claude"
+ },
+ {
+  "fn": "isIndiamartVirtual",
+  "in": "08012345678",
+  "out": true
+ },
+ {
+  "fn": "isIndiamartVirtual",
+  "in": "+91 8012345678",
+  "out": true
+ },
+ {
+  "fn": "isIndiamartVirtual",
+  "in": "+91-07912345678",
+  "out": true
+ },
+ {
+  "fn": "isIndiamartVirtual",
+  "in": "8012345678",
+  "out": true
+ },
+ {
+  "fn": "isIndiamartVirtual",
+  "in": "9812345678",
+  "out": false
+ },
+ {
+  "fn": "isIndiamartVirtual",
+  "in": "080123456789",
+  "out": false
+ },
+ {
+  "fn": "isIndiamartVirtual",
+  "in": "079-12345678",
+  "out": false
+ },
+ {
+  "fn": "isIndiamartVirtual",
+  "in": "08012345678\n",
+  "out": false
+ },
+ {
+  "fn": "isIndiamartVirtual",
+  "in": "+918012345678",
+  "out": true
+ },
+ {
+  "fn": "phoneOf",
+  "in": "08012345678",
+  "out": null
+ },
+ {
+  "fn": "phoneOf",
+  "in": "+91 8012345678",
+  "out": null
+ },
+ {
+  "fn": "phoneOf",
+  "in": "079-12345678",
+  "out": "079-12345678"
+ },
+ {
+  "fn": "phoneOf",
+  "in": "#ERROR!",
+  "out": null
+ },
+ {
+  "fn": "phoneOf",
+  "in": "Not Found",
+  "out": null
+ },
+ {
+  "fn": "phoneOf",
+  "in": " +91 98300 12345 ",
+  "out": "+91 98300 12345"
+ },
+ {
+  "fn": "phoneOf",
+  "in": "",
+  "out": null
+ },
+ {
+  "fn": "phoneOf",
+  "in": null,
+  "out": null
+ },
+ {
+  "fn": "phoneOf",
+  "in": "# 5",
+  "out": null
+ },
+ {
+  "fn": "textOf",
+  "in": "  x ",
+  "out": "x"
+ },
+ {
+  "fn": "textOf",
+  "in": "",
+  "out": null
+ },
+ {
+  "fn": "textOf",
+  "in": null,
+  "out": null
+ },
+ {
+  "fn": "textOf",
+  "in": "not found",
+  "out": null
+ },
+ {
+  "fn": "textOf",
+  "in": "NOT FOUND",
+  "out": null
+ },
+ {
+  "fn": "textOf",
+  "in": "Not found.",
+  "out": "Not found."
+ },
+ {
+  "fn": "textOf",
+  "in": "#ERROR!",
+  "out": null
+ },
+ {
+  "fn": "textOf",
+  "in": "#N/A",
+  "out": "#N/A"
+ },
+ {
+  "fn": "textOf",
+  "in": "﻿ y  ",
+  "out": "y"
+ },
+ {
+  "fn": "textOf",
+  "in": "ſ",
+  "out": "ſ"
+ },
+ {
+  "fn": "textOf",
+  "in": "#ERROR: x",
+  "out": null
+ },
+ {
+  "fn": "textOf",
+  "in": " #error",
+  "out": "#error"
+ },
+ {
+  "fn": "isVendorTab",
+  "in": "Mail Log",
+  "out": false
+ },
+ {
+  "fn": "isVendorTab",
+  "in": "App – Alerts",
+  "out": false
+ },
+ {
+  "fn": "isVendorTab",
+  "in": "App - Alerts",
+  "out": true
+ },
+ {
+  "fn": "isVendorTab",
+  "in": "Cable Machinery",
+  "out": true
+ },
+ {
+  "fn": "isVendorTab",
+  "in": "Trade Fairs",
+  "out": false
+ },
+ {
+  "fn": "isVendorTab",
+  "in": "Trade Fairs ",
+  "out": true
+ },
+ {
+  "fn": "itemPrices",
+  "in": "Pay-off | 2 | 4,50,000 ; Take-up | 1 | 5,00,000.50",
+  "out": [
+   {
+    "item": "Pay-off",
+    "qty": 2,
+    "rate": 450000
+   },
+   {
+    "item": "Take-up",
+    "qty": 1,
+    "rate": 500000.5
+   }
+  ]
+ },
+ {
+  "fn": "itemPrices",
+  "in": "a|1|2;a|1|2",
+  "out": [
+   {
+    "item": "a",
+    "qty": 1,
+    "rate": 2
+   },
+   {
+    "item": "a",
+    "qty": 1,
+    "rate": 2
+   }
+  ]
+ },
+ {
+  "fn": "itemPrices",
+  "in": "x | 0 | 5",
+  "out": []
+ },
+ {
+  "fn": "itemPrices",
+  "in": "x | -1 | 5",
+  "out": []
+ },
+ {
+  "fn": "itemPrices",
+  "in": "x | 1e2 | 0x10",
+  "out": [
+   {
+    "item": "x",
+    "qty": 100,
+    "rate": 16
+   }
+  ]
+ },
+ {
+  "fn": "itemPrices",
+  "in": " | 1 | 2",
+  "out": []
+ },
+ {
+  "fn": "itemPrices",
+  "in": "a|b",
+  "out": []
+ },
+ {
+  "fn": "itemPrices",
+  "in": "",
+  "out": []
+ },
+ {
+  "fn": "itemPrices",
+  "in": null,
+  "out": []
+ },
+ {
+  "fn": "itemPrices",
+  "in": "a | 1 | Infinity",
+  "out": []
+ },
+ {
+  "fn": "itemPrices",
+  "in": "a |  | 5",
+  "out": []
+ },
+ {
+  "fn": "itemPrices",
+  "in": "a| 1 |",
+  "out": [
+   {
+    "item": "a",
+    "qty": 1,
+    "rate": 0
+   }
+  ]
+ },
+ {
+  "fn": "itemPrices",
+  "in": "a|1|2|3",
+  "out": []
+ },
+ {
+  "fn": "itemPrices",
+  "in": "a | 1,0 | 2.5.1",
+  "out": []
+ },
+ {
+  "fn": "numberOf",
+  "in": "4200000",
+  "out": 4200000
+ },
+ {
+  "fn": "numberOf",
+  "in": "1,08,50,000",
+  "out": 10850000
+ },
+ {
+  "fn": "numberOf",
+  "in": "Rs. 500",
+  "out": 500
+ },
+ {
+  "fn": "numberOf",
+  "in": "₹ 1 200.50",
+  "out": 1200.5
+ },
+ {
+  "fn": "numberOf",
+  "in": "Rs 5",
+  "out": 5
+ },
+ {
+  "fn": "numberOf",
+  "in": "-12.5",
+  "out": -12.5
+ },
+ {
+  "fn": "numberOf",
+  "in": "12.",
+  "out": null
+ },
+ {
+  "fn": "numberOf",
+  "in": "abc",
+  "out": null
+ },
+ {
+  "fn": "numberOf",
+  "in": "",
+  "out": null
+ },
+ {
+  "fn": "numberOf",
+  "in": null,
+  "out": null
+ },
+ {
+  "fn": "numberOf",
+  "in": "1e5",
+  "out": null
+ },
+ {
+  "fn": "numberOf",
+  "in": "Rs.Rs.7",
+  "out": 7
+ },
+ {
+  "fn": "numberOf",
+  "in": "R s 5",
+  "out": null
+ },
+ {
+  "fn": "numberOf",
+  "in": "+5",
+  "out": null
+ },
+ {
+  "fn": "numberOf",
+  "in": "0012",
+  "out": 12
+ },
+ {
+  "fn": "numberOf",
+  "in": "１２",
+  "out": null
+ },
+ {
+  "fn": "numberOf",
+  "in": "rs 5",
+  "out": null
+ },
+ {
+  "fn": "numberOf",
+  "in": " 7﻿",
+  "out": 7
+ },
+ {
+  "fn": "numberOf",
+  "in": "--5",
+  "out": null
+ },
+ {
+  "fn": "numberOf",
+  "in": "5Rs",
+  "out": 5
+ },
+ {
+  "fn": "plantSite",
+  "in": "Kharagpur plant",
+  "out": "KGP"
+ },
+ {
+  "fn": "plantSite",
+  "in": "POLYPARK",
+  "out": "POLYPARK"
+ },
+ {
+  "fn": "plantSite",
+  "in": "Dhulagori",
+  "out": "POLYPARK"
+ },
+ {
+  "fn": "plantSite",
+  "in": "GMD unit",
+  "out": "GMD"
+ },
+ {
+  "fn": "plantSite",
+  "in": "elsewhere",
+  "out": "OTHER"
+ },
+ {
+  "fn": "plantSite",
+  "in": "",
+  "out": null
+ },
+ {
+  "fn": "plantSite",
+  "in": " ",
+  "out": null
+ },
+ {
+  "fn": "plantSite",
+  "in": null,
+  "out": null
+ },
+ {
+  "fn": "plantSite",
+  "in": "KGP",
+  "out": "OTHER"
+ },
+ {
+  "fn": "threadIn",
+  "in": "Thread 1a1592fc7a160c85.",
+  "out": "1a1592fc7a160c85"
+ },
+ {
+  "fn": "threadIn",
+  "in": "x1a1592fc7a160c85",
+  "out": null
+ },
+ {
+  "fn": "threadIn",
+  "in": "1a1592fc7a160c85f",
+  "out": null
+ },
+ {
+  "fn": "threadIn",
+  "in": "no",
+  "out": null
+ },
+ {
+  "fn": "threadIn",
+  "in": null,
+  "out": null
+ },
+ {
+  "fn": "threadIn",
+  "in": "1A1592FC7A160C85",
+  "out": null
+ },
+ {
+  "fn": "threadIn",
+  "in": "é1a1592fc7a160c85é",
+  "out": "1a1592fc7a160c85"
+ },
+ {
+  "fn": "threadIn",
+  "in": "2a1592fc7a160c85 then 1b1592fc7a160c85",
+  "out": "1b1592fc7a160c85"
+ },
+ {
+  "fn": "threadIn",
+  "in": "_1a1592fc7a160c85",
+  "out": null
+ },
+ {
+  "fn": "pendingStatus",
+  "in": "Reminder sent 01-Nov",
+  "out": "Sent"
+ },
+ {
+  "fn": "pendingStatus",
+  "in": "reminder SENT",
+  "out": "Sent"
+ },
+ {
+  "fn": "pendingStatus",
+  "in": "open",
+  "out": "Open"
+ },
+ {
+  "fn": "pendingStatus",
+  "in": "Waiting for vendor",
+  "out": "Waiting for vendor"
+ },
+ {
+  "fn": "pendingStatus",
+  "in": "",
+  "out": "Open"
+ },
+ {
+  "fn": "pendingStatus",
+  "in": null,
+  "out": "Open"
+ },
+ {
+  "fn": "pendingStatus",
+  "in": "whatever",
+  "out": "Open"
+ },
+ {
+  "fn": "pendingStatus",
+  "in": "done",
+  "out": "Done"
+ },
+ {
+  "fn": "pendingStatus",
+  "in": " Reminder sent",
+  "out": "Sent"
+ },
+ {
+  "fn": "mdDecision",
+  "in": "SEND – confirmed by MD",
+  "out": "SEND confirmed"
+ },
+ {
+  "fn": "mdDecision",
+  "in": "Sent – MD said",
+  "out": "SEND confirmed"
+ },
+ {
+  "fn": "mdDecision",
+  "in": "redraft with md suggestion",
+  "out": "REDRAFT WITH MD SUGGESTION"
+ },
+ {
+  "fn": "mdDecision",
+  "in": "REDRAFT",
+  "out": "REDRAFT"
+ },
+ {
+  "fn": "mdDecision",
+  "in": "no further reminder – MD",
+  "out": "NO FURTHER REMINDER"
+ },
+ {
+  "fn": "mdDecision",
+  "in": "approved",
+  "out": "APPROVED"
+ },
+ {
+  "fn": "mdDecision",
+  "in": "Dropped – x",
+  "out": "DROPPED"
+ },
+ {
+  "fn": "mdDecision",
+  "in": "",
+  "out": null
+ },
+ {
+  "fn": "mdDecision",
+  "in": null,
+  "out": null
+ },
+ {
+  "fn": "mdDecision",
+  "in": "unknown",
+  "out": null
+ },
+ {
+  "fn": "mdDecision",
+  "in": " send",
+  "out": "SEND confirmed"
+ },
+ {
+  "fn": "mdDecision",
+  "in": "redrafted",
+  "out": "REDRAFT"
+ },
+ {
+  "fn": "replyOf",
+  "in": "Replied 28-Oct-2026 15:15 – from x",
+  "out": {
+   "status": "Replied",
+   "at": "2026-10-28T15:15:00+05:30"
+  }
+ },
+ {
+  "fn": "replyOf",
+  "in": "replied",
+  "out": {
+   "status": "Replied",
+   "at": null
+  }
+ },
+ {
+  "fn": "replyOf",
+  "in": "REPLIED 29-Oct-2026",
+  "out": {
+   "status": "Replied",
+   "at": "2026-10-29"
+  }
+ },
+ {
+  "fn": "replyOf",
+  "in": "Bounced",
+  "out": {
+   "status": "Bounced",
+   "at": null
+  }
+ },
+ {
+  "fn": "replyOf",
+  "in": "not applicable",
+  "out": {
+   "status": "Not applicable",
+   "at": null
+  }
+ },
+ {
+  "fn": "replyOf",
+  "in": "",
+  "out": {
+   "status": "Awaiting reply",
+   "at": null
+  }
+ },
+ {
+  "fn": "replyOf",
+  "in": null,
+  "out": {
+   "status": "Awaiting reply",
+   "at": null
+  }
+ },
+ {
+  "fn": "replyOf",
+  "in": "something",
+  "out": {
+   "status": "Awaiting reply",
+   "at": null
+  }
+ },
+ {
+  "fn": "replyOf",
+  "in": "Repliedx 1-Jan-2026",
+  "out": {
+   "status": "Replied",
+   "at": null
+  }
+ },
+ {
+  "fn": "replyOf",
+  "in": "Replied1-Jan-2026 5:06",
+  "out": {
+   "status": "Replied",
+   "at": "2026-01-01T05:06:00+05:30"
+  }
+ },
+ {
+  "fn": "dayOf",
+  "in": "16-Sep-26",
+  "out": "2026-09-16"
+ },
+ {
+  "fn": "dayOf",
+  "in": "22-Oct-2026",
+  "out": "2026-10-22"
+ },
+ {
+  "fn": "dayOf",
+  "in": "23.11.2026",
+  "out": "2026-11-23"
+ },
+ {
+  "fn": "dayOf",
+  "in": "21-Nov-2026 (recd 03-Dec)",
+  "out": "2026-11-21"
+ },
+ {
+  "fn": "dayOf",
+  "in": "10-Nov2026",
+  "out": "2026-11-10"
+ },
+ {
+  "fn": "dayOf",
+  "in": "5 Mar 2026",
+  "out": "2026-03-05"
+ },
+ {
+  "fn": "dayOf",
+  "in": "32.13.2026",
+  "out": null
+ },
+ {
+  "fn": "dayOf",
+  "in": "1.1.2026x",
+  "out": null
+ },
+ {
+  "fn": "dayOf",
+  "in": "x1.1.2026",
+  "out": null
+ },
+ {
+  "fn": "dayOf",
+  "in": "12-Foo-2026 then 3.4.2025",
+  "out": "2025-04-03"
+ },
+ {
+  "fn": "dayOf",
+  "in": "",
+  "out": null
+ },
+ {
+  "fn": "dayOf",
+  "in": null,
+  "out": null
+ },
+ {
+  "fn": "dayOf",
+  "in": "2026-11-22",
+  "out": null
+ },
+ {
+  "fn": "dayOf",
+  "in": "7-Dec-20261",
+  "out": null
+ },
+ {
+  "fn": "dayOf",
+  "in": "7-Dec-202",
+  "out": null
+ },
+ {
+  "fn": "dayOf",
+  "in": "1-jan-26.",
+  "out": "2026-01-01"
+ },
+ {
+  "fn": "dayOf",
+  "in": "recd 03-Dec",
+  "out": null
+ },
+ {
+  "fn": "dayOf",
+  "in": "3-Decem-26",
+  "out": null
+ },
+ {
+  "fn": "dayOf",
+  "in": "11-Nov-26th",
+  "out": null
+ },
+ {
+  "fn": "dayOf",
+  "in": "9.9.99",
+  "out": null
+ },
+ {
+  "fn": "dayOf",
+  "in": "123-Nov-2026",
+  "out": "2026-11-23"
+ },
+ {
+  "fn": "dayOf",
+  "in": "1-Nov-26é",
+  "out": "2026-11-01"
+ },
+ {
+  "fn": "dayOf",
+  "in": "01.02.2026 then 3-Mar-26",
+  "out": "2026-03-03"
+ },
+ {
+  "fn": "dayOf",
+  "in": "0.0.2026",
+  "out": null
+ },
+ {
+  "fn": "dayOf",
+  "in": "5.012.2026",
+  "out": null
+ },
+ {
+  "fn": "timeIn",
+  "in": "Applied 16-Nov-2026 15:50",
+  "out": "2026-11-16T15:50:00+05:30"
+ },
+ {
+  "fn": "timeIn",
+  "in": "Added as MTG-12 04-Dec-2026 19:09",
+  "out": "2026-12-04T19:09:00+05:30"
+ },
+ {
+  "fn": "timeIn",
+  "in": "04-Dec-2026",
+  "out": "2026-12-04T00:00:00+05:30"
+ },
+ {
+  "fn": "timeIn",
+  "in": "no date 15:50",
+  "out": null
+ },
+ {
+  "fn": "timeIn",
+  "in": "",
+  "out": null
+ },
+ {
+  "fn": "timeIn",
+  "in": null,
+  "out": null
+ },
+ {
+  "fn": "timeIn",
+  "in": "1-Jan-2026 9:5",
+  "out": "2026-01-01T00:00:00+05:30"
+ },
+ {
+  "fn": "timeIn",
+  "in": "1-Jan-2026 9:05:33",
+  "out": "2026-01-01T09:05:00+05:30"
+ },
+ {
+  "fn": "timeIn",
+  "in": "23.11.2026 7:30",
+  "out": "2026-11-23T07:30:00+05:30"
+ },
+ {
+  "fn": "timeIn",
+  "in": "at 7:30 on 2-Feb-26",
+  "out": "2026-02-02T07:30:00+05:30"
+ },
+ {
+  "fn": "actStatus",
+  "in": "in progress",
+  "out": {
+   "status": "In Progress",
+   "note": null
+  }
+ },
+ {
+  "fn": "actStatus",
+  "in": "Done",
+  "out": {
+   "status": "Completed",
+   "note": null
+  }
+ },
+ {
+  "fn": "actStatus",
+  "in": "DONE ",
+  "out": {
+   "status": "Completed",
+   "note": null
+  }
+ },
+ {
+  "fn": "actStatus",
+  "in": "Cancelled by MD",
+  "out": {
+   "status": "On Hold",
+   "note": "Sheet status: Cancelled by MD"
+  }
+ },
+ {
+  "fn": "actStatus",
+  "in": "cancel",
+  "out": {
+   "status": "On Hold",
+   "note": "Sheet status: cancel"
+  }
+ },
+ {
+  "fn": "actStatus",
+  "in": "Weird",
+  "out": {
+   "status": "Not Started",
+   "note": "Sheet status: Weird"
+  }
+ },
+ {
+  "fn": "actStatus",
+  "in": "",
+  "out": {
+   "status": "Not Started",
+   "note": null
+  }
+ },
+ {
+  "fn": "actStatus",
+  "in": " ",
+  "out": {
+   "status": "Not Started",
+   "note": null
+  }
+ },
+ {
+  "fn": "actStatus",
+  "in": null,
+  "out": {
+   "status": "Not Started",
+   "note": null
+  }
+ },
+ {
+  "fn": "actStatus",
+  "in": "not started",
+  "out": {
+   "status": "Not Started",
+   "note": null
+  }
+ },
+ {
+  "fn": "actStatus",
+  "in": "On Hold",
+  "out": {
+   "status": "On Hold",
+   "note": null
+  }
+ },
+ {
+  "fn": "actStatus",
+  "in": "Completed",
+  "out": {
+   "status": "Completed",
+   "note": null
+  }
+ },
+ {
+  "fn": "actStatus",
+  "in": "done.",
+  "out": {
+   "status": "Not Started",
+   "note": "Sheet status: done."
+  }
+ },
+ {
+  "fn": "actStatus",
+  "in": "BLOCKED",
+  "out": {
+   "status": "Blocked",
+   "note": null
+  }
+ },
+ {
+  "fn": "countryOf",
+  "in": [
+   "Zhejiang ",
+   null,
+   null
+  ],
+  "out": "China"
+ },
+ {
+  "fn": "countryOf",
+  "in": [
+   "zhejiang province",
+   null,
+   null
+  ],
+  "out": null
+ },
+ {
+  "fn": "countryOf",
+  "in": [
+   null,
+   " +86 21",
+   null
+  ],
+  "out": "China"
+ },
+ {
+  "fn": "countryOf",
+  "in": [
+   null,
+   "+91 98",
+   null
+  ],
+  "out": "India"
+ },
+ {
+  "fn": "countryOf",
+  "in": [
+   "West Bengal",
+   null,
+   null
+  ],
+  "out": "India"
+ },
+ {
+  "fn": "countryOf",
+  "in": [
+   null,
+   null,
+   "New Delhi"
+  ],
+  "out": "India"
+ },
+ {
+  "fn": "countryOf",
+  "in": [
+   null,
+   null,
+   null
+  ],
+  "out": null
+ },
+ {
+  "fn": "countryOf",
+  "in": [
+   "Goa",
+   "+86 1",
+   null
+  ],
+  "out": "China"
+ },
+ {
+  "fn": "countryOf",
+  "in": [
+   "",
+   "",
+   ""
+  ],
+  "out": null
+ },
+ {
+  "fn": "countryOf",
+  "in": [
+   "Texas",
+   "12",
+   "Austin"
+  ],
+  "out": null
+ },
+ {
+  "fn": "countryOf",
+  "in": [
+   "İndia",
+   null,
+   null
+  ],
+  "out": null
+ },
+ {
+  "fn": "countryOf",
+  "in": [
+   "SHANXI",
+   "+91 1",
+   "Mumbai, India"
+  ],
+  "out": "China"
+ },
+ {
+  "fn": "enumOf",
+  "in": [
+   "REPLY_STATUS",
+   " replied "
+  ],
+  "out": "Replied"
+ },
+ {
+  "fn": "enumOf",
+  "in": [
+   "PENDING_STATUS",
+   "WAITING FOR VENDOR"
+  ],
+  "out": "Waiting for vendor"
+ },
+ {
+  "fn": "enumOf",
+  "in": [
+   "SEND_CHOICE",
+   "mail + whatsapp"
+  ],
+  "out": "Mail + WhatsApp"
+ },
+ {
+  "fn": "enumOf",
+  "in": [
+   "CALL_RESULT",
+   "Wrong number"
+  ],
+  "out": "Wrong number"
+ },
+ {
+  "fn": "enumOf",
+  "in": [
+   "CHECKLIST_PART",
+   "x"
+  ],
+  "out": null
+ },
+ {
+  "fn": "enumOf",
+  "in": [
+   "PENDING_TYPE",
+   "our own work"
+  ],
+  "out": "Our own work"
+ },
+ {
+  "fn": "enumOf",
+  "in": [
+   "PENDING_TYPE",
+   "No reply from vendor - send reminder"
+  ],
+  "out": null
+ },
+ {
+  "fn": "enumOf",
+  "in": [
+   "SEND_CHOICE",
+   null
+  ],
+  "out": null
+ },
+ {
+  "fn": "enumOf",
+  "in": [
+   "SEND_CHOICE",
+   ""
+  ],
+  "out": null
+ }
+]

@@ -1,0 +1,171 @@
+[
+ {
+  "tab": "Activities",
+  "rows": [
+   [
+    "Activity ID",
+    "Gate",
+    "Activity / Milestone",
+    "Status",
+    "Responsible Person"
+   ],
+   [
+    "LF11",
+    "Gate 1 – Filling",
+    "GSB layer",
+    "In Progress",
+    "Gautam Das"
+   ],
+   [
+    "LF12",
+    "Gate 1 – Filling again",
+    "Sand layer",
+    "",
+    ""
+   ]
+  ]
+ },
+ {
+  "tab": "Requirements",
+  "rows": [
+   [
+    "Activity ID",
+    "Item / service",
+    "Unit",
+    "Required Qty",
+    "Confirmed Rate Rs"
+   ],
+   [
+    "LF11",
+    "GSB",
+    "cum",
+    "1000",
+    "850"
+   ],
+   [
+    "LF11",
+    "GSB transport",
+    "trip",
+    "10",
+    "1,500"
+   ]
+  ]
+ },
+ {
+  "tab": "Daily Entries",
+  "rows": [
+   [
+    "Date",
+    "Activity ID",
+    "Material / service",
+    "Cost classification",
+    "Supplier / contractor",
+    "Vehicle / bill reference",
+    "Quantity",
+    "Unit",
+    "Rate Rs per unit",
+    "Separate freight Rs",
+    "Responsible Person",
+    "Evidence link",
+    "Remarks"
+   ],
+   [
+    "10-Nov2026",
+    "LF11",
+    "GSB",
+    "Material",
+    "XYZ",
+    "WB12A1234",
+    "12.5",
+    "cum",
+    "850",
+    "Rs 500",
+    "Gautam Das",
+    "https://drive.example/e1",
+    "ok"
+   ],
+   [
+    "11-Nov-2026",
+    "LF11",
+    "GSB",
+    "",
+    "",
+    "",
+    "10",
+    "cum",
+    "850",
+    "",
+    "",
+    "",
+    ""
+   ],
+   [
+    "12-Nov-2026",
+    "LF99",
+    "GSB",
+    "",
+    "",
+    "",
+    "10",
+    "cum",
+    "850"
+   ],
+   [
+    "13-Nov-2026",
+    "LF11",
+    "GSB",
+    "",
+    "",
+    "",
+    "10",
+    "25",
+    "850"
+   ],
+   [
+    "",
+    "",
+    "",
+    ""
+   ],
+   [
+    "14-Nov-2026",
+    "LF11",
+    "",
+    "",
+    "",
+    "",
+    "10",
+    "cum",
+    "850"
+   ]
+  ]
+ },
+ {
+  "tab": "Meeting Updates",
+  "rows": [
+   [
+    "Date",
+    "Activity ID",
+    "Activity",
+    "Update"
+   ],
+   [
+    "15-Nov-2026",
+    "LF11",
+    "GSB",
+    "Half done"
+   ]
+  ]
+ },
+ {
+  "tab": "GSB ENTRY",
+  "rows": [
+   [
+    "x"
+   ],
+   [
+    "never read"
+   ]
+  ]
+ }
+]

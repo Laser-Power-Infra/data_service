@@ -1,0 +1,1375 @@
+{
+ "date_wise_rm_rate": [
+  {
+   "item_code": " AL-ROD ",
+   "item_name": " Aluminium rod ",
+   "from_date": "2026-11-01 00:00:00",
+   "to_date": "2026-11-30",
+   "rate": "251.50"
+  },
+  {
+   "item_code": "AL-ROD",
+   "item_name": "",
+   "from_date": "2026-12-01",
+   "to_date": null,
+   "rate": ""
+  },
+  {
+   "item_code": "CU-TAPE",
+   "item_name": null,
+   "from_date": "2026-12-01T00:00:00",
+   "to_date": "bad",
+   "rate": "1e3"
+  },
+  {
+   "item_code": "XLPE",
+   "item_name": "XLPE compound",
+   "from_date": "2026-12-05",
+   "to_date": "2026-12-31",
+   "rate": "abc"
+  },
+  {
+   "item_code": "XLPE",
+   "item_name": "XLPE compound (later row wins)",
+   "from_date": "2026-12-05",
+   "to_date": "2027-01-31",
+   "rate": "0.1"
+  },
+  {
+   "item_code": "STEEL",
+   "item_name": "Steel strip",
+   "from_date": "2026-12-10",
+   "rate": null
+  },
+  {
+   "item_code": "NORATE",
+   "item_name": "No rate key",
+   "from_date": "2026-12-10"
+  },
+  {
+   "item_code": "",
+   "item_name": "no code",
+   "from_date": "2026-12-01",
+   "rate": "5"
+  },
+  {
+   "item_code": null,
+   "item_name": "null code",
+   "from_date": "2026-12-01",
+   "rate": "5"
+  },
+  {
+   "item_code": "NODATE",
+   "item_name": "no date",
+   "from_date": "01-12-2026",
+   "rate": "5"
+  },
+  {
+   "item_code": "NODATE2",
+   "item_name": "null date",
+   "from_date": null,
+   "rate": "5"
+  },
+  {
+   "item_code": "PVC",
+   "item_name": "PVC ST2",
+   "from_date": "2026-12-01",
+   "to_date": "2026-12-15",
+   "rate": " 98.123456789012 "
+  }
+ ],
+ "oracle_f0e2d745": [
+  {
+   "EMP_CODE": "10022",
+   "EMP_NAME": " A. Sharma ",
+   "ENTITY_CODE": "LP",
+   "DEPT_NAME": "MARKETING",
+   "DESIG_NAME": "MANAGER",
+   "COST_NAME": "HO",
+   "CATEGORY": "STAFF"
+  },
+  {
+   "EMP_CODE": " 10023 ",
+   "EMP_NAME": "B. Das",
+   "ENTITY_CODE": null,
+   "DEPT_NAME": "",
+   "DESIG_NAME": null
+  },
+  {
+   "EMP_CODE": "10024",
+   "EMP_NAME": "C. UIC",
+   "ENTITY_CODE": "UI",
+   "DEPT_NAME": "EXECUTION",
+   "DESIG_NAME": "ENGINEER"
+  },
+  {
+   "EMP_CODE": "10025",
+   "EMP_NAME": "",
+   "ENTITY_CODE": "LP",
+   "DEPT_NAME": "EXECUTION",
+   "DESIG_NAME": "ENGINEER"
+  },
+  {
+   "EMP_CODE": null,
+   "EMP_NAME": "No code",
+   "ENTITY_CODE": "LP"
+  },
+  {
+   "EMP_CODE": "10022",
+   "EMP_NAME": "A. Sharma (later row wins)",
+   "ENTITY_CODE": " LP ",
+   "DEPT_NAME": "COMMERCIAL",
+   "DESIG_NAME": "VICE PRESIDENT"
+  },
+  {
+   "EMP_CODE": "10026",
+   "EMP_NAME": "D. Roy",
+   "DEPT_NAME": "COMMERCIAL",
+   "DESIG_NAME": "GM"
+  }
+ ],
+ "bal_mc_docs": [
+  {
+   "vrno": "s426y-00036",
+   "row_key": "S426Y-00036|9|FC6200002",
+   "uploaded_at": "2026-12-01 10:11:12",
+   "doc_type": "GTP",
+   "file_name": "gtp final.PDF",
+   "web_link": " https://drive.example/1 "
+  },
+  {
+   "vrno": null,
+   "row_key": "S426Y-00037|2|FC6200003",
+   "uploaded_at": "2026-12-02T10:11:12.123Z",
+   "doc_type": "",
+   "file_name": "drawing.rev2.dwg",
+   "web_link": null
+  },
+  {
+   "vrno": "",
+   "row_key": null,
+   "uploaded_at": "2026-12-02",
+   "doc_type": "QAP",
+   "file_name": "x.pdf",
+   "web_link": "https://drive.example/3"
+  },
+  {
+   "vrno": "S426Y-00036",
+   "row_key": "S426Y-00036|9|FC6200002",
+   "uploaded_at": "2026-12-03",
+   "doc_type": null,
+   "file_name": null,
+   "web_link": "https://drive.example/1"
+  }
+ ],
+ "sample_docs": [
+  {
+   "di_no": "S426Y-00036|8|d126y-1165",
+   "uploaded_at": "03-12-2026",
+   "doc_type": "Sample",
+   "file_name": "sample.jpg",
+   "web_link": "https://drive.example/s1"
+  },
+  {
+   "di_no": "S426Y-00040",
+   "uploaded_at": "2026-12-04 09:00",
+   "doc_type": "Sample",
+   "file_name": "s2.jpg",
+   "web_link": "https://drive.example/s2"
+  },
+  {
+   "di_no": null,
+   "uploaded_at": "2026-12-04",
+   "doc_type": "Sample",
+   "file_name": "s3.jpg",
+   "web_link": "https://drive.example/s3"
+  },
+  {
+   "di_no": "|8|D126Y-1166",
+   "uploaded_at": "2026-12-04",
+   "doc_type": "Sample",
+   "file_name": "s4.jpg",
+   "web_link": "https://drive.example/s4"
+  }
+ ],
+ "sheets": {
+  "1N0JX5fOqta71lKGA99iOz9OZ66MtQOn7dlGxhqtzR4w": {
+   "TENDER DUMP": [
+    [
+     "VRNO",
+     "VRDATE",
+     "TENDER REFNO",
+     "UTILITY NAME",
+     "CUSTOMER NAME",
+     "TENDER DESC",
+     "TENDER TYPE NAME",
+     "DUE DATE",
+     "BID SUBMITTED DATE",
+     "MIN QTN AMT (LAKHS)",
+     "MAX QTN AMT (LAKHS)"
+    ],
+    [
+     "TM26Y-00001",
+     "21-dec-2025",
+     "GEM/2026/B/123456",
+     "WBSEDCL",
+     "WBSEDCL KOLKATA",
+     "33KV CABLE",
+     "OPEN",
+     46325,
+     "07.01.2026",
+     "1,234.5",
+     2000
+    ],
+    [
+     "tm26y-00002 ",
+     46000.7,
+     " NIT No: 45/2026 ",
+     "",
+     null
+    ],
+    [
+     "0",
+     "21-dec-2025",
+     "ZERO"
+    ],
+    [
+     "NA",
+     "21-dec-2025",
+     "NA ROW"
+    ],
+    [
+     "-",
+     "21-dec-2025",
+     "DASH ROW"
+    ],
+    [
+     "",
+     "21-dec-2025",
+     "BLANK ROW"
+    ],
+    [
+     "TM26Y-00003",
+     "2025-01-07 00:00:00",
+     "REF 9",
+     "U",
+     "C",
+     "D",
+     "T",
+     "32/13/2025",
+     "7/1/2026",
+     "abc",
+     true
+    ],
+    [
+     "TM26Y-00004",
+     "21-DEC-18",
+     "ref four",
+     "U4",
+     "C4",
+     "D4",
+     "T4",
+     "2026-01-15",
+     "46350.5",
+     -1.5,
+     "1e2"
+    ],
+    [
+     "TM26Y-00005",
+     19999,
+     12345,
+     "U5",
+     "C5",
+     "D5",
+     "T5",
+     80000,
+     "31-foo-2026",
+     "",
+     " 7 "
+    ],
+    [
+     "TM26Y-00001",
+     "22-dec-2025",
+     "GEM/2026/B/123456",
+     "WBSEDCL",
+     "WBSEDCL KOLKATA",
+     "33KV CABLE (later row wins)",
+     "OPEN",
+     46325,
+     "07/01/2026",
+     "1,234.5",
+     2000.25
+    ]
+   ],
+   "QTN DUMP": [
+    [
+     "QUOTATION_NO",
+     "SLNO",
+     "QUOTATION_DATE",
+     "TENDER_VRNO",
+     "ENQUIRY_NO",
+     "ENQUIRY_SLNO",
+     "ACC_CODE",
+     "CLIENT",
+     "PROJECT_NAME",
+     "ITEM_CODE",
+     "ITEM_NAME",
+     "UM",
+     "QUOTATION_QTY",
+     "QUOTATION_VALUE",
+     "RATE",
+     "OUR_STAFF_MASTER_CODE",
+     "CLOSED_FLAG",
+     "CONTRACT_NO",
+     "CONTRACT_QTY"
+    ],
+    [
+     "LQ26Y-00010",
+     1,
+     "21-DEC-25",
+     "TM26Y-00001",
+     "E26Y-00005",
+     "2",
+     "A001",
+     "CLIENT A",
+     "PROJ",
+     "FC6200002",
+     "3C X 300 SQMM",
+     "KM",
+     "12.5",
+     "1,00,000",
+     8000,
+     10022,
+     "N",
+     "S426Y-00036",
+     12.5
+    ],
+    [
+     "lq26y-00010",
+     "2",
+     46370,
+     "0",
+     "na",
+     1.5,
+     77,
+     "CLIENT A",
+     "",
+     "FC6200003",
+     "1C X 630 SQMM",
+     "KM",
+     3,
+     30000.75,
+     "10,000.25",
+     "10023",
+     "",
+     "0",
+     "0"
+    ],
+    [
+     "LQ26Y-00011",
+     1.5,
+     "21-DEC-25",
+     "TM26Y-00001"
+    ],
+    [
+     "",
+     1,
+     "21-DEC-25"
+    ],
+    [
+     "LQ26Y-00012",
+     "x",
+     "21-DEC-25"
+    ],
+    [
+     "LQ26Y-00012",
+     3,
+     "2026-12-01",
+     "TM26Y-00002",
+     "-",
+     "",
+     "A002",
+     "CLIENT B",
+     "P2",
+     "FC1",
+     "ITEM",
+     "KM",
+     "",
+     null,
+     "n/a",
+     "",
+     "Y",
+     "s426y-00040 ",
+     ""
+    ],
+    [
+     "LQ26Y-00010",
+     1,
+     "22-DEC-25",
+     "TM26Y-00001",
+     "E26Y-00005",
+     "2",
+     "A001",
+     "CLIENT A",
+     "PROJ (later row wins)",
+     "FC6200002",
+     "3C X 300 SQMM",
+     "KM",
+     "12.5",
+     "1,00,000",
+     8000,
+     10022,
+     "N",
+     "S426Y-00036",
+     12.5
+    ]
+   ],
+   "CONT DUMP": [
+    [
+     "CONTRACT_NO",
+     "SLNO",
+     "CONTRACT_DATE",
+     "CUSTOMER_CODE",
+     "ITEM_CODE",
+     "ITEM_NAME",
+     "PARTY_ORDER_NO",
+     "PARTY_ORDER_DATE",
+     "QUOTATION_NO",
+     "QUOTATION_SLNO",
+     "TENDER_VRNO",
+     "UM",
+     "RATE",
+     "CONTRACT_QTY",
+     "CANCELLED_QTY",
+     "INVOICE_QTY",
+     "MFG_CLRN_QTY",
+     "BALANCE",
+     "CONT_VALUE"
+    ],
+    [
+     "S426Y-00036",
+     9,
+     46300,
+     "C001",
+     "FC6200002",
+     "3C X 300 SQMM",
+     "PO/123/26",
+     "01-12-2026",
+     "LQ26Y-00010",
+     1,
+     "TM26Y-00001",
+     "KM",
+     8000.5,
+     12.5,
+     0,
+     "2.5",
+     "5",
+     10,
+     "1,00,006.25"
+    ],
+    [
+     "S426Y-00036",
+     "10",
+     "2026-11-01",
+     5,
+     "FC6200003",
+     "1C X 630 SQMM",
+     4521,
+     46301,
+     "0",
+     "",
+     "NA",
+     "KM",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "0",
+     1,
+     46300
+    ],
+    [
+     "S426Y-00037",
+     "",
+     46300
+    ],
+    [
+     "RC26Y-00001",
+     1,
+     "1-jan-26",
+     "C002",
+     "FC1",
+     "ITEM",
+     "LOA 7",
+     "bad date",
+     "LQ26Y-00012",
+     "3",
+     "TM26Y-00002",
+     "KM",
+     100,
+     1,
+     null,
+     null,
+     null,
+     1,
+     100
+    ]
+   ]
+  },
+  "1589ghckqGydZe-yiPstvdaPGWGr-cCu9xIyusa0Y8N8": {
+   "MAPPING": [
+    [
+     "Mail date",
+     "Company",
+     "Document type",
+     "File name",
+     "Client label",
+     "From",
+     "Mail subject",
+     "Docket no. (Sales Enquiry 3)",
+     "PO / LOA no.",
+     "All mail labels",
+     "Drive link",
+     "Mail link",
+     "Status"
+    ],
+    [
+     46370,
+     "Laser",
+     "PO-LOA",
+     "PO S426Y-00036 rev.pdf",
+     "PGCIL",
+     "Rahul <rahul@LaserPowerInfra.com>",
+     "PO for contract s426y-00036 and LQ26Y-00010, ENQ 20418",
+     "ENQ-20799-25-26",
+     "PO/4521/26",
+     "PGCIL-DPO01, WBSEDCL-WBS02, inbox",
+     "https://drive.example/m1",
+     "https://mail.example/m1",
+     "Original"
+    ],
+    [
+     "01-12-2026",
+     "Laser",
+     "GTP",
+     "gtp.pdf",
+     "X",
+     "someone@gmail.com",
+     "GTP for L126Y-00007 O126Y-12 D126Y-1165 P126Y-00003",
+     "10773",
+     "NIL",
+     "",
+     "https://drive.example/m2",
+     "",
+     "Revised"
+    ],
+    [
+     "2026-12-02",
+     "Laser",
+     "Drawing",
+     "",
+     "X",
+     "",
+     "Drawing without any link",
+     "",
+     "approval 12",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "2026-12-02",
+     "GMD",
+     "Drawing",
+     "d.pdf",
+     "X",
+     "a@laserpowerinfra.com",
+     "S426Y-00036 other company",
+     "",
+     "",
+     "",
+     "",
+     "https://mail.example/m4",
+     ""
+    ],
+    [
+     "2026-12-02",
+     "Laser",
+     "Drawing",
+     "d.pdf",
+     "X",
+     "a@laserpowerinfra.com",
+     "S426Y-00036 for ceebuild site",
+     "",
+     "",
+     "",
+     "",
+     "https://mail.example/m5",
+     ""
+    ],
+    [
+     "2026-12-02",
+     "Laser",
+     "Drawing",
+     "d.pdf",
+     "X",
+     "a@laserpowerinfra.com",
+     "S426Y-00036 uic label",
+     "",
+     "",
+     "UIC-ABC01",
+     "",
+     "https://mail.example/m6",
+     ""
+    ],
+    [
+     "2026-12-03",
+     "Laser",
+     "Invoice-GRN",
+     "inv.pdf",
+     "X",
+     "A@laserpowerinfra.com",
+     "Invoice, no keys at all",
+     "",
+     "",
+     "",
+     "",
+     "https://mail.example/m7",
+     ""
+    ],
+    [
+     "2026-12-03",
+     "Laser",
+     "PO-LOA",
+     "loa.pdf",
+     "X",
+     "a@laserpowerinfra.com",
+     "LOA",
+     "enq20500",
+     "loa 77 / s426y-00041",
+     "NTPC-NTP03",
+     null,
+     " https://mail.example/m8 ",
+     "Approved"
+    ],
+    [
+     "2026-12-03",
+     "Laser",
+     "PO-LOA",
+     "loa.pdf",
+     "X",
+     "a@laserpowerinfra.com",
+     "LOA",
+     "enq20500",
+     "loa 77 / s426y-00041",
+     "NTPC-NTP03",
+     null,
+     " https://mail.example/m8 ",
+     "Approved (later row wins)"
+    ],
+    [
+     "2026-12-04",
+     " Laser ",
+     "Enquiry-Tender",
+     "rc.pdf",
+     "X",
+     "b@laserpowerinfra.com",
+     "Rate contract RC26Y-00001 lt26o-00002",
+     "",
+     "S426Y-00042",
+     "",
+     "https://drive.example/m9",
+     "",
+     "Draft"
+    ]
+   ]
+  },
+  "1tvNGq3F4zridjgrZdk3YqIcC9WkBBk9k4MPo59rEql4": {
+   "CONT EX 2 - HOME - CONT NO VRDATE": [
+    [
+     "CONT NO",
+     "VRDATE",
+     "ITEM_CODE",
+     "ITEM_NAME",
+     "Sum of NET_QTYORDER",
+     "MC QTY",
+     "BAL MC",
+     "OFFER",
+     "INSP",
+     "DI QTY",
+     "BILLED",
+     "Today's PV Rate",
+     "SALE RATE INC PV",
+     "TDR COST",
+     "T VA %",
+     "WR COST",
+     "W VA %"
+    ],
+    [
+     "S426Y-00036",
+     46300,
+     "FC6200002",
+     "3C X 300",
+     12.5,
+     5,
+     7.5,
+     0,
+     0,
+     0,
+     0,
+     120.5,
+     8120.5,
+     3274.4,
+     1.4800123,
+     0,
+     0.5
+    ],
+    [
+     "s426y-00037",
+     46300,
+     " FC6200003 ",
+     "1C X 630",
+     3,
+     1,
+     2,
+     0,
+     0,
+     0,
+     0,
+     "",
+     "9,000",
+     0,
+     2.5,
+     "4,500.5",
+     1
+    ],
+    [
+     "0",
+     46300,
+     "FC1"
+    ],
+    [
+     "S426Y-00038",
+     46300,
+     ""
+    ],
+    [
+     "S426Y-00039",
+     46300,
+     "FC9",
+     "X",
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     10,
+     100,
+     "50",
+     "1.005",
+     40,
+     1.5
+    ],
+    [
+     "S426Y-00036",
+     46300,
+     "FC6200002",
+     "3C X 300 (later row wins)",
+     12.5,
+     5,
+     7.5,
+     0,
+     0,
+     0,
+     0,
+     121,
+     8121,
+     3274.4,
+     1.48,
+     "",
+     ""
+    ]
+   ],
+   "CONT EX 2 - TVA - ACC_NAME CONT NO": [
+    [
+     "ACC_NAME",
+     "CONT NO",
+     "VRDATE",
+     "ITEM_CODE",
+     "BAL_BILL_QTY",
+     "Today's PV Rate",
+     "T VA %"
+    ],
+    [
+     "PGCIL",
+     "S426Y-00036",
+     46300,
+     "FC6200002",
+     5,
+     999,
+     9.99
+    ],
+    [
+     "PGCIL",
+     "S426Y-00050",
+     46300,
+     "FC50",
+     2,
+     55.5,
+     0.345
+    ],
+    [
+     "PGCIL",
+     "S426Y-00051",
+     46300,
+     "FC51",
+     2,
+     "",
+     ""
+    ],
+    [
+     "PGCIL",
+     "NA",
+     46300,
+     "FC52",
+     2,
+     1,
+     1
+    ]
+   ]
+  },
+  "108aUfQhqlXK1c7Lb9Gea7d4UqW2INuACfZv2186Onus": {
+   "ITEM COSTING": [
+    [
+     "Item ID",
+     "ENQ Docket",
+     "Party",
+     "Utility",
+     "Quotation No",
+     "ERP code",
+     "ERP item",
+     "Qty (km)",
+     "Category",
+     "RM cost/km (Claude)",
+     "RM kg/km total (Claude)",
+     "Drum/km (Claude - input)",
+     "MFG % (Claude)",
+     "PROF % (Claude)",
+     "EXW/km (Claude)",
+     "Freight/km (Claude - input)",
+     "Price incl GST & freight/km (Claude)",
+     "Total value (Claude)",
+     "RM cost/km (Touhid)",
+     "RM kg/km total (Touhid)",
+     "Drum/km (Touhid)",
+     "MFG % (Touhid)",
+     "PROF % (Touhid)",
+     "EXW/km (Touhid)",
+     "Freight/km (Touhid)",
+     "Price incl GST & freight/km (Touhid)",
+     "Total value (Touhid, at enquiry qty)"
+    ],
+    [
+     "IT-1",
+     "ENQ-21330",
+     "PGCIL",
+     "WB",
+     "lq26y-00010",
+     " fc6200002 ",
+     "3C X 300",
+     "12.5",
+     "HT",
+     500000.5,
+     4200,
+     12000,
+     7.5,
+     5,
+     600000,
+     15000,
+     "7,25,700",
+     9071250,
+     510000,
+     4210.25,
+     12500,
+     8,
+     5.5,
+     615000,
+     15500,
+     744185,
+     9302312.5
+    ],
+    [
+     "IT-2",
+     "ENQ-21331",
+     "NTPC",
+     "",
+     "0",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "",
+     "ENQ-21332",
+     "no id"
+    ],
+    [
+     7,
+     "ENQ-21333",
+     "numeric id",
+     "U",
+     "",
+     "FC7",
+     "ITEM 7",
+     1,
+     "LT",
+     1e+21,
+     1e-7,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ]
+  }
+ },
+ "dashboard": {
+  "/api/executive-tenders": [
+   {
+    "id": "ex-1",
+    "docketNo": "10773",
+    "attachmentUrl": "https://x/Files_%2FTM26Y-00001.TOTAL%20COSTING.xlsx",
+    "tenderNoNitNo": " GEM/2026/B/123456 ",
+    "typeOfTender": "Open",
+    "nameOfTheClient": "WBSEDCL",
+    "nameOfWorkDescription": "33kV cable",
+    "lastDateOfSubmission": "2026-03-31T18:30:00.000Z",
+    "tenderSubmittedDate": "2026-03-30T18:30:00.000Z",
+    "tenderOpeningDate": "2026-04-01",
+    "managementDecision": "YES",
+    "participated": true,
+    "tenderPrepareBy": "PRITIKANA",
+    "currentStatus": "We are L1",
+    "reason": null,
+    "diffPercentFromL1": -0.265,
+    "diffPercentFromL2": "0.10235",
+    "loiPoNoAndDate": "LOI 12 dt 01.04.26",
+    "emdAmountRs": 250000,
+    "emdPaymentMode": "BG",
+    "bgNoUtrNo": "BG123",
+    "reverseAuctionApplicable": false,
+    "updatedAt": "2026-07-15T10:00:00.000Z"
+   },
+   {
+    "id": "ex-2",
+    "docketNo": "-",
+    "attachmentUrl": null,
+    "tenderNoNitNo": "NIT No: 45/2026",
+    "typeOfTender": "",
+    "nameOfTheClient": "CESC",
+    "nameOfWorkDescription": "LT cable",
+    "lastDateOfSubmission": "07/01/2026",
+    "tenderSubmittedDate": null,
+    "tenderOpeningDate": "13/01/2026",
+    "managementDecision": "",
+    "participated": false,
+    "tenderPrepareBy": "",
+    "currentStatus": "Not Participated",
+    "reason": "Out of range",
+    "diffPercentFromL1": null,
+    "diffPercentFromL2": null,
+    "loiPoNoAndDate": "",
+    "emdAmountRs": null,
+    "emdPaymentMode": null,
+    "bgNoUtrNo": "",
+    "reverseAuctionApplicable": "yes",
+    "updatedAt": null
+   },
+   {
+    "id": "ex-3",
+    "docketNo": "20500",
+    "attachmentUrl": "bad%zzXTM26Y-00009 tm26y-00077.x",
+    "tenderNoNitNo": "NEW/REF/77",
+    "nameOfTheClient": "NTPC",
+    "nameOfWorkDescription": "HT cable",
+    "lastDateOfSubmission": "2026-05-10 00:00:00",
+    "participated": null,
+    "currentStatus": "Awarded",
+    "diffPercentFromL1": 0,
+    "emdAmountRs": "1,500.50",
+    "bgNoUtrNo": null,
+    "updatedAt": "2026-07-01T00:00:00.000Z"
+   },
+   {
+    "id": "ex-4",
+    "docketNo": "ENQ-30000",
+    "attachmentUrl": "ATM26Y-00010",
+    "tenderNoNitNo": "",
+    "nameOfTheClient": "No key at all",
+    "currentStatus": "Rejected"
+   },
+   {
+    "id": "ex-5",
+    "docketNo": "40000",
+    "attachmentUrl": "x TM26Y-00002.pdf",
+    "tenderNoNitNo": "ref five",
+    "nameOfTheClient": "Matched by VRNO",
+    "currentStatus": "Cancelled",
+    "diffPercentFromL1": 0.125,
+    "diffPercentFromL2": -0.00005,
+    "emdAmountRs": 0,
+    "participated": true,
+    "updatedAt": "2026-07-02T00:00:00.000Z"
+   },
+   {
+    "id": "",
+    "tenderNoNitNo": "no id"
+   },
+   {
+    "id": 6,
+    "docketNo": 50000,
+    "tenderNoNitNo": "ref four",
+    "nameOfTheClient": "Matched by ref no",
+    "currentStatus": "under evaluation l1",
+    "lastDateOfSubmission": "21-dec-2026"
+   },
+   {
+    "id": "ex-7",
+    "docketNo": "60000",
+    "tenderNoNitNo": "NEW/REF/77",
+    "nameOfTheClient": "NTPC again (same REF key, later row wins)",
+    "currentStatus": "",
+    "managementDecision": "Pending"
+   }
+  ],
+  "/api/emd": {
+   "success": true,
+   "data": [
+    {
+     "id": "emd-1",
+     "tmNo": "tm26y-00001",
+     "tenderNo": "GEM/2026/B/123456",
+     "docketNo": "10773",
+     "customerName": "WBSEDCL",
+     "emdType": "BG",
+     "emdAmt": 250000,
+     "bgNo": "BG123",
+     "bgAmtLocal": 250000,
+     "bgDate": "2026-03-01T18:30:00.000Z",
+     "expiryDate": null,
+     "chDdNo": "UTR1",
+     "statusRefundedPending": "Pending",
+     "statusOfTender": "Open",
+     "acHolder": "X"
+    },
+    {
+     "id": "emd-2",
+     "tmNo": "",
+     "docketNo": "20500",
+     "emdAmt": "7,500",
+     "bgNo": null,
+     "chDdNo": "DD 55",
+     "statusRefundedPending": "Refunded"
+    },
+    {
+     "id": "emd-3",
+     "tmNo": "TM26Y-00002",
+     "docketNo": "",
+     "emdAmt": null,
+     "bgNo": "BG9",
+     "chDdNo": null,
+     "statusRefundedPending": ""
+    },
+    {
+     "id": null,
+     "tmNo": "TM26Y-00003"
+    },
+    {
+     "id": "emd-5",
+     "tmNo": "none",
+     "docketNo": " 50000 ",
+     "emdAmt": 12.5,
+     "bgNo": "BG50",
+     "chDdNo": "CH50",
+     "statusRefundedPending": "Pending"
+    }
+   ]
+  }
+ },
+ "gmail": {
+  "ids": [
+   "m1",
+   "m2",
+   "m3",
+   "m4",
+   "m5",
+   "m6",
+   "m7",
+   "m8",
+   "m9"
+  ],
+  "messages": {
+   "m1": {
+    "id": "m1",
+    "threadId": "t1",
+    "internalDate": "1797500000000",
+    "payload": {
+     "mimeType": "multipart/mixed",
+     "headers": [
+      {
+       "name": "From",
+       "value": "Rahul <Rahul@LaserPowerInfra.com>"
+      },
+      {
+       "name": "subject",
+       "value": "Fwd: Enquiry for 3C x 300 sq mm XLPE armoured cable - firm price"
+      }
+     ],
+     "parts": [
+      {
+       "mimeType": "text/plain",
+       "filename": "",
+       "body": {
+        "data": "RGVhciBzaXIsIHBsZWFzZSBxdW90ZSBmb3IgMTEga1YgM0MgeCAzMDAgc3EgbW0gWExQRSBjYWJsZS4gUmV2ZXJzZSBhdWN0aW9uIGFwcGxpY2FibGUuIEZyb206IGJ1eWVyQHdic2VkY2wuaW4"
+       }
+      },
+      {
+       "mimeType": "application/pdf",
+       "filename": "spec.pdf",
+       "body": {
+        "attachmentId": "a1",
+        "size": 1234
+       }
+      }
+     ]
+    }
+   },
+   "m2": {
+    "id": "m2",
+    "internalDate": "1797500100000",
+    "payload": {
+     "mimeType": "text/html",
+     "headers": [
+      {
+       "name": "FROM",
+       "value": "buyer@gmail.com"
+      },
+      {
+       "name": "Subject",
+       "value": "Enquiry for cables"
+      }
+     ],
+     "body": {
+      "data": "PHA-RW5xdWlyeTwvcD4"
+     }
+    }
+   },
+   "m3": {
+    "id": "m3",
+    "threadId": "t3",
+    "internalDate": "1797500200000",
+    "payload": {
+     "mimeType": "text/html",
+     "headers": [
+      {
+       "name": "From",
+       "value": "sales@laserpowerinfra.com"
+      },
+      {
+       "name": "Subject",
+       "value": "RE: re: Tender GEM/2026/B/123456 for ACSR conductor ENQ-20799-25-26"
+      }
+     ],
+     "body": {
+      "data": "PGh0bWw-PHN0eWxlPnAge2NvbG9yOnJlZH08L1NUWUxFPjxzY3JpcHQ-eDwvc2NyaXB0PjxwPlRlbmRlciBmb3IgQUNTUiZuYnNwO2NvbmR1Y3RvciAmYW1wOyB2YWx2ZTxicj5xdW90YXRpb24gbHEyNnktMDAwMTAgcHJpY2UgdmFyaWF0aW9uPC9wPjx0cj48dGQ-YTwvdGQ-PC90cj48c2NyaXB0Pm5ldmVyIGNsb3NlZDwvaHRtbD4"
+     }
+    }
+   },
+   "m4": {
+    "id": "m4",
+    "internalDate": "1797500300000",
+    "payload": {
+     "headers": [
+      {
+       "name": "From",
+       "value": "a@laserpowerinfra.com"
+      }
+     ],
+     "parts": [
+      {
+       "mimeType": "multipart/alternative",
+       "parts": [
+        {
+         "mimeType": "text/plain",
+         "body": {
+          "data": "UmVxdWlyZW1lbnQgb2YgdHJhbnNmb3JtZXIgYW5kIHN3aXRjaGdlYXIsIFJGUSBhdHRhY2hlZA"
+         }
+        },
+        {
+         "mimeType": "text/html",
+         "body": {
+          "data": "PHA-aWdub3JlZDwvcD4"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "m5": {
+    "id": "m5",
+    "internalDate": "1797500400000",
+    "payload": {
+     "headers": [
+      {
+       "name": "From",
+       "value": "a@laserpowerinfra.com"
+      },
+      {
+       "name": "Subject",
+       "value": "Budgetary offer required - GMD"
+      }
+     ],
+     "body": {
+      "data": "eA"
+     }
+    }
+   },
+   "m6": {
+    "id": "m6",
+    "internalDate": "1797500500000",
+    "payload": {
+     "headers": [
+      {
+       "name": "From",
+       "value": "a@laserpowerinfra.com"
+      },
+      {
+       "name": "Subject",
+       "value": "Meeting tomorrow"
+      }
+     ],
+     "parts": [
+      {
+       "mimeType": "text/plain",
+       "filename": "notes.txt",
+       "body": {
+        "data": "ZW5xdWlyeQ"
+       }
+      },
+      {
+       "mimeType": "text/plain",
+       "body": {
+        "data": "TGV0IHVzIG1lZXQg4oCUIOKCuSA1IPCfmIA"
+       }
+      }
+     ]
+    }
+   },
+   "m7": {
+    "id": "m7",
+    "internalDate": "1797500600000",
+    "payload": {
+     "headers": [
+      {
+       "name": "From",
+       "value": "Sales Desk <desk@laserpowerinfra.com>"
+      },
+      {
+       "name": "Subject",
+       "value": "Purchase requirement for control cable and lighting"
+      }
+     ],
+     "parts": [
+      {
+       "mimeType": "text/plain",
+       "body": {
+        "data": "UGxlYXNlIHNlbmQgcXVvdGUgZm9yIDEyIGNvcmUgeCAyLjUgY29udHJvbCBjYWJsZS4gRnJvbTogcHVyY2hhc2VAbnRwYy5jby5pbg"
+       }
+      },
+      {
+       "mimeType": "image/png",
+       "filename": "ceebuild-logo.png",
+       "body": {
+        "size": 10
+       }
+      }
+     ]
+    }
+   },
+   "m8": {
+    "id": "m8",
+    "internalDate": "1797300000000",
+    "payload": {
+     "headers": [
+      {
+       "name": "From",
+       "value": "a@laserpowerinfra.com"
+      },
+      {
+       "name": "Subject",
+       "value": "Enquiry for cables (too old for the after: filter once a good run exists)"
+      }
+     ],
+     "body": {
+      "data": "eA"
+     }
+    }
+   },
+   "m9": {
+    "id": "m9",
+    "internalDate": "1797500700000",
+    "payload": {
+     "headers": [
+      {
+       "name": "From",
+       "value": "\"Buyer via Sales\" <buyer@laserpowerinfra.com>"
+      },
+      {
+       "name": "Subject",
+       "value": "FW:  LOA  "
+      }
+     ],
+     "parts": [
+      {
+       "mimeType": "text/plain",
+       "body": {
+        "data": "SW5xdWlyeTogNCBjb3JlIHggMTYgc3FtbSBMVCBjYWJsZSwgdmFyaWFibGUgcHJpY2UsIHJhIGFsbG93ZWQ"
+       }
+      }
+     ]
+    }
+   }
+  }
+ }
+}

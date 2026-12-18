@@ -1,0 +1,2194 @@
+{
+ "rowsToSnapshot": [
+  {
+   "grid": [
+    [
+     "A",
+     "B",
+     "C"
+    ],
+    [
+     "1",
+     2,
+     true
+    ],
+    [
+     "",
+     null,
+     ""
+    ],
+    [],
+    [
+     "x"
+    ],
+    [
+     "p",
+     "q",
+     "r",
+     "extra"
+    ]
+   ],
+   "header": 1,
+   "all": false,
+   "want": "[{\"row_no\":2,\"data\":{\"A\":\"1\",\"B\":\"2\",\"C\":\"true\"}},{\"row_no\":5,\"data\":{\"A\":\"x\"}},{\"row_no\":6,\"data\":{\"A\":\"p\",\"B\":\"q\",\"C\":\"r\"}}]"
+  },
+  {
+   "grid": [
+    [
+     "A",
+     "B",
+     "C"
+    ],
+    [
+     "1",
+     2,
+     true
+    ],
+    [
+     "",
+     null,
+     ""
+    ],
+    [],
+    [
+     "x"
+    ],
+    [
+     "p",
+     "q",
+     "r",
+     "extra"
+    ]
+   ],
+   "header": 1,
+   "all": true,
+   "want": "[{\"row_no\":2,\"data\":{\"A\":\"1\",\"B\":\"2\",\"C\":\"true\"}},{\"row_no\":5,\"data\":{\"A\":\"x\"}},{\"row_no\":6,\"data\":{\"A\":\"p\",\"B\":\"q\",\"C\":\"r\",\"col_4\":\"extra\"}}]"
+  },
+  {
+   "grid": [
+    [
+     "Name",
+     "Name",
+     " ",
+     "Name",
+     "",
+     "Name_2"
+    ],
+    [
+     "a",
+     "b",
+     "c",
+     "d",
+     "e",
+     "f"
+    ]
+   ],
+   "header": 1,
+   "all": false,
+   "want": "[{\"row_no\":2,\"data\":{\"Name\":\"a\",\"Name_2\":\"f\",\"col_3\":\"c\",\"Name_3\":\"d\",\"col_5\":\"e\"}}]"
+  },
+  {
+   "grid": [
+    [
+     "title"
+    ],
+    [
+     "DATE",
+     "RM A",
+     "RM A"
+    ],
+    [
+     "1-Jan-2021",
+     1.5,
+     "2"
+    ],
+    [
+     null,
+     null
+    ],
+    [
+     "2-Jan-2021",
+     "",
+     3
+    ]
+   ],
+   "header": 2,
+   "all": false,
+   "want": "[{\"row_no\":3,\"data\":{\"DATE\":\"1-Jan-2021\",\"RM A\":\"1.5\",\"RM A_2\":\"2\"}},{\"row_no\":5,\"data\":{\"DATE\":\"2-Jan-2021\",\"RM A_2\":\"3\"}}]"
+  },
+  {
+   "grid": [
+    [
+     "title"
+    ],
+    [
+     "DATE",
+     "RM A",
+     "RM A"
+    ],
+    [
+     "1-Jan-2021",
+     1.5,
+     "2"
+    ],
+    [
+     null,
+     null
+    ],
+    [
+     "2-Jan-2021",
+     "",
+     3
+    ]
+   ],
+   "header": 2,
+   "all": true,
+   "want": "[{\"row_no\":3,\"data\":{\"DATE\":\"1-Jan-2021\",\"RM A\":\"1.5\",\"RM A_2\":\"2\"}},{\"row_no\":5,\"data\":{\"DATE\":\"2-Jan-2021\",\"RM A_2\":\"3\"}}]"
+  },
+  {
+   "grid": [
+    [
+     "N",
+     "M"
+    ],
+    [
+     1e+21,
+     0.1
+    ],
+    [
+     1234567.891,
+     0
+    ],
+    [
+     100,
+     1e-7
+    ]
+   ],
+   "header": 1,
+   "all": false,
+   "want": "[{\"row_no\":2,\"data\":{\"N\":\"1e+21\",\"M\":\"0.1\"}},{\"row_no\":3,\"data\":{\"N\":\"1234567.891\",\"M\":\"0\"}},{\"row_no\":4,\"data\":{\"N\":\"100\",\"M\":\"1e-7\"}}]"
+  },
+  {
+   "grid": [],
+   "header": 1,
+   "all": false,
+   "want": "[]"
+  },
+  {
+   "grid": [
+    [
+     "a",
+     "10",
+     "2",
+     "b"
+    ],
+    [
+     "x",
+     "y",
+     "z",
+     "w"
+    ]
+   ],
+   "header": 1,
+   "all": false,
+   "want": "[{\"row_no\":2,\"data\":{\"2\":\"z\",\"10\":\"y\",\"a\":\"x\",\"b\":\"w\"}}]"
+  }
+ ],
+ "typedInput": {
+  "rm": [
+   {
+    "row_no": 2,
+    "data": {
+     "DATE": "UOM",
+     "AL-59": "kg",
+     "CU": " MT ",
+     "ZN": "",
+     "CU_2": "x"
+    }
+   },
+   {
+    "row_no": 3,
+    "data": {
+     "DATE": "5-Aug-2021",
+     "AL-59": "2,492.00",
+     "CU": "0",
+     "ZN": "#N/A",
+     "CU_2": "9"
+    }
+   },
+   {
+    "row_no": 4,
+    "data": {
+     "10": "7",
+     "DATE": "05-aug-2021",
+     "AL-59": "300.5",
+     "CU": "12",
+     "NEW_3": "4"
+    }
+   },
+   {
+    "row_no": 5,
+    "data": {
+     "DATE": "x",
+     "AL-59": "5"
+    }
+   },
+   {
+    "row_no": 6,
+    "data": {
+     "DATE": "31-Feb-2021",
+     "AL-59": "1e3"
+    }
+   },
+   {
+    "row_no": 7,
+    "data": {
+     "DATE": " 1-Dec-2021 ",
+     "AL-59": " 0x10 "
+    }
+   }
+  ],
+  "bom": [
+   {
+    "row_no": 4,
+    "data": {
+     "FG Item": " FG1 ",
+     "ITEM SCHEDULE": "s",
+     "BOM Code": " B1 ",
+     "TOTAL": "5",
+     "AL": "1.5",
+     "CU": "0",
+     "NOT FOUND IN MRP/IS": "3",
+     "NOT FOUND IN MRP/IS_2": "3",
+     "ST": "2"
+    }
+   },
+   {
+    "row_no": 5,
+    "data": {
+     "BOM Code": "",
+     "AL": "1"
+    }
+   },
+   {
+    "row_no": 6,
+    "data": {
+     "BOM Code": "B1",
+     "AL": "2",
+     "FG": "-"
+    }
+   },
+   {
+    "row_no": 7,
+    "data": {
+     "BOM Code": "B2",
+     "FG Item": " ",
+     "AL": "x",
+     "CU": "4"
+    }
+   }
+  ],
+  "freight": [
+   {
+    "row_no": 2,
+    "data": {
+     "FROM": "KGP",
+     "TO_LOC": "Delhi",
+     "TO_PIN": "110001",
+     "VEHICLE": "TRAILER",
+     "LAST_FO_DATE": "2026-01-05",
+     "LAST_FO": "FO1",
+     "BASIS": "older than 6 months",
+     "LAST_RATE_PER_TRUCK": "100",
+     "MEDIAN_RATE_PER_TRUCK": "99",
+     "RATE_FOR_COSTING_PER_TRUCK": "105"
+    }
+   },
+   {
+    "row_no": 3,
+    "data": {
+     "FROM": "KGP",
+     "TO_LOC": "Pune",
+     "VEHICLE": "TRUCK",
+     "LAST_FO_DATE": " 2026-02-06 ",
+     "LAST_FO": "FO2",
+     "BASIS": "Older",
+     "LAST_RATE_PER_TRUCK": "50",
+     "MEDIAN_RATE_PER_TRUCK": "80",
+     "RATE_FOR_COSTING_PER_TRUCK": "84"
+    }
+   },
+   {
+    "row_no": 4,
+    "data": {
+     "FROM": "A",
+     "TO_LOC": "B",
+     "LAST_FO_DATE": "2026-03-07",
+     "BASIS": "last",
+     "LAST_RATE_PER_TRUCK": "x",
+     "MEDIAN_RATE_PER_TRUCK": "10.4",
+     "RATE_FOR_COSTING_PER_TRUCK": "11"
+    }
+   },
+   {
+    "row_no": 5,
+    "data": {
+     "LAST_FO_DATE": "2026-3-7",
+     "RATE_FOR_COSTING_PER_TRUCK": "11"
+    }
+   },
+   {
+    "row_no": 6,
+    "data": {
+     "LAST_FO_DATE": "2026-03-07",
+     "RATE_FOR_COSTING_PER_TRUCK": "0"
+    }
+   },
+   {
+    "row_no": 7,
+    "data": {
+     "LAST_FO_DATE": "2026-03-08",
+     "RATE_FOR_COSTING_PER_TRUCK": "20"
+    }
+   }
+  ],
+  "abnormal": [
+   {
+    "row_no": 2,
+    "data": {
+     "FO": "F9",
+     "DOC": "D9",
+     "TYPE": "detention",
+     "FO_DATE": "2026-04-01",
+     "TO_LOC": " Goa ",
+     "TO_PIN": "1",
+     "VEHICLE": "V",
+     "FREIGHT": "1,000"
+    }
+   },
+   {
+    "row_no": 3,
+    "data": {
+     "FO_DATE": "bad",
+     "FREIGHT": "5"
+    }
+   },
+   {
+    "row_no": 4,
+    "data": {
+     "FO_DATE": "2026-04-02",
+     "FREIGHT": ""
+    }
+   },
+   {
+    "row_no": 5,
+    "data": {
+     "FO_DATE": "2026-04-03",
+     "FREIGHT": "-5"
+    }
+   }
+  ],
+  "drums": [
+   {
+    "row_no": 2,
+    "data": {
+     "Drum Code": " D1 ",
+     "Drum Type": "WOOD",
+     "Drum Size (F x b x t x Ft)": "36 X 14 X 23 X 2",
+     "Drum Cost per Drum (Rs) w.e.f. 1-Jan": "1,500",
+     "BOM Drum Cost (Rs) w.e.f. 5-Feb": "1400.5"
+    }
+   },
+   {
+    "row_no": 3,
+    "data": {
+     "Drum Code": "D2",
+     "Drum Type": "STEEL",
+     "Drum Size (F x b x t x Ft)": "1200 X 800"
+    }
+   },
+   {
+    "row_no": 4,
+    "data": {
+     "Drum Code": "D3",
+     "Drum Type": "WOOD",
+     "Drum Size (F x b x t x Ft)": " 36.5x14"
+    }
+   },
+   {
+    "row_no": 5,
+    "data": {
+     "Drum Code": "",
+     "Drum Type": "WOOD"
+    }
+   },
+   {
+    "row_no": 6,
+    "data": {
+     "Drum Code": "D1",
+     "Drum Type": "WOOD",
+     "Drum Size (F x b x t x Ft)": "40 x 2"
+    }
+   },
+   {
+    "row_no": 7,
+    "data": {
+     "Drum Code": "D4"
+    }
+   },
+   {
+    "row_no": 8,
+    "data": {
+     "Drum Code": "D5",
+     "Drum Type": "WOOD",
+     "Drum Size (F x b x t x Ft)": "ABC X"
+    }
+   }
+  ],
+  "perTruck": [
+   {
+    "row_no": 2,
+    "data": {
+     "TRUCK_TYPE": "TRAILER",
+     "DRUM_TYPE": "WOOD",
+     "DRUM_SIZE": "36 X 14",
+     "MAX_DRUMS_PER_TRUCK": "12.7"
+    }
+   },
+   {
+    "row_no": 3,
+    "data": {
+     "TRUCK_TYPE": "TRAILER",
+     "DRUM_TYPE": "WOOD",
+     "DRUM_SIZE": "36 X 14",
+     "MAX_DRUMS_PER_TRUCK": "9"
+    }
+   },
+   {
+    "row_no": 4,
+    "data": {
+     "TRUCK_TYPE": "TRUCK",
+     "DRUM_SIZE": "20",
+     "MAX_DRUMS_PER_TRUCK": "3"
+    }
+   },
+   {
+    "row_no": 5,
+    "data": {
+     "TRUCK_TYPE": "X",
+     "DRUM_SIZE": "20",
+     "MAX_DRUMS_PER_TRUCK": "0"
+    }
+   },
+   {
+    "row_no": 6,
+    "data": {
+     "DRUM_SIZE": "20",
+     "MAX_DRUMS_PER_TRUCK": "3"
+    }
+   }
+  ],
+  "cars": [
+   {
+    "row_no": 2,
+    "data": {
+     "CAR NUMBER": "wb 24 bb 0618",
+     "MAKE & MODEL": " Swift ",
+     "OWNER": "Co",
+     "REG. DATE": "01/02/2020",
+     "REMARKS": ""
+    }
+   },
+   {
+    "row_no": 3,
+    "data": {
+     "CAR NUMBER": "  "
+    }
+   },
+   {
+    "row_no": 4,
+    "data": {
+     "CAR NUMBER": "WB24BB0618",
+     "OWNER": "Other"
+    }
+   },
+   {
+    "row_no": 5,
+    "data": {
+     "MAKE & MODEL": "no number"
+    }
+   },
+   {
+    "row_no": 6,
+    "data": {
+     "CAR NUMBER": "ka 01 x\t9",
+     "PUC": "ok",
+     "ALL DOCS AVAILABLE": "yes"
+    }
+   }
+  ]
+ },
+ "typed": {
+  "rmDate": "[{\"rate_date\":\"2021-08-05\",\"rm_name\":\"AL-59\",\"rate\":300.5,\"rate_unit\":\"kg\",\"source_tab\":\"DAILY RM RATES\"},{\"rate_date\":\"2021-08-05\",\"rm_name\":\"10\",\"rate\":7,\"rate_unit\":null,\"source_tab\":\"DAILY RM RATES\"},{\"rate_date\":\"2021-08-05\",\"rm_name\":\"CU\",\"rate\":12,\"rate_unit\":\"MT\",\"source_tab\":\"DAILY RM RATES\"},{\"rate_date\":\"2021-08-05\",\"rm_name\":\"NEW_3\",\"rate\":4,\"rate_unit\":null,\"source_tab\":\"DAILY RM RATES\"},{\"rate_date\":\"2021-02-31\",\"rm_name\":\"AL-59\",\"rate\":1000,\"rate_unit\":\"kg\",\"source_tab\":\"DAILY RM RATES\"},{\"rate_date\":\"2021-12-01\",\"rm_name\":\"AL-59\",\"rate\":16,\"rate_unit\":\"kg\",\"source_tab\":\"DAILY RM RATES\"}]",
+  "rmMkt": "[{\"rate_date\":\"2021-08-05\",\"rm_name\":\"AL-59\",\"rate\":300.5,\"rate_unit\":\"kg\",\"source_tab\":\"DAILY MKT CP\"},{\"rate_date\":\"2021-08-05\",\"rm_name\":\"10\",\"rate\":7,\"rate_unit\":null,\"source_tab\":\"DAILY MKT CP\"},{\"rate_date\":\"2021-08-05\",\"rm_name\":\"CU\",\"rate\":12,\"rate_unit\":\"MT\",\"source_tab\":\"DAILY MKT CP\"},{\"rate_date\":\"2021-08-05\",\"rm_name\":\"NEW_3\",\"rate\":4,\"rate_unit\":null,\"source_tab\":\"DAILY MKT CP\"},{\"rate_date\":\"2021-02-31\",\"rm_name\":\"AL-59\",\"rate\":1000,\"rate_unit\":\"kg\",\"source_tab\":\"DAILY MKT CP\"},{\"rate_date\":\"2021-12-01\",\"rm_name\":\"AL-59\",\"rate\":16,\"rate_unit\":\"kg\",\"source_tab\":\"DAILY MKT CP\"}]",
+  "bom": "[{\"bom_id\":\"B1\",\"erp_code\":null,\"rm_name\":\"AL\",\"consumption\":2,\"unit\":null},{\"bom_id\":\"B1\",\"erp_code\":\"FG1\",\"rm_name\":\"ST\",\"consumption\":2,\"unit\":null},{\"bom_id\":\"B2\",\"erp_code\":null,\"rm_name\":\"CU\",\"consumption\":4,\"unit\":null}]",
+  "freight": "[{\"from_location\":\"KGP\",\"to_location\":\"Delhi\",\"to_pin\":\"110001\",\"vehicle_type\":\"TRAILER\",\"rate_per_trip\":100,\"rate_date\":\"2026-01-05\",\"abnormal\":false,\"source_ref\":\"FREIGHT RATES FO1 (older than 6 months)\"},{\"from_location\":\"KGP\",\"to_location\":\"Pune\",\"to_pin\":null,\"vehicle_type\":\"TRUCK\",\"rate_per_trip\":80,\"rate_date\":\"2026-02-06\",\"abnormal\":false,\"source_ref\":\"FREIGHT RATES FO2 (Older)\"},{\"from_location\":\"A\",\"to_location\":\"B\",\"to_pin\":null,\"vehicle_type\":null,\"rate_per_trip\":10.4,\"rate_date\":\"2026-03-07\",\"abnormal\":false,\"source_ref\":\"FREIGHT RATES  (last)\"},{\"from_location\":null,\"to_location\":null,\"to_pin\":null,\"vehicle_type\":null,\"rate_per_trip\":20,\"rate_date\":\"2026-03-08\",\"abnormal\":false,\"source_ref\":\"FREIGHT RATES  ()\"}]",
+  "abnormal": "[{\"from_location\":null,\"to_location\":\"Goa\",\"to_pin\":\"1\",\"vehicle_type\":\"V\",\"rate_per_trip\":1000,\"rate_date\":\"2026-04-01\",\"abnormal\":true,\"source_ref\":\"FREIGHT ABNORMAL F9 D9: detention\"},{\"from_location\":null,\"to_location\":null,\"to_pin\":null,\"vehicle_type\":null,\"rate_per_trip\":-5,\"rate_date\":\"2026-04-03\",\"abnormal\":true,\"source_ref\":\"FREIGHT ABNORMAL  :\"}]",
+  "drums": "[{\"drum_code\":\"D1\",\"description\":\"WOOD 40 x 2\",\"flange_dia_inch\":40,\"length_m\":null,\"cost_col_n\":null,\"cost_col_d\":null,\"drum_bom_id\":null,\"source_ref\":\"CLAUDE_COSTINGS / DRUM MASTER\"},{\"drum_code\":\"D2\",\"description\":\"STEEL 1200 X 800\",\"flange_dia_inch\":null,\"length_m\":null,\"cost_col_n\":null,\"cost_col_d\":null,\"drum_bom_id\":null,\"source_ref\":\"CLAUDE_COSTINGS / DRUM MASTER\"},{\"drum_code\":\"D3\",\"description\":\"WOOD 36.5x14\",\"flange_dia_inch\":36.5,\"length_m\":null,\"cost_col_n\":null,\"cost_col_d\":null,\"drum_bom_id\":null,\"source_ref\":\"CLAUDE_COSTINGS / DRUM MASTER\"},{\"drum_code\":\"D4\",\"description\":null,\"flange_dia_inch\":null,\"length_m\":null,\"cost_col_n\":null,\"cost_col_d\":null,\"drum_bom_id\":null,\"source_ref\":\"CLAUDE_COSTINGS / DRUM MASTER\"},{\"drum_code\":\"D5\",\"description\":\"WOOD ABC X\",\"flange_dia_inch\":null,\"length_m\":null,\"cost_col_n\":null,\"cost_col_d\":null,\"drum_bom_id\":null,\"source_ref\":\"CLAUDE_COSTINGS / DRUM MASTER\"}]",
+  "perTruck": "[{\"drum_code\":\"WOOD|36 X 14\",\"vehicle_type\":\"TRAILER\",\"max_drums\":9},{\"drum_code\":\"|20\",\"vehicle_type\":\"TRUCK\",\"max_drums\":3}]",
+  "cars": "[{\"car_number\":\"WB24BB0618\",\"row_no\":4,\"make_model\":null,\"reg_date\":null,\"mfg_date\":null,\"owner\":\"Other\",\"engine_no\":null,\"chassis_no\":null,\"location\":null,\"used_by\":null,\"state_location\":null,\"purchase_date\":null,\"vendor\":null,\"insurer\":null,\"policy_no\":null,\"insurance_expiry\":null,\"road_tax_upto\":null,\"puc\":null,\"remarks\":null,\"vehicle_status\":null,\"all_docs_available\":null},{\"car_number\":\"KA01X9\",\"row_no\":6,\"make_model\":null,\"reg_date\":null,\"mfg_date\":null,\"owner\":null,\"engine_no\":null,\"chassis_no\":null,\"location\":null,\"used_by\":null,\"state_location\":null,\"purchase_date\":null,\"vendor\":null,\"insurer\":null,\"policy_no\":null,\"insurance_expiry\":null,\"road_tax_upto\":null,\"puc\":\"ok\",\"remarks\":null,\"vehicle_status\":null,\"all_docs_available\":\"yes\"}]"
+ },
+ "sheetDate": [
+  {
+   "s": "5-Aug-2021",
+   "want": "2021-08-05"
+  },
+  {
+   "s": "05-aug-2021",
+   "want": "2021-08-05"
+  },
+  {
+   "s": " 1-Dec-2021 ",
+   "want": "2021-12-01"
+  },
+  {
+   "s": "31-Feb-2021",
+   "want": "2021-02-31"
+  },
+  {
+   "s": "5-Abc-2021",
+   "want": null
+  },
+  {
+   "s": "1-1-2021",
+   "want": null
+  },
+  {
+   "s": "",
+   "want": null
+  },
+  {
+   "s": null,
+   "want": null
+  },
+  {
+   "s": "12-Dec-21",
+   "want": null
+  },
+  {
+   "s": "1-JAN-2021 ",
+   "want": "2021-01-01"
+  }
+ ],
+ "sheetNumber": [
+  {
+   "s": "2,492.00",
+   "want": 2492
+  },
+  {
+   "s": "",
+   "want": null
+  },
+  {
+   "s": "  ",
+   "want": null
+  },
+  {
+   "s": "#N/A",
+   "want": null
+  },
+  {
+   "s": "1e3",
+   "want": 1000
+  },
+  {
+   "s": " 0x10 ",
+   "want": 16
+  },
+  {
+   "s": "-5",
+   "want": -5
+  },
+  {
+   "s": "1_0",
+   "want": null
+  },
+  {
+   "s": ".5",
+   "want": 0.5
+  },
+  {
+   "s": "5.",
+   "want": 5
+  },
+  {
+   "s": "Infinity",
+   "want": null
+  },
+  {
+   "s": "12 kg",
+   "want": null
+  },
+  {
+   "s": null,
+   "want": null
+  },
+  {
+   "s": "+3",
+   "want": 3
+  },
+  {
+   "s": "0b11",
+   "want": 3
+  },
+  {
+   "s": "1,2,3",
+   "want": 123
+  }
+ ],
+ "docket": [
+  {
+   "s": "ENQ-12345",
+   "want": "12345"
+  },
+  {
+   "s": "enq_77",
+   "want": "77"
+  },
+  {
+   "s": " 22345 ",
+   "want": "22345"
+  },
+  {
+   "s": "FNO-9 / 123456",
+   "want": "9"
+  },
+  {
+   "s": "Docket 1234567",
+   "want": "123456"
+  },
+  {
+   "s": "abc 123",
+   "want": null
+  },
+  {
+   "s": "-",
+   "want": null
+  },
+  {
+   "s": "  ",
+   "want": null
+  },
+  {
+   "s": "",
+   "want": null
+  },
+  {
+   "s": null,
+   "want": null
+  },
+  {
+   "s": "ENG-",
+   "want": null
+  },
+  {
+   "s": "12 3456",
+   "want": "3456"
+  },
+  {
+   "s": "ENC_007x",
+   "want": "007"
+  },
+  {
+   "s": "12345678",
+   "want": "12345678"
+  },
+  {
+   "s": "No 12345 and 999999",
+   "want": "12345"
+  },
+  {
+   "s": "00123",
+   "want": "00123"
+  },
+  {
+   "s": "٣٤٥٦",
+   "want": null
+  }
+ ],
+ "costingLinks": {
+  "main": [
+   [
+    " Docket No ",
+    "x",
+    "ATTACHMENT url",
+    null
+   ],
+   [
+    "ENQ-100",
+    "",
+    "http://a"
+   ],
+   [
+    "ENQ-100",
+    "",
+    "http://b"
+   ],
+   [
+    "101",
+    "",
+    "-"
+   ],
+   [
+    "",
+    "",
+    "http://c"
+   ],
+   [
+    "ENQ-102"
+   ],
+   [
+    "103",
+    "",
+    "  http://d  "
+   ],
+   [
+    1045,
+    "",
+    "http://n"
+   ],
+   [
+    " ",
+    "",
+    "http://sp"
+   ],
+   [
+    "ENQ-200",
+    "",
+    ""
+   ]
+  ],
+  "upload": [
+   [
+    "t",
+    "tm",
+    "docket",
+    "link"
+   ],
+   [
+    "",
+    "",
+    "100",
+    "http://u100"
+   ],
+   [
+    "",
+    "",
+    "ENQ-300",
+    "http://u300"
+   ],
+   [
+    "",
+    "",
+    "300",
+    "http://later"
+   ],
+   [
+    "",
+    "",
+    "201"
+   ],
+   [
+    "",
+    "",
+    "  ",
+    "http://x"
+   ],
+   [
+    "",
+    "",
+    "202",
+    "-"
+   ],
+   [
+    "",
+    "",
+    "ENQ-200",
+    "http://u200"
+   ],
+   [
+    "",
+    "",
+    777777,
+    "http://num"
+   ]
+  ],
+  "want": "[[\"100\",\"http://b\"],[\"103\",\"http://d\"],[\"1045\",\"http://n\"],[\"200\",\"http://u200\"],[\"300\",\"http://u300\"],[\"777777\",\"http://num\"]]",
+  "wantMainOnly": "[[\"100\",\"http://b\"],[\"103\",\"http://d\"],[\"1045\",\"http://n\"]]",
+  "wantNoRows": "[]",
+  "noHeaderError": "\"TENDER COSTING ATTACHMENT\" has no \"docketno\" / \"attachmenturl\" column",
+  "nullHeaderError": "\"TENDER COSTING ATTACHMENT\" has no \"docketno\" / \"attachmenturl\" column"
+ },
+ "supplyUrl": [
+  {
+   "u": "postgresql://u:p@10.0.0.5:5432/laser?sslmode=disable",
+   "want": "postgresql://u:p@10.0.0.5:5432/tender-executive-dashboard-production?sslmode=disable"
+  },
+  {
+   "u": "postgres://u:p@host",
+   "want": "postgres://u:p@host/tender-executive-dashboard-production"
+  },
+  {
+   "u": "postgres://u:p%40x@host:5432/db#frag",
+   "want": "postgres://u:p%40x@host:5432/tender-executive-dashboard-production#frag"
+  },
+  {
+   "u": "postgresql://u@h/d?x=1&y=2",
+   "want": "postgresql://u@h/tender-executive-dashboard-production?x=1&y=2"
+  },
+  {
+   "u": "postgresql://u:pa ss@h/d",
+   "want": "postgresql://u:pa%20ss@h/tender-executive-dashboard-production"
+  },
+  {
+   "u": "postgresql://u:p@[::1]:5432/d",
+   "want": "postgresql://u:p@[::1]:5432/tender-executive-dashboard-production"
+  },
+  {
+   "u": "postgresql://u:p@h:5432/a/b/c?z",
+   "want": "postgresql://u:p@h:5432/tender-executive-dashboard-production?z"
+  },
+  {
+   "u": "postgresql://u:p@h:5432?sslmode=x",
+   "want": "postgresql://u:p@h:5432/tender-executive-dashboard-production?sslmode=x"
+  },
+  {
+   "u": "postgresql://us er:p^w|d:x@h/d?a=b c#fr ag",
+   "want": "postgresql://us%20er:p%5Ew%7Cd%3Ax@h/tender-executive-dashboard-production?a=b%20c#fr%20ag"
+  },
+  {
+   "u": "postgres://u:@h/d",
+   "want": "postgres://u@h/tender-executive-dashboard-production"
+  },
+  {
+   "u": "postgres://:p@h/d",
+   "want": "postgres://:p@h/tender-executive-dashboard-production"
+  },
+  {
+   "u": "postgres://u%40x:p%3Ay@h:5432/d",
+   "want": "postgres://u%40x:p%3Ay@h:5432/tender-executive-dashboard-production"
+  },
+  {
+   "u": "postgres://u:p@w@h/d",
+   "want": "postgres://u:p%40w@h/tender-executive-dashboard-production"
+  },
+  {
+   "u": "postgres://u:pé@h/d",
+   "want": "postgres://u:p%C3%A9@h/tender-executive-dashboard-production"
+  },
+  {
+   "u": "postgres://h/d",
+   "want": "postgres://h/tender-executive-dashboard-production"
+  },
+  {
+   "u": "not a url",
+   "error": "Invalid URL"
+  },
+  {
+   "u": "",
+   "error": "Invalid URL"
+  }
+ ],
+ "logistics": {
+  "today": "2026-12-17",
+  "contracts": [
+   {
+    "VRNO": "C1",
+    "SLNO": "1",
+    "ITEM_CODE": "I1",
+    "FREIGHT_BASIS": "FOR",
+    "UNIT_FREIGHT_RATE": "0",
+    "ORDER_PLAN_SCH": "28-FEB-27-25.7,30-APR-27-94.238",
+    "BILLED": "10",
+    "DELIVERY_TERMS": null,
+    "NET_QTYORDER": "120",
+    "CLOSED_FLAG": null,
+    "ACC_NAME": "Zeta Power",
+    "ITEM_NAME": " Item ",
+    "UM": "KM"
+   },
+   {
+    "VRNO": "C2",
+    "SLNO": "1",
+    "ITEM_CODE": "I",
+    "FREIGHT_BASIS": "EX FACTORY",
+    "UNIT_FREIGHT_RATE": "0",
+    "ORDER_PLAN_SCH": "01-JAN-27-5",
+    "BILLED": "0",
+    "DELIVERY_TERMS": null,
+    "NET_QTYORDER": "100",
+    "CLOSED_FLAG": null,
+    "ACC_NAME": "Party",
+    "ITEM_NAME": " Item ",
+    "UM": "KM"
+   },
+   {
+    "VRNO": "C3",
+    "SLNO": "1",
+    "ITEM_CODE": "I",
+    "FREIGHT_BASIS": "EX",
+    "UNIT_FREIGHT_RATE": "5",
+    "ORDER_PLAN_SCH": "01-JAN-27-5",
+    "BILLED": "0",
+    "DELIVERY_TERMS": null,
+    "NET_QTYORDER": "100",
+    "CLOSED_FLAG": null,
+    "ACC_NAME": "Party",
+    "ITEM_NAME": " Item ",
+    "UM": "KM"
+   },
+   {
+    "VRNO": "C4",
+    "SLNO": "1",
+    "ITEM_CODE": "I",
+    "FREIGHT_BASIS": "CIF",
+    "UNIT_FREIGHT_RATE": "0",
+    "ORDER_PLAN_SCH": "01-JAN-27-5",
+    "BILLED": "0",
+    "DELIVERY_TERMS": null,
+    "NET_QTYORDER": "100",
+    "CLOSED_FLAG": null,
+    "ACC_NAME": "Party",
+    "ITEM_NAME": " Item ",
+    "UM": "KM"
+   },
+   {
+    "VRNO": "C5",
+    "SLNO": "2",
+    "ITEM_CODE": "I",
+    "FREIGHT_BASIS": "",
+    "UNIT_FREIGHT_RATE": "0",
+    "ORDER_PLAN_SCH": "01-JAN-27-5",
+    "BILLED": "0",
+    "DELIVERY_TERMS": null,
+    "NET_QTYORDER": "100",
+    "CLOSED_FLAG": null,
+    "ACC_NAME": "Party",
+    "ITEM_NAME": " Item ",
+    "UM": "KM"
+   },
+   {
+    "VRNO": "C6",
+    "SLNO": "1",
+    "ITEM_CODE": "I",
+    "FREIGHT_BASIS": "FOR",
+    "UNIT_FREIGHT_RATE": "0",
+    "ORDER_PLAN_SCH": null,
+    "BILLED": "0",
+    "DELIVERY_TERMS": "WITHIN 05-01-2027 OF LC",
+    "NET_QTYORDER": "50",
+    "CLOSED_FLAG": null,
+    "ACC_NAME": "alpha traders",
+    "ITEM_NAME": " Item ",
+    "UM": "KM"
+   },
+   {
+    "VRNO": "C7",
+    "SLNO": "1",
+    "ITEM_CODE": "I",
+    "FREIGHT_BASIS": "FOR",
+    "UNIT_FREIGHT_RATE": "0",
+    "ORDER_PLAN_SCH": "01-JAN-27-5",
+    "BILLED": "0",
+    "DELIVERY_TERMS": null,
+    "NET_QTYORDER": "100",
+    "CLOSED_FLAG": "Y",
+    "ACC_NAME": "Party",
+    "ITEM_NAME": " Item ",
+    "UM": "KM"
+   },
+   {
+    "VRNO": "C8",
+    "SLNO": "1",
+    "ITEM_CODE": "I",
+    "FREIGHT_BASIS": "FOR",
+    "UNIT_FREIGHT_RATE": "0",
+    "ORDER_PLAN_SCH": "10-NOV-26-5",
+    "BILLED": "0",
+    "DELIVERY_TERMS": null,
+    "NET_QTYORDER": "5",
+    "CLOSED_FLAG": null,
+    "ACC_NAME": "Álpha Co",
+    "ITEM_NAME": " Item ",
+    "UM": "KM"
+   },
+   {
+    "VRNO": "C9",
+    "SLNO": "1",
+    "ITEM_CODE": "I",
+    "FREIGHT_BASIS": "FOR",
+    "UNIT_FREIGHT_RATE": "0",
+    "ORDER_PLAN_SCH": "15-DEC-26-9.5,20-DEC-26-1",
+    "BILLED": "9.5",
+    "DELIVERY_TERMS": null,
+    "NET_QTYORDER": "10.5",
+    "CLOSED_FLAG": null,
+    "ACC_NAME": "Beta Ltd",
+    "ITEM_NAME": " Item ",
+    "UM": "KM"
+   },
+   {
+    "VRNO": "C10",
+    "SLNO": "1",
+    "ITEM_CODE": "I",
+    "FREIGHT_BASIS": "FOR",
+    "UNIT_FREIGHT_RATE": "0",
+    "ORDER_PLAN_SCH": "17-DEC-26-3",
+    "BILLED": "0",
+    "DELIVERY_TERMS": null,
+    "NET_QTYORDER": "3",
+    "CLOSED_FLAG": null,
+    "ACC_NAME": "beta ltd",
+    "ITEM_NAME": " Item ",
+    "UM": "KM"
+   },
+   {
+    "VRNO": "C11",
+    "SLNO": "1",
+    "ITEM_CODE": "I",
+    "FREIGHT_BASIS": " for rail ",
+    "UNIT_FREIGHT_RATE": "0",
+    "ORDER_PLAN_SCH": "19-DEC-26-4, 24-DEC-26-1",
+    "BILLED": "0",
+    "DELIVERY_TERMS": null,
+    "NET_QTYORDER": "5",
+    "CLOSED_FLAG": null,
+    "ACC_NAME": "Party",
+    "ITEM_NAME": " Item ",
+    "UM": "KM"
+   },
+   {
+    "VRNO": "C12",
+    "SLNO": "1",
+    "ITEM_CODE": "I",
+    "FREIGHT_BASIS": "FOR",
+    "UNIT_FREIGHT_RATE": "0",
+    "ORDER_PLAN_SCH": "1-JAN-27-1.2.3,5-XYZ-27-4,3-FEB-27-2",
+    "BILLED": "0",
+    "DELIVERY_TERMS": null,
+    "NET_QTYORDER": "9",
+    "CLOSED_FLAG": null,
+    "ACC_NAME": "Party",
+    "ITEM_NAME": " Item ",
+    "UM": "KM"
+   },
+   {
+    "VRNO": null,
+    "SLNO": "9",
+    "ITEM_CODE": "I",
+    "FREIGHT_BASIS": "FOR",
+    "UNIT_FREIGHT_RATE": "0",
+    "ORDER_PLAN_SCH": "01-JAN-27-5",
+    "BILLED": "0",
+    "DELIVERY_TERMS": null,
+    "NET_QTYORDER": "100",
+    "CLOSED_FLAG": null,
+    "ACC_NAME": "Party",
+    "ITEM_NAME": " Item ",
+    "UM": "KM"
+   },
+   {
+    "VRNO": "C1",
+    "SLNO": "1",
+    "ITEM_CODE": "I1",
+    "FREIGHT_BASIS": "FOR",
+    "UNIT_FREIGHT_RATE": "0",
+    "ORDER_PLAN_SCH": "28-FEB-27-25.7",
+    "BILLED": "x",
+    "DELIVERY_TERMS": null,
+    "NET_QTYORDER": "100",
+    "CLOSED_FLAG": null,
+    "ACC_NAME": "Zeta Power",
+    "ITEM_NAME": " Item ",
+    "UM": "KM"
+   },
+   {
+    "VRNO": "C13",
+    "SLNO": "1",
+    "ITEM_CODE": "I",
+    "FREIGHT_BASIS": "FOR",
+    "UNIT_FREIGHT_RATE": "0",
+    "ORDER_PLAN_SCH": "20-DEC-26-5",
+    "BILLED": "0",
+    "DELIVERY_TERMS": null,
+    "NET_QTYORDER": "5.05",
+    "CLOSED_FLAG": null,
+    "ACC_NAME": "Gamma",
+    "ITEM_NAME": null,
+    "UM": null
+   },
+   {
+    "VRNO": "C14",
+    "SLNO": "1",
+    "ITEM_CODE": "I",
+    "FREIGHT_BASIS": "FOR",
+    "UNIT_FREIGHT_RATE": "0",
+    "ORDER_PLAN_SCH": "27-DEC-26-5",
+    "BILLED": "0",
+    "DELIVERY_TERMS": null,
+    "NET_QTYORDER": "5",
+    "CLOSED_FLAG": null,
+    "ACC_NAME": "Gamma",
+    "ITEM_NAME": " Item ",
+    "UM": "KM"
+   },
+   {
+    "VRNO": "C15",
+    "SLNO": "1",
+    "ITEM_CODE": "I",
+    "FREIGHT_BASIS": "FOR",
+    "UNIT_FREIGHT_RATE": "0",
+    "ORDER_PLAN_SCH": "11-NOV-25-5",
+    "BILLED": "0",
+    "DELIVERY_TERMS": null,
+    "NET_QTYORDER": "5",
+    "CLOSED_FLAG": null,
+    "ACC_NAME": "Gamma",
+    "ITEM_NAME": " Item ",
+    "UM": "KM"
+   }
+  ],
+  "dis": [
+   {
+    "DI_NO": "D1Y-100",
+    "DI_DATE": "2026-12-10T00:00:00",
+    "CONTRACT_NO": "C1",
+    "CONTRACT_SLNO": "1",
+    "ACC_NAME": "Zeta Power",
+    "ITEM_NAME": " Item A ",
+    "DI_QTY": "5",
+    "BAL_TO_SALE": "2.5",
+    "AUM": "KM"
+   },
+   {
+    "DI_NO": "D1Y-200",
+    "DI_DATE": "2026-12-12",
+    "CONTRACT_NO": "C6",
+    "CONTRACT_SLNO": "1",
+    "ACC_NAME": "alpha traders",
+    "ITEM_NAME": "B",
+    "DI_QTY": "x",
+    "BAL_TO_SALE": null,
+    "AUM": "M"
+   },
+   {
+    "DI_NO": "d1y-300",
+    "DI_DATE": "2026-12-01",
+    "CONTRACT_NO": "C2",
+    "CONTRACT_SLNO": "1",
+    "ACC_NAME": "Cust",
+    "ITEM_NAME": "C",
+    "DI_QTY": "1",
+    "BAL_TO_SALE": "1"
+   },
+   {
+    "DI_NO": "D1Y-400",
+    "DI_DATE": "",
+    "CONTRACT_NO": "C404",
+    "CONTRACT_SLNO": "1",
+    "ACC_NAME": "Lost",
+    "ITEM_NAME": "D",
+    "DI_QTY": "7"
+   },
+   {
+    "DI_NO": "D1Y-500",
+    "DI_DATE": "garbage",
+    "CONTRACT_NO": "C3",
+    "CONTRACT_SLNO": "1",
+    "ACC_NAME": "Chk",
+    "ITEM_NAME": "E",
+    "DI_QTY": "3"
+   },
+   {
+    "DI_NO": "D1Y-600",
+    "DI_DATE": "2026-12-16",
+    "CONTRACT_NO": "C11",
+    "CONTRACT_SLNO": "1",
+    "ACC_NAME": "Rail",
+    "ITEM_NAME": "F",
+    "DI_QTY": "2"
+   },
+   {
+    "DI_NO": null,
+    "DI_DATE": "2026-12-15",
+    "CONTRACT_NO": "C9",
+    "CONTRACT_SLNO": "1",
+    "ACC_NAME": "Nodi",
+    "ITEM_NAME": "G",
+    "DI_QTY": "2"
+   },
+   {
+    "DI_NO": "D1Y-700",
+    "DI_DATE": "2026-12-14",
+    "CONTRACT_NO": "C4",
+    "CONTRACT_SLNO": "1",
+    "ACC_NAME": "Exp",
+    "ITEM_NAME": "H",
+    "DI_QTY": "2"
+   },
+   {
+    "DI_NO": "D1Y-800",
+    "DI_DATE": "2026-12-14",
+    "CONTRACT_NO": null,
+    "CONTRACT_SLNO": "9",
+    "ACC_NAME": "NullKey",
+    "ITEM_NAME": "I",
+    "DI_QTY": "2"
+   },
+   {
+    "DI_NO": "D1Y-900",
+    "DI_DATE": "2026-12-14",
+    "CONTRACT_NO": "C5",
+    "CONTRACT_SLNO": "2",
+    "ACC_NAME": "Unk",
+    "ITEM_NAME": "J",
+    "DI_QTY": "2"
+   }
+  ],
+  "holidays": [
+   {
+    "ENTITY": "LP",
+    "HOLIDAY_DATE": "2026-12-25T00:00:00"
+   },
+   {
+    "ENTITY": "LP",
+    "HOLIDAY_DATE": "2026-12-18"
+   },
+   {
+    "ENTITY": "XX",
+    "HOLIDAY_DATE": "2026-12-19"
+   },
+   {
+    "ENTITY": "LP",
+    "HOLIDAY_DATE": null
+   },
+   {
+    "ENTITY": "LP",
+    "HOLIDAY_DATE": "2027-01-01"
+   }
+  ],
+  "insp": [
+   {
+    "ENTITY_CODE": null,
+    "MC_VRNO": "M1",
+    "MC_SLNO": "1",
+    "ITEM_CODE": "I1",
+    "INSPECTION_DATE": "2026-12-05",
+    "BAL_DI_QTY": "4",
+    "UM": "KM",
+    "LAST_DI_VRNO": "D1Y-1",
+    "DI_STATUS": "OPEN",
+    "ACC_NAME": "Zeta Power",
+    "ITEM_NAME": " X "
+   },
+   {
+    "ENTITY_CODE": "LP",
+    "MC_VRNO": "M2",
+    "MC_SLNO": "1",
+    "ITEM_CODE": "I",
+    "INSPECTION_DATE": "2026-12-01T00:00:00",
+    "BAL_DI_QTY": "x",
+    "ACC_NAME": "alpha"
+   },
+   {
+    "ENTITY_CODE": "KG",
+    "MC_VRNO": "M1",
+    "MC_SLNO": "1",
+    "ITEM_CODE": "I1",
+    "INSPECTION_DATE": "2026-12-02"
+   },
+   {
+    "ENTITY_CODE": "LP",
+    "MC_VRNO": "M9",
+    "MC_SLNO": "1",
+    "ITEM_CODE": "I1",
+    "INSPECTION_DATE": "",
+    "ACC_NAME": "Nomc"
+   },
+   {
+    "MC_VRNO": "M3",
+    "MC_SLNO": "1",
+    "ITEM_CODE": "I",
+    "INSPECTION_DATE": "2026-12-05",
+    "ACC_NAME": "Same day"
+   }
+  ],
+  "mcs": [
+   {
+    "VRNO": "M1",
+    "SLNO": "1",
+    "CONTRACT_VRNO": "C1"
+   },
+   {
+    "VRNO": "M2",
+    "SLNO": "1",
+    "CONTRACT_VRNO": "C2"
+   },
+   {
+    "VRNO": "M3",
+    "SLNO": "1",
+    "CONTRACT_VRNO": null
+   }
+  ],
+  "sales": [
+   {
+    "CONTRACT_VRNO": "C8",
+    "CONTRACT_SLNO": "1",
+    "SALE_BILL_DATE": "4-Jun-2025",
+    "DI_DATE": "2026-10-01"
+   },
+   {
+    "CONTRACT_VRNO": "C8",
+    "CONTRACT_SLNO": "1",
+    "SALE_BILL_DATE": "03-DEC-26",
+    "DI_DATE": "2026-09-01T00:00:00"
+   },
+   {
+    "CONTRACT_VRNO": "C14",
+    "CONTRACT_SLNO": "1",
+    "SALE_BILL_DATE": "garbage",
+    "DI_DATE": null
+   }
+  ],
+  "merge": [
+   {
+    "col_1": "LP",
+    "REQ NO": " R1 ",
+    "LOADING AREA(ERP)": "KGP",
+    "UNLOADING AREA (ERP)": "Delhi",
+    "NO OF TRUCKS": "2",
+    "TRUCK TYPE\n(ERP)": "TRAILER",
+    "URGENCY": "HIGH",
+    "CANCELLATION STATUS": " pending ",
+    "REQUIREMENT DATE": "18-Dec-2026",
+    "REQUISITION BY": "Ram",
+    "ERP DI NO": "d1y-100, D1Y-200 and d1y-100",
+    "PARTY NAME": "Zeta Power",
+    "ITEMS": "cable",
+    "NO OF DRUMS": "4",
+    "APPROX MATERIAL WAIT(MT)": "9",
+    "LOADING POINT FULL ADDRESS (WITH CONTACT DETAILS)": "\"Plot 1,\n  KGP  9876543210\"",
+    "CONTACT PERSON NAME@NUMBER": "Ram@9876543210",
+    "UNLOADING POINT FULL ADDRESS (WITH CONTACT DETAILS)": "Delhi yard",
+    "CONTACT PERSON NAME@NUMBER_2": "Shyam@ 98111 22233",
+    "DRUM TYPE": "WOOD",
+    "DRUM SIZE": "36",
+    "WEIGHT PER DRUM(APPROX) KG": "500",
+    "DALA LENGTH (FT)": "6"
+   },
+   {
+    "col_1": "LP",
+    "REQ NO": "R2",
+    "CANCELLATION STATUS": "PENDING",
+    "REQUIREMENT DATE": "20-Dec-26",
+    "REQUISITION BY": "Ram",
+    "ERP DI NO": "D1Y-300",
+    "PROJECT NAME": "Proj",
+    "FO NO": "",
+    "FO NO (USE @ IF MULTIPLE)": "",
+    "CONTACT PERSON NAME@NUMBER": "Sita@",
+    "LOADING POINT FULL ADDRESS (WITH CONTACT DETAILS)": ""
+   },
+   {
+    "col_1": "LP",
+    "REQ NO": "R3",
+    "CANCELLATION STATUS": "CANCELLED",
+    "REQUIREMENT DATE": "10-Dec-2026",
+    "ERP DI NO": "D1Y-500",
+    "FO NO": " FO-9 "
+   },
+   {
+    "col_1": "LP",
+    "REQ NO": "R4",
+    "CANCELLATION STATUS": "PENDING",
+    "REQUIREMENT DATE": "bad",
+    "ERP DI NO": "D1Y-600 D1Y-700",
+    "FO NO (USE @ IF MULTIPLE)": "FO-1@FO-2",
+    "REQUISITION BY": "Ram"
+   },
+   {
+    "col_1": "LP",
+    "REQ NO": "R5",
+    "CANCELLATION STATUS": "PENDING",
+    "REQUIREMENT DATE": "17-Dec-2026",
+    "ERP DI NO": "",
+    "PARTY NAME": ""
+   },
+   {
+    "col_1": "LP",
+    "REQ NO": "",
+    "CANCELLATION STATUS": "PENDING"
+   },
+   {
+    "col_1": "LP",
+    "REQ NO": "R6",
+    "CANCELLATION STATUS": "PENDING",
+    "REQUIREMENT DATE": "21-Dec-2026",
+    "REQUISITION BY": "Amy",
+    "ERP DI NO": "D1Y-100",
+    "UNLOADING POINT FULL ADDRESS (WITH CONTACT DETAILS)": "X 9876543210",
+    "CONTACT PERSON NAME@NUMBER_2": "Z@9876543210"
+   },
+   {
+    "col_1": "LP",
+    "REQ NO": "R7",
+    "CANCELLATION STATUS": "PENDING",
+    "REQUIREMENT DATE": "18-Dec-2026",
+    "REQUISITION BY": "Bob"
+   }
+  ],
+  "reqVsFo": [
+   {
+    "b": "R2",
+    "FO NO": "FO-1"
+   },
+   {
+    "b": " R2 ",
+    "FO NO": " FO-2 "
+   },
+   {
+    "b": "R5",
+    "FO NO": ""
+   },
+   {
+    "b": "",
+    "FO NO": "FO-X"
+   },
+   {
+    "b": "R7",
+    "FO NO": "FO-7"
+   }
+  ],
+  "off": "[\"2026-12-25\",\"2026-12-18\",\"\",\"2027-01-01\"]",
+  "requisitions": "[{\"company\":\"LP\",\"reqNo\":\"R1\",\"loading\":\"KGP\",\"unloading\":\"Delhi\",\"trucks\":\"2\",\"truckType\":\"TRAILER\",\"urgency\":\"HIGH\",\"status\":\"PENDING\",\"reqDate\":\"2026-12-18\",\"reqDateText\":\"18-Dec-2026\",\"requisitionBy\":\"Ram\",\"diNos\":[\"D1Y-100\",\"D1Y-200\",\"D1Y-100\"],\"party\":\"Zeta Power\",\"items\":\"cable\",\"drums\":\"4\",\"weightMt\":\"9\",\"loadingAddress\":\"Plot 1, KGP 9876543210\",\"unloadingAddress\":\"Delhi yard | Contact: Shyam 98111 22233\",\"drumType\":\"WOOD\",\"drumSize\":\"36\",\"weightPerDrumKg\":\"500\",\"dalaLengthFt\":\"6\",\"fo\":\"\"},{\"company\":\"LP\",\"reqNo\":\"R2\",\"loading\":\"\",\"unloading\":\"\",\"trucks\":\"\",\"truckType\":\"\",\"urgency\":\"\",\"status\":\"PENDING\",\"reqDate\":\"2026-12-20\",\"reqDateText\":\"20-Dec-26\",\"requisitionBy\":\"Ram\",\"diNos\":[\"D1Y-300\"],\"party\":\"Proj\",\"items\":\"\",\"drums\":\"\",\"weightMt\":\"\",\"loadingAddress\":\"Contact: Sita\",\"unloadingAddress\":\"\",\"drumType\":\"\",\"drumSize\":\"\",\"weightPerDrumKg\":\"\",\"dalaLengthFt\":\"\",\"fo\":\"FO-1, FO-2\"},{\"company\":\"LP\",\"reqNo\":\"R3\",\"loading\":\"\",\"unloading\":\"\",\"trucks\":\"\",\"truckType\":\"\",\"urgency\":\"\",\"status\":\"CANCELLED\",\"reqDate\":\"2026-12-10\",\"reqDateText\":\"10-Dec-2026\",\"requisitionBy\":\"\",\"diNos\":[\"D1Y-500\"],\"party\":\"\",\"items\":\"\",\"drums\":\"\",\"weightMt\":\"\",\"loadingAddress\":\"\",\"unloadingAddress\":\"\",\"drumType\":\"\",\"drumSize\":\"\",\"weightPerDrumKg\":\"\",\"dalaLengthFt\":\"\",\"fo\":\"FO-9\"},{\"company\":\"LP\",\"reqNo\":\"R4\",\"loading\":\"\",\"unloading\":\"\",\"trucks\":\"\",\"truckType\":\"\",\"urgency\":\"\",\"status\":\"PENDING\",\"reqDate\":\"\",\"reqDateText\":\"bad\",\"requisitionBy\":\"Ram\",\"diNos\":[\"D1Y-600\",\"D1Y-700\"],\"party\":\"\",\"items\":\"\",\"drums\":\"\",\"weightMt\":\"\",\"loadingAddress\":\"\",\"unloadingAddress\":\"\",\"drumType\":\"\",\"drumSize\":\"\",\"weightPerDrumKg\":\"\",\"dalaLengthFt\":\"\",\"fo\":\"FO-1@FO-2\"},{\"company\":\"LP\",\"reqNo\":\"R5\",\"loading\":\"\",\"unloading\":\"\",\"trucks\":\"\",\"truckType\":\"\",\"urgency\":\"\",\"status\":\"PENDING\",\"reqDate\":\"2026-12-17\",\"reqDateText\":\"17-Dec-2026\",\"requisitionBy\":\"\",\"diNos\":[],\"party\":\"\",\"items\":\"\",\"drums\":\"\",\"weightMt\":\"\",\"loadingAddress\":\"\",\"unloadingAddress\":\"\",\"drumType\":\"\",\"drumSize\":\"\",\"weightPerDrumKg\":\"\",\"dalaLengthFt\":\"\",\"fo\":\"\"},{\"company\":\"LP\",\"reqNo\":\"R6\",\"loading\":\"\",\"unloading\":\"\",\"trucks\":\"\",\"truckType\":\"\",\"urgency\":\"\",\"status\":\"PENDING\",\"reqDate\":\"2026-12-21\",\"reqDateText\":\"21-Dec-2026\",\"requisitionBy\":\"Amy\",\"diNos\":[\"D1Y-100\"],\"party\":\"\",\"items\":\"\",\"drums\":\"\",\"weightMt\":\"\",\"loadingAddress\":\"\",\"unloadingAddress\":\"X 9876543210\",\"drumType\":\"\",\"drumSize\":\"\",\"weightPerDrumKg\":\"\",\"dalaLengthFt\":\"\",\"fo\":\"\"},{\"company\":\"LP\",\"reqNo\":\"R7\",\"loading\":\"\",\"unloading\":\"\",\"trucks\":\"\",\"truckType\":\"\",\"urgency\":\"\",\"status\":\"PENDING\",\"reqDate\":\"2026-12-18\",\"reqDateText\":\"18-Dec-2026\",\"requisitionBy\":\"Bob\",\"diNos\":[],\"party\":\"\",\"items\":\"\",\"drums\":\"\",\"weightMt\":\"\",\"loadingAddress\":\"\",\"unloadingAddress\":\"\",\"drumType\":\"\",\"drumSize\":\"\",\"weightPerDrumKg\":\"\",\"dalaLengthFt\":\"\",\"fo\":\"FO-7\"}]",
+  "ready": "[{\"diNo\":\"D1Y-800\",\"diDate\":\"2026-12-14\",\"daysSinceDi\":3,\"party\":\"NullKey\",\"item\":\"I\",\"contract\":\"\",\"freightBasis\":\"FOR\",\"who\":\"Laser\",\"source\":\"contract\",\"diQty\":2,\"balance\":0,\"um\":\"\",\"reqNo\":\"\",\"requisitionBy\":\"\",\"fo\":\"\",\"truckNeeded\":\"2026-12-31\",\"bookBy\":\"2026-12-30\",\"gap\":\"NO REQUISITION\"},{\"diNo\":\"\",\"diDate\":\"2026-12-15\",\"daysSinceDi\":2,\"party\":\"Nodi\",\"item\":\"G\",\"contract\":\"C9\",\"freightBasis\":\"FOR\",\"who\":\"Laser\",\"source\":\"contract\",\"diQty\":2,\"balance\":0,\"um\":\"\",\"reqNo\":\"\",\"requisitionBy\":\"\",\"fo\":\"\",\"truckNeeded\":\"2026-12-19\",\"bookBy\":\"2026-12-17\",\"gap\":\"NO REQUISITION\"},{\"diNo\":\"d1y-300\",\"diDate\":\"2026-12-01\",\"daysSinceDi\":16,\"party\":\"Cust\",\"item\":\"C\",\"contract\":\"C2\",\"freightBasis\":\"EX FACTORY\",\"who\":\"Laser booking\",\"source\":\"requisition\",\"diQty\":1,\"balance\":1,\"um\":\"\",\"reqNo\":\"R2\",\"requisitionBy\":\"Ram\",\"fo\":\"FO-1, FO-2\",\"truckNeeded\":\"2026-12-20\",\"bookBy\":\"2026-12-19\",\"gap\":\"TERMS SAY CUSTOMER\"},{\"diNo\":\"D1Y-100\",\"diDate\":\"2026-12-10\",\"daysSinceDi\":7,\"party\":\"Zeta Power\",\"item\":\"Item A\",\"contract\":\"C1\",\"freightBasis\":\"FOR\",\"who\":\"Laser booking\",\"source\":\"requisition\",\"diQty\":5,\"balance\":2.5,\"um\":\"KM\",\"reqNo\":\"R1, R1, R6\",\"requisitionBy\":\"Ram, Amy\",\"fo\":\"\",\"truckNeeded\":\"2026-12-18\",\"bookBy\":\"2026-12-17\",\"gap\":\"NO FO YET\"},{\"diNo\":\"D1Y-200\",\"diDate\":\"2026-12-12\",\"daysSinceDi\":5,\"party\":\"alpha traders\",\"item\":\"B\",\"contract\":\"C6\",\"freightBasis\":\"FOR\",\"who\":\"Laser booking\",\"source\":\"requisition\",\"diQty\":0,\"balance\":0,\"um\":\"M\",\"reqNo\":\"R1\",\"requisitionBy\":\"Ram\",\"fo\":\"\",\"truckNeeded\":\"2026-12-18\",\"bookBy\":\"2026-12-17\",\"gap\":\"NO FO YET\"},{\"diNo\":\"D1Y-700\",\"diDate\":\"2026-12-14\",\"daysSinceDi\":3,\"party\":\"Exp\",\"item\":\"H\",\"contract\":\"C4\",\"freightBasis\":\"CIF\",\"who\":\"Laser booking\",\"source\":\"requisition\",\"diQty\":2,\"balance\":0,\"um\":\"\",\"reqNo\":\"R4\",\"requisitionBy\":\"Ram\",\"fo\":\"FO-1@FO-2\",\"truckNeeded\":\"2026-12-31\",\"bookBy\":\"2026-12-30\",\"gap\":\"TERMS SAY EXPORT\"},{\"diNo\":\"D1Y-500\",\"diDate\":\"garbage\",\"daysSinceDi\":null,\"party\":\"Chk\",\"item\":\"E\",\"contract\":\"C3\",\"freightBasis\":\"EX\",\"who\":\"Check terms\",\"source\":\"contract EX, freight in price\",\"diQty\":3,\"balance\":0,\"um\":\"\",\"reqNo\":\"\",\"requisitionBy\":\"\",\"fo\":\"\",\"truckNeeded\":\"\",\"bookBy\":\"\",\"gap\":\"CHECK TERMS\"},{\"diNo\":\"D1Y-600\",\"diDate\":\"2026-12-16\",\"daysSinceDi\":1,\"party\":\"Rail\",\"item\":\"F\",\"contract\":\"C11\",\"freightBasis\":\" for rail \",\"who\":\"Laser booking\",\"source\":\"requisition\",\"diQty\":2,\"balance\":0,\"um\":\"\",\"reqNo\":\"R4\",\"requisitionBy\":\"Ram\",\"fo\":\"FO-1@FO-2\",\"truckNeeded\":\"2026-12-19\",\"bookBy\":\"2026-12-17\",\"gap\":\"\"},{\"diNo\":\"D1Y-400\",\"diDate\":\"\",\"daysSinceDi\":0,\"party\":\"Lost\",\"item\":\"D\",\"contract\":\"C404\",\"freightBasis\":\"\",\"who\":\"Contract not open in ERP\",\"source\":\"\",\"diQty\":7,\"balance\":0,\"um\":\"\",\"reqNo\":\"\",\"requisitionBy\":\"\",\"fo\":\"\",\"truckNeeded\":\"\",\"bookBy\":\"\",\"gap\":\"\"},{\"diNo\":\"D1Y-900\",\"diDate\":\"2026-12-14\",\"daysSinceDi\":3,\"party\":\"Unk\",\"item\":\"J\",\"contract\":\"C5\",\"freightBasis\":\"\",\"who\":\"Unknown (no basis)\",\"source\":\"contract\",\"diQty\":2,\"balance\":0,\"um\":\"\",\"reqNo\":\"\",\"requisitionBy\":\"\",\"fo\":\"\",\"truckNeeded\":\"\",\"bookBy\":\"\",\"gap\":\"\"}]",
+  "readyNoSheet": "[{\"diNo\":\"D1Y-100\",\"diDate\":\"2026-12-10\",\"daysSinceDi\":7,\"party\":\"Zeta Power\",\"item\":\"Item A\",\"contract\":\"C1\",\"freightBasis\":\"FOR\",\"who\":\"Laser\",\"source\":\"contract\",\"diQty\":5,\"balance\":2.5,\"um\":\"KM\",\"reqNo\":\"\",\"requisitionBy\":\"\",\"fo\":\"\",\"truckNeeded\":\"2027-02-27\",\"bookBy\":\"2027-02-26\",\"gap\":\"\"},{\"diNo\":\"D1Y-200\",\"diDate\":\"2026-12-12\",\"daysSinceDi\":5,\"party\":\"alpha traders\",\"item\":\"B\",\"contract\":\"C6\",\"freightBasis\":\"FOR\",\"who\":\"Laser\",\"source\":\"contract\",\"diQty\":0,\"balance\":0,\"um\":\"M\",\"reqNo\":\"\",\"requisitionBy\":\"\",\"fo\":\"\",\"truckNeeded\":\"2027-01-05\",\"bookBy\":\"2027-01-04\",\"gap\":\"\"},{\"diNo\":\"D1Y-800\",\"diDate\":\"2026-12-14\",\"daysSinceDi\":3,\"party\":\"NullKey\",\"item\":\"I\",\"contract\":\"\",\"freightBasis\":\"FOR\",\"who\":\"Laser\",\"source\":\"contract\",\"diQty\":2,\"balance\":0,\"um\":\"\",\"reqNo\":\"\",\"requisitionBy\":\"\",\"fo\":\"\",\"truckNeeded\":\"2026-12-31\",\"bookBy\":\"2026-12-30\",\"gap\":\"\"},{\"diNo\":\"\",\"diDate\":\"2026-12-15\",\"daysSinceDi\":2,\"party\":\"Nodi\",\"item\":\"G\",\"contract\":\"C9\",\"freightBasis\":\"FOR\",\"who\":\"Laser\",\"source\":\"contract\",\"diQty\":2,\"balance\":0,\"um\":\"\",\"reqNo\":\"\",\"requisitionBy\":\"\",\"fo\":\"\",\"truckNeeded\":\"2026-12-19\",\"bookBy\":\"2026-12-17\",\"gap\":\"\"},{\"diNo\":\"D1Y-600\",\"diDate\":\"2026-12-16\",\"daysSinceDi\":1,\"party\":\"Rail\",\"item\":\"F\",\"contract\":\"C11\",\"freightBasis\":\" for rail \",\"who\":\"Laser\",\"source\":\"contract\",\"diQty\":2,\"balance\":0,\"um\":\"\",\"reqNo\":\"\",\"requisitionBy\":\"\",\"fo\":\"\",\"truckNeeded\":\"2026-12-19\",\"bookBy\":\"2026-12-17\",\"gap\":\"\"},{\"diNo\":\"D1Y-400\",\"diDate\":\"\",\"daysSinceDi\":0,\"party\":\"Lost\",\"item\":\"D\",\"contract\":\"C404\",\"freightBasis\":\"\",\"who\":\"Contract not open in ERP\",\"source\":\"\",\"diQty\":7,\"balance\":0,\"um\":\"\",\"reqNo\":\"\",\"requisitionBy\":\"\",\"fo\":\"\",\"truckNeeded\":\"\",\"bookBy\":\"\",\"gap\":\"\"},{\"diNo\":\"d1y-300\",\"diDate\":\"2026-12-01\",\"daysSinceDi\":16,\"party\":\"Cust\",\"item\":\"C\",\"contract\":\"C2\",\"freightBasis\":\"EX FACTORY\",\"who\":\"Customer\",\"source\":\"contract\",\"diQty\":1,\"balance\":1,\"um\":\"\",\"reqNo\":\"\",\"requisitionBy\":\"\",\"fo\":\"\",\"truckNeeded\":\"\",\"bookBy\":\"\",\"gap\":\"\"},{\"diNo\":\"D1Y-700\",\"diDate\":\"2026-12-14\",\"daysSinceDi\":3,\"party\":\"Exp\",\"item\":\"H\",\"contract\":\"C4\",\"freightBasis\":\"CIF\",\"who\":\"Export\",\"source\":\"contract\",\"diQty\":2,\"balance\":0,\"um\":\"\",\"reqNo\":\"\",\"requisitionBy\":\"\",\"fo\":\"\",\"truckNeeded\":\"\",\"bookBy\":\"\",\"gap\":\"\"},{\"diNo\":\"D1Y-900\",\"diDate\":\"2026-12-14\",\"daysSinceDi\":3,\"party\":\"Unk\",\"item\":\"J\",\"contract\":\"C5\",\"freightBasis\":\"\",\"who\":\"Unknown (no basis)\",\"source\":\"contract\",\"diQty\":2,\"balance\":0,\"um\":\"\",\"reqNo\":\"\",\"requisitionBy\":\"\",\"fo\":\"\",\"truckNeeded\":\"\",\"bookBy\":\"\",\"gap\":\"\"},{\"diNo\":\"D1Y-500\",\"diDate\":\"garbage\",\"daysSinceDi\":null,\"party\":\"Chk\",\"item\":\"E\",\"contract\":\"C3\",\"freightBasis\":\"EX\",\"who\":\"Check terms\",\"source\":\"contract EX, freight in price\",\"diQty\":3,\"balance\":0,\"um\":\"\",\"reqNo\":\"\",\"requisitionBy\":\"\",\"fo\":\"\",\"truckNeeded\":\"\",\"bookBy\":\"\",\"gap\":\"\"}]",
+  "planning": "[{\"company\":\"LP\",\"reqNo\":\"R5\",\"loading\":\"\",\"unloading\":\"\",\"trucks\":\"\",\"truckType\":\"\",\"urgency\":\"\",\"status\":\"PENDING\",\"reqDate\":\"2026-12-17\",\"reqDateText\":\"17-Dec-2026\",\"requisitionBy\":\"\",\"diNos\":[],\"party\":\"\",\"items\":\"\",\"drums\":\"\",\"weightMt\":\"\",\"loadingAddress\":\"\",\"unloadingAddress\":\"\",\"drumType\":\"\",\"drumSize\":\"\",\"weightPerDrumKg\":\"\",\"dalaLengthFt\":\"\",\"fo\":\"\"},{\"company\":\"LP\",\"reqNo\":\"R1\",\"loading\":\"KGP\",\"unloading\":\"Delhi\",\"trucks\":\"2\",\"truckType\":\"TRAILER\",\"urgency\":\"HIGH\",\"status\":\"PENDING\",\"reqDate\":\"2026-12-18\",\"reqDateText\":\"18-Dec-2026\",\"requisitionBy\":\"Ram\",\"diNos\":[\"D1Y-100\",\"D1Y-200\",\"D1Y-100\"],\"party\":\"Zeta Power\",\"items\":\"cable\",\"drums\":\"4\",\"weightMt\":\"9\",\"loadingAddress\":\"Plot 1, KGP 9876543210\",\"unloadingAddress\":\"Delhi yard | Contact: Shyam 98111 22233\",\"drumType\":\"WOOD\",\"drumSize\":\"36\",\"weightPerDrumKg\":\"500\",\"dalaLengthFt\":\"6\",\"fo\":\"\"}]",
+  "preplan": "[{\"party\":\"Nomc\",\"item\":\"\",\"mc\":\"M9\",\"contract\":\"\",\"inspectionDate\":\"\",\"balDiQty\":0,\"um\":\"\",\"lastDi\":\"\",\"diStatus\":\"\",\"freightBasis\":\"\",\"who\":\"Contract not open in ERP\",\"source\":\"\",\"mismatch\":\"\"},{\"party\":\"alpha\",\"item\":\"\",\"mc\":\"M2\",\"contract\":\"C2\",\"inspectionDate\":\"2026-12-01\",\"balDiQty\":0,\"um\":\"\",\"lastDi\":\"\",\"diStatus\":\"\",\"freightBasis\":\"EX FACTORY\",\"who\":\"Customer\",\"source\":\"contract\",\"mismatch\":\"\"},{\"party\":\"Zeta Power\",\"item\":\"X\",\"mc\":\"M1\",\"contract\":\"C1\",\"inspectionDate\":\"2026-12-05\",\"balDiQty\":4,\"um\":\"KM\",\"lastDi\":\"D1Y-1\",\"diStatus\":\"OPEN\",\"freightBasis\":\"FOR\",\"who\":\"Laser\",\"source\":\"contract\",\"mismatch\":\"\"},{\"party\":\"Same day\",\"item\":\"\",\"mc\":\"M3\",\"contract\":\"\",\"inspectionDate\":\"2026-12-05\",\"balDiQty\":0,\"um\":\"\",\"lastDi\":\"\",\"diStatus\":\"\",\"freightBasis\":\"\",\"who\":\"Contract not open in ERP\",\"source\":\"\",\"mismatch\":\"\"}]",
+  "deadlines": "[{\"contract\":\"C10/1\",\"party\":\"beta ltd\",\"item\":\"Item\",\"balance\":3,\"um\":\"KM\",\"due\":\"2026-12-17\",\"truckNeeded\":\"2026-12-17\",\"bookBy\":\"2026-12-16\",\"daysLeft\":-1,\"flag\":\"OVERDUE\"},{\"contract\":\"C9/1\",\"party\":\"Beta Ltd\",\"item\":\"Item\",\"balance\":1,\"um\":\"KM\",\"due\":\"2026-12-20\",\"truckNeeded\":\"2026-12-19\",\"bookBy\":\"2026-12-17\",\"daysLeft\":0,\"flag\":\"BOOK NOW\"},{\"contract\":\"C11/1\",\"party\":\"Party\",\"item\":\"Item\",\"balance\":5,\"um\":\"KM\",\"due\":\"2026-12-19\",\"truckNeeded\":\"2026-12-19\",\"bookBy\":\"2026-12-17\",\"daysLeft\":0,\"flag\":\"BOOK NOW\"},{\"contract\":\"C13/1\",\"party\":\"Gamma\",\"item\":\"\",\"balance\":5.05,\"um\":\"\",\"due\":\"2026-12-20\",\"truckNeeded\":\"2026-12-19\",\"bookBy\":\"2026-12-17\",\"daysLeft\":0,\"flag\":\"BOOK NOW\"},{\"contract\":\"C14/1\",\"party\":\"Gamma\",\"item\":\"Item\",\"balance\":5,\"um\":\"KM\",\"due\":\"2026-12-27\",\"truckNeeded\":\"2026-12-26\",\"bookBy\":\"2026-12-24\",\"daysLeft\":7,\"flag\":\"\"},{\"contract\":\"null/9\",\"party\":\"Party\",\"item\":\"Item\",\"balance\":100,\"um\":\"KM\",\"due\":\"2027-01-01\",\"truckNeeded\":\"2026-12-31\",\"bookBy\":\"2026-12-30\",\"daysLeft\":13,\"flag\":\"\"},{\"contract\":\"C6/1\",\"party\":\"alpha traders\",\"item\":\"Item\",\"balance\":50,\"um\":\"KM\",\"due\":\"2027-01-05\",\"truckNeeded\":\"2027-01-05\",\"bookBy\":\"2027-01-04\",\"daysLeft\":18,\"flag\":\"\"},{\"contract\":\"C12/1\",\"party\":\"Party\",\"item\":\"Item\",\"balance\":9,\"um\":\"KM\",\"due\":\"2027-02-03\",\"truckNeeded\":\"2027-02-03\",\"bookBy\":\"2027-02-02\",\"daysLeft\":47,\"flag\":\"\"},{\"contract\":\"C1/1\",\"party\":\"Zeta Power\",\"item\":\"Item\",\"balance\":110,\"um\":\"KM\",\"due\":\"2027-02-28\",\"truckNeeded\":\"2027-02-27\",\"bookBy\":\"2027-02-26\",\"daysLeft\":71,\"flag\":\"\"},{\"contract\":\"C1/1\",\"party\":\"Zeta Power\",\"item\":\"Item\",\"balance\":100,\"um\":\"KM\",\"due\":\"2027-02-28\",\"truckNeeded\":\"2027-02-27\",\"bookBy\":\"2027-02-26\",\"daysLeft\":71,\"flag\":\"\"}]",
+  "overdue": "[{\"party\":\"Álpha Co\",\"contract\":\"C8/1\",\"item\":\"Item\",\"balance\":5,\"um\":\"KM\",\"due\":\"2026-11-10\",\"daysPast\":37,\"bucket\":\"30 to 90 days\",\"lastInvoice\":\"2026-12-03\",\"lastDi\":\"2026-10-01\"},{\"party\":\"Gamma\",\"contract\":\"C15/1\",\"item\":\"Item\",\"balance\":5,\"um\":\"KM\",\"due\":\"2025-11-11\",\"daysPast\":401,\"bucket\":\"over 90 days\",\"lastInvoice\":\"none in 3 months\",\"lastDi\":\"none in 3 months\"}]",
+  "schedule": [
+   {
+    "s": "28-FEB-25-25.7,30-APR-25-94.238",
+    "want": "[{\"date\":\"2025-02-28\",\"qty\":25.7},{\"date\":\"2025-04-30\",\"qty\":94.238}]"
+   },
+   {
+    "s": "1-JAN-27-1.2.3,5-XYZ-27-4,3-FEB-27-2",
+    "want": "[{\"date\":\"2027-01-01\",\"qty\":null},{\"date\":\"2027-02-03\",\"qty\":2}]"
+   },
+   {
+    "s": "",
+    "want": "[]"
+   },
+   {
+    "s": null,
+    "want": "[]"
+   },
+   {
+    "s": "x 31-dec-99-0.5 y 2-jan-00-7",
+    "want": "[{\"date\":\"2000-01-02\",\"qty\":7},{\"date\":\"2099-12-31\",\"qty\":0.5}]"
+   },
+   {
+    "s": "01-JAN-27-5,01-JAN-26-5",
+    "want": "[{\"date\":\"2026-01-01\",\"qty\":5},{\"date\":\"2027-01-01\",\"qty\":5}]"
+   }
+  ],
+  "nextDue": [
+   {
+    "s": "28-FEB-27-25.7,30-APR-27-94.238",
+    "b": 10,
+    "t": null,
+    "want": "\"2027-02-28\""
+   },
+   {
+    "s": "28-FEB-27-25.7,30-APR-27-94.238",
+    "b": 25.7,
+    "t": null,
+    "want": "\"2027-04-30\""
+   },
+   {
+    "s": "28-FEB-27-25.7,30-APR-27-94.238",
+    "b": 1000,
+    "t": "x",
+    "want": "\"2027-04-30\""
+   },
+   {
+    "s": null,
+    "b": 0,
+    "t": "WITHIN 05-01-2027",
+    "want": "\"2027-01-05\""
+   },
+   {
+    "s": null,
+    "b": 0,
+    "t": "due 5/1/0099",
+    "want": "\"99-01-05\""
+   },
+   {
+    "s": null,
+    "b": 0,
+    "t": "nothing",
+    "want": "null"
+   },
+   {
+    "s": "",
+    "b": 0,
+    "t": "31.12.2026 and 1-1-2027",
+    "want": "\"2026-12-31\""
+   },
+   {
+    "s": "x",
+    "b": 0,
+    "t": null,
+    "want": "null"
+   }
+  ],
+  "dmy": [
+   {
+    "s": "4-Jun-2025",
+    "want": "\"2025-06-04\""
+   },
+   {
+    "s": "3-Dec-26",
+    "want": "\"2026-12-03\""
+   },
+   {
+    "s": "04-DEC-2026",
+    "want": "\"2026-12-04\""
+   },
+   {
+    "s": " 4-Jun-2025 ",
+    "want": "\"2025-06-04\""
+   },
+   {
+    "s": "4-Jun-25x",
+    "want": "\"\""
+   },
+   {
+    "s": "4-Xyz-2025",
+    "want": "\"\""
+   },
+   {
+    "s": "",
+    "want": "\"\""
+   },
+   {
+    "s": null,
+    "want": "\"\""
+   },
+   {
+    "s": "4-jun-0099",
+    "want": "\"99-06-04\""
+   },
+   {
+    "s": "123-Jun-2025",
+    "want": "\"\""
+   },
+   {
+    "s": "4-Jun-205",
+    "want": "\"\""
+   }
+  ],
+  "days": [
+   {
+    "d": "2026-12-17",
+    "n": 1,
+    "want": "2026-12-18"
+   },
+   {
+    "d": "2026-12-17",
+    "n": -1,
+    "want": "2026-12-16"
+   },
+   {
+    "d": "2026-02-28",
+    "n": 1,
+    "want": "2026-03-01"
+   },
+   {
+    "d": "2026-03-01",
+    "n": -1,
+    "want": "2026-02-28"
+   },
+   {
+    "d": "2026-02-31",
+    "n": 0,
+    "want": "2026-03-03"
+   },
+   {
+    "d": "2026-12-17",
+    "n": 400,
+    "want": "2028-01-21"
+   },
+   {
+    "d": " 2026-12-1",
+    "n": 3,
+    "want": "2026-12-04"
+   },
+   {
+    "d": "4-Dec-26",
+    "n": 1,
+    "want": "2026-12-05"
+   },
+   {
+    "d": "2026/12/04",
+    "n": -1,
+    "want": "2026-12-03"
+   },
+   {
+    "d": "04-DEC-202",
+    "n": 1,
+    "want": "0202-12-05"
+   }
+  ],
+  "between": [
+   {
+    "a": "2026-12-10",
+    "b": "2026-12-17",
+    "want": "7"
+   },
+   {
+    "a": "2026-12-17",
+    "b": "2026-12-10",
+    "want": "-7"
+   },
+   {
+    "a": "garbage",
+    "b": "2026-12-17",
+    "want": "null"
+   },
+   {
+    "a": "2026-02-31",
+    "b": "2026-03-03",
+    "want": "0"
+   },
+   {
+    "a": "04-DEC-2026",
+    "b": "2026-12-17",
+    "want": "13"
+   },
+   {
+    "a": " 2026-12-1",
+    "b": "2026-12-17",
+    "want": "16"
+   },
+   {
+    "a": "4-Dec-26",
+    "b": "2026-12-17",
+    "want": "13"
+   },
+   {
+    "a": "2026/12/04",
+    "b": "2026-12-17",
+    "want": "13"
+   },
+   {
+    "a": "04-DEC-202",
+    "b": "2026-12-17",
+    "want": "666216"
+   },
+   {
+    "a": "12/4/2026",
+    "b": "2026-12-17",
+    "want": "13"
+   }
+  ],
+  "truck": [
+   {
+    "d": "2026-12-27",
+    "truckNeeded": "2026-12-26",
+    "bookBy": "2026-12-26"
+   },
+   {
+    "d": "2026-12-26",
+    "truckNeeded": "2026-12-26",
+    "bookBy": "2026-12-24"
+   },
+   {
+    "d": "2026-12-25",
+    "truckNeeded": "2026-12-24",
+    "bookBy": "2026-12-24"
+   },
+   {
+    "d": "2026-12-20",
+    "truckNeeded": "2026-12-19",
+    "bookBy": "2026-12-19"
+   },
+   {
+    "d": "2026-12-18",
+    "truckNeeded": "2026-12-17",
+    "bookBy": "2026-12-17"
+   },
+   {
+    "d": "2026-12-19",
+    "truckNeeded": "2026-12-19",
+    "bookBy": "2026-12-17"
+   },
+   {
+    "d": "2027-01-02",
+    "truckNeeded": "2027-01-02",
+    "bookBy": "2026-12-31"
+   }
+  ],
+  "decision": [
+   {
+    "c": null,
+    "r": false,
+    "want": "{\"who\":\"Contract not open in ERP\",\"source\":\"\",\"mismatch\":\"\"}"
+   },
+   {
+    "c": {
+     "FREIGHT_BASIS": "for"
+    },
+    "r": false,
+    "want": "{\"who\":\"Laser\",\"source\":\"contract\",\"mismatch\":\"\"}"
+   },
+   {
+    "c": {
+     "FREIGHT_BASIS": "EX",
+     "UNIT_FREIGHT_RATE": "0.5"
+    },
+    "r": true,
+    "want": "{\"who\":\"Laser booking\",\"source\":\"requisition\",\"mismatch\":\"TERMS SAY CHECK TERMS\"}"
+   },
+   {
+    "c": {
+     "FREIGHT_BASIS": "EX"
+    },
+    "r": true,
+    "want": "{\"who\":\"Laser booking\",\"source\":\"requisition\",\"mismatch\":\"TERMS SAY CUSTOMER\"}"
+   },
+   {
+    "c": {
+     "FREIGHT_BASIS": "cif"
+    },
+    "r": false,
+    "want": "{\"who\":\"Export\",\"source\":\"contract\",\"mismatch\":\"\"}"
+   },
+   {
+    "c": {
+     "FREIGHT_BASIS": "xyz"
+    },
+    "r": true,
+    "want": "{\"who\":\"Laser booking\",\"source\":\"requisition\",\"mismatch\":\"TERMS SAY UNKNOWN (XYZ)\"}"
+   },
+   {
+    "c": {},
+    "r": false,
+    "want": "{\"who\":\"Unknown (no basis)\",\"source\":\"contract\",\"mismatch\":\"\"}"
+   },
+   {
+    "c": null,
+    "r": true,
+    "want": "{\"who\":\"Laser booking\",\"source\":\"requisition\",\"mismatch\":\"TERMS SAY CONTRACT NOT OPEN IN ERP\"}"
+   },
+   {
+    "c": {
+     "FREIGHT_BASIS": "FOR"
+    },
+    "r": true,
+    "want": "{\"who\":\"Laser booking\",\"source\":\"requisition\",\"mismatch\":\"\"}"
+   }
+  ],
+  "mergeNull": [
+   {
+    "REQ NO": "Q1",
+    "PARTY NAME": null,
+    "PROJECT NAME": "Proj8",
+    "CANCELLATION STATUS": "pending",
+    "REQUIREMENT DATE": "18-Dec-26",
+    "LOADING POINT FULL ADDRESS (WITH CONTACT DETAILS)": "A-1 Road",
+    "CONTACT PERSON NAME@NUMBER": null,
+    "UNLOADING POINT FULL ADDRESS (WITH CONTACT DETAILS)": null,
+    "CONTACT PERSON NAME@NUMBER_2": "Raj@9876543210",
+    "FO NO": null,
+    "FO NO (USE @ IF MULTIPLE)": "FO-5",
+    "ITEMS": null,
+    "col_1": null
+   },
+   {
+    "REQ NO": null,
+    "PARTY NAME": "dropped"
+   },
+   {
+    "REQ NO": "Q2",
+    "PARTY NAME": "A",
+    "PARTY  NAME": null,
+    "PROJECT NAME": "Proj9",
+    "FO NO": "",
+    "ERP DI NO": null
+   }
+  ],
+  "reqVsFoNull": [
+   {
+    "b": "Q2",
+    "FO NO": null
+   },
+   {
+    "b": null,
+    "FO NO": "X"
+   },
+   {
+    "b": "Q2",
+    "FO NO": "FO-9"
+   }
+  ],
+  "requisitionsNull": "[{\"company\":\"\",\"reqNo\":\"Q1\",\"loading\":\"\",\"unloading\":\"\",\"trucks\":\"\",\"truckType\":\"\",\"urgency\":\"\",\"status\":\"PENDING\",\"reqDate\":\"2026-12-18\",\"reqDateText\":\"18-Dec-26\",\"requisitionBy\":\"\",\"diNos\":[],\"party\":\"Proj8\",\"items\":\"\",\"drums\":\"\",\"weightMt\":\"\",\"loadingAddress\":\"A-1 Road\",\"unloadingAddress\":\"Contact: Raj 9876543210\",\"drumType\":\"\",\"drumSize\":\"\",\"weightPerDrumKg\":\"\",\"dalaLengthFt\":\"\",\"fo\":\"FO-5\"},{\"company\":\"\",\"reqNo\":\"Q2\",\"loading\":\"\",\"unloading\":\"\",\"trucks\":\"\",\"truckType\":\"\",\"urgency\":\"\",\"status\":\"\",\"reqDate\":\"\",\"reqDateText\":\"\",\"requisitionBy\":\"\",\"diNos\":[],\"party\":\"Proj9\",\"items\":\"\",\"drums\":\"\",\"weightMt\":\"\",\"loadingAddress\":\"\",\"unloadingAddress\":\"\",\"drumType\":\"\",\"drumSize\":\"\",\"weightPerDrumKg\":\"\",\"dalaLengthFt\":\"\",\"fo\":\"FO-9\"}]",
+  "preplanNumbers": "[{\"party\":\"\",\"item\":\"x\",\"mc\":5,\"contract\":77,\"inspectionDate\":\"\",\"balDiQty\":0,\"um\":\"\",\"lastDi\":\"\",\"diStatus\":\"\",\"freightBasis\":\"FOR\",\"who\":\"Laser\",\"source\":\"contract\",\"mismatch\":\"\"}]",
+  "readyNumbers": "[{\"diNo\":\"D1Y-1\",\"diDate\":\"2026-12-10\",\"daysSinceDi\":7,\"party\":\"\",\"item\":\"x\",\"contract\":77,\"freightBasis\":\"FOR\",\"who\":\"Laser\",\"source\":\"contract\",\"diQty\":0,\"balance\":0,\"um\":\"\",\"reqNo\":\"\",\"requisitionBy\":\"\",\"fo\":\"\",\"truckNeeded\":\"\",\"bookBy\":\"\",\"gap\":\"\"}]"
+ },
+ "dateDays": [
+  {
+   "s": "2026-12-04",
+   "days": 20791
+  },
+  {
+   "s": "2026-12-4",
+   "days": 20791
+  },
+  {
+   "s": "2026-12-1",
+   "days": 20788
+  },
+  {
+   "s": " 2026-12-1",
+   "days": 20788
+  },
+  {
+   "s": "2026-12-04 ",
+   "days": 20791
+  },
+  {
+   "s": "2026-12",
+   "days": 20788
+  },
+  {
+   "s": "2026",
+   "days": 20454
+  },
+  {
+   "s": "2026-02-31",
+   "days": 20515
+  },
+  {
+   "s": "2026-13-01",
+   "days": null
+  },
+  {
+   "s": "2026-00-10",
+   "days": null
+  },
+  {
+   "s": "2026-12-32",
+   "days": null
+  },
+  {
+   "s": "0099-01-01",
+   "days": -683368
+  },
+  {
+   "s": "+002026-12-04",
+   "days": 20791
+  },
+  {
+   "s": "-000001-01-01",
+   "days": -719893
+  },
+  {
+   "s": "+000000-01-01",
+   "days": -719528
+  },
+  {
+   "s": "2026/12/04",
+   "days": 20791
+  },
+  {
+   "s": "2026/1/4",
+   "days": 20457
+  },
+  {
+   "s": "4/12/2026",
+   "days": 20555
+  },
+  {
+   "s": "12/4/26",
+   "days": 20791
+  },
+  {
+   "s": "12/4",
+   "days": 11660
+  },
+  {
+   "s": "4-Dec-26",
+   "days": 20791
+  },
+  {
+   "s": "4-Dec-2026",
+   "days": 20791
+  },
+  {
+   "s": "04-DEC-2026",
+   "days": 20791
+  },
+  {
+   "s": "04-DEC-202",
+   "days": -645412
+  },
+  {
+   "s": "4-Dec-202",
+   "days": -645412
+  },
+  {
+   "s": "Dec 4 2026",
+   "days": 20791
+  },
+  {
+   "s": "Dec 4",
+   "days": 11660
+  },
+  {
+   "s": "4 Dec",
+   "days": 11660
+  },
+  {
+   "s": "4 Dec 26",
+   "days": 20791
+  },
+  {
+   "s": "4 December 2026",
+   "days": 20791
+  },
+  {
+   "s": "4-dec-99",
+   "days": 10929
+  },
+  {
+   "s": "4-dec-49",
+   "days": 29192
+  },
+  {
+   "s": "4-dec-50",
+   "days": -6968
+  },
+  {
+   "s": "4-dec-00",
+   "days": 11295
+  },
+  {
+   "s": "2026.12.04",
+   "days": 20791
+  },
+  {
+   "s": "12.4.2026",
+   "days": 20791
+  },
+  {
+   "s": "26-12-04",
+   "days": null
+  },
+  {
+   "s": "04-12-2026",
+   "days": 20555
+  },
+  {
+   "s": "4--Dec-2026",
+   "days": null
+  },
+  {
+   "s": "4 - Dec - 2026",
+   "days": null
+  },
+  {
+   "s": "(x) 2026-12-04",
+   "days": 20791
+  },
+  {
+   "s": "2026-12-04 (c)",
+   "days": 20791
+  },
+  {
+   "s": "garbage",
+   "days": null
+  },
+  {
+   "s": "",
+   "days": null
+  },
+  {
+   "s": " ",
+   "days": null
+  },
+  {
+   "s": "x 2026-12-04",
+   "days": 20791
+  },
+  {
+   "s": "2026-12-04x",
+   "days": null
+  },
+  {
+   "s": "Foo 4 Dec 2026",
+   "days": 20791
+  },
+  {
+   "s": "4 Dec 2026 foo",
+   "days": null
+  },
+  {
+   "s": "1 1 1",
+   "days": 11323
+  },
+  {
+   "s": "1-1-1",
+   "days": 11323
+  },
+  {
+   "s": "31-31-31",
+   "days": null
+  },
+  {
+   "s": "1/31/2026",
+   "days": 20484
+  },
+  {
+   "s": "2/30/2026",
+   "days": 20514
+  },
+  {
+   "s": "4 Dec 2026 UTC",
+   "days": 20791
+  },
+  {
+   "s": "4 Dec 2026 Z",
+   "days": 20791
+  },
+  {
+   "s": "4 Dec 2026 EST",
+   "days": "fraction"
+  },
+  {
+   "s": "10:30",
+   "days": null
+  },
+  {
+   "s": "2026-12-04T",
+   "days": null
+  },
+  {
+   "s": "2026-12-04 10:30",
+   "days": "fraction"
+  },
+  {
+   "s": "999999999-1-1",
+   "days": null
+  },
+  {
+   "s": "275760-09-13",
+   "days": 100000000
+  },
+  {
+   "s": "275761-01-01",
+   "days": null
+  },
+  {
+   "s": "Mon 4 Dec 2026",
+   "days": 20791
+  },
+  {
+   "s": "Decx 4 2026",
+   "days": 20791
+  },
+  {
+   "s": "4 Dec 26 26",
+   "days": 20791
+  },
+  {
+   "s": "1 2 3 4",
+   "days": null
+  },
+  {
+   "s": "2026-12-04-",
+   "days": null
+  },
+  {
+   "s": "+2026-12-04",
+   "days": 20791
+  }
+ ],
+ "collation": {
+  "words": [
+   "b",
+   "a",
+   "B",
+   "A",
+   "é",
+   "e",
+   "Z",
+   "z",
+   "1",
+   "-",
+   " ",
+   "_",
+   "ab",
+   "a b",
+   "a-b",
+   "AB",
+   "Álpha",
+   "alpha",
+   "Beta",
+   "beta",
+   "10",
+   "9",
+   "2026-12-04",
+   "2026-12-05",
+   "",
+   "ß",
+   "ss",
+   "ä",
+   "ae",
+   "ä"
+  ],
+  "sorted": [
+   "",
+   " ",
+   "_",
+   "-",
+   "1",
+   "10",
+   "2026-12-04",
+   "2026-12-05",
+   "9",
+   "a",
+   "A",
+   "ä",
+   "ä",
+   "a b",
+   "a-b",
+   "ab",
+   "AB",
+   "ae",
+   "alpha",
+   "Álpha",
+   "b",
+   "B",
+   "beta",
+   "Beta",
+   "e",
+   "é",
+   "ss",
+   "ß",
+   "z",
+   "Z"
+  ]
+ }
+}

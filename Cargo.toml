@@ -1,0 +1,25 @@
+[package]
+name = "data_service"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+axum = "0.8"
+tokio = { version = "1", features = ["full"] }
+rusqlite = { version = "0.32", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# The jobs rewritten in Rust: one crate per script, beside the script it replaces (README, "Migrating a script").
+[workspace]
+members = ["jobs/base", "jobs/armouring/rust/*"]
+
+[workspace.dependencies]
+job_base = { path = "jobs/base" }
+armouring_common = { path = "jobs/armouring/rust/common" }
+anyhow = "1"
+chrono = { version = "0.4", default-features = false, features = ["std", "clock"] }
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+tokio = { version = "1", features = ["full"] }

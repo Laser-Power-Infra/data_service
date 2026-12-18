@@ -1,0 +1,51 @@
+[
+ {
+  "tab": "Segment Survey",
+  "rows": [
+   [
+    "Segment No.",
+    "Length (m)",
+    "Wall exists today?",
+    "Action"
+   ],
+   [
+    "1.5",
+    "-3",
+    "yes please",
+    "New wall"
+   ],
+   [
+    "2",
+    "Rs. 1,000",
+    "N",
+    "new wall"
+   ]
+  ]
+ },
+ {
+  "tab": "Quotations",
+  "rows": [
+   [
+    "Vendor",
+    "Quotation date",
+    "Validity (days)",
+    "Completion time (days)",
+    "Remarks"
+   ],
+   [
+    "V",
+    "5 Mar 2026",
+    "2.5",
+    "-2.5",
+    "r"
+   ],
+   [
+    "W",
+    "Not found",
+    "",
+    "",
+    ""
+   ]
+  ]
+ }
+]

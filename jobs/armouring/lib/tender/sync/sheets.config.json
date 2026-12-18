@@ -1,0 +1,427 @@
+{
+  "_note": "IDs below come from the LASER costing project notes (24 Nov 2026). Items marked CONFIRM must be checked by whoever has Smartsheet / Drive admin access.",
+  "smartsheet": [
+    {
+      "key": "sales_enquiry",
+      "kind": "sales_enquiry",
+      "sheetId": "5621905471000452",
+      "name": "Sales Enquiry 3"
+    },
+    {
+      "key": "item_erp11",
+      "kind": "item_list",
+      "sheetId": "5887687107235716",
+      "name": "SALES ENQUIRY ITEM LIST ERP 11",
+      "itemList": "ERP 11"
+    },
+    {
+      "key": "item_erp10",
+      "kind": "item_list",
+      "sheetId": "7785205806092164",
+      "name": "SALES ENQUIRY ITEM LIST ERP 10",
+      "itemList": "ERP 10",
+      "_confirm": "notes list two ids for ERP 10 (7785205806092164 / 2033506099089284) - confirm whether both are item lists and add the second as item_erp10b"
+    },
+    {
+      "key": "item_erp9",
+      "kind": "item_list",
+      "sheetId": "1388756490735492",
+      "name": "SALES ENQUIRY ITEM LIST ERP 9",
+      "itemList": "ERP 9"
+    }
+  ],
+  "googleSheets": [
+    {
+      "key": "CIRCULARS",
+      "spreadsheetId": "1qATwj8rCRpyzpto_-ErKEbjKrEVEfAp0DLGJE7K47Go",
+      "tabs": [
+        {
+          "name": "DAILY RM RATES",
+          "headerRow": 1,
+          "exactNumbers": true,
+          "_exact": "rates as stored (AL-59 320.28 on 9 Dec 2026), not the 0-decimal display: Touhid's costings use the stored value"
+        },
+        {
+          "name": "DAILY MKT CP",
+          "headerRow": 2,
+          "_note": "checked live 24 Nov 2026: row 1 = latest values / ERP codes, row 2 = RM names, row 3 = SOURCE, row 4 = UOM, dates from row 5"
+        },
+        {
+          "name": "PV PROV open contracts",
+          "headerRow": 1,
+          "_note": "main PV worksheet: one row per Contract@Item@Lot, 79 cols. Factors + index values + PV value + ceiling + offer recommendation"
+        },
+        {
+          "name": "PV ITEM FACTORS",
+          "headerRow": 1,
+          "_note": "factors per ERP item (AlF, CuF, XLF, SMIF, FeF/FeW, CCF; WA/WF/WSc/WI/WO/WAL for conductors) + IEEMA PV FORMULA text"
+        },
+        {
+          "name": "PV FACTOR MASTER",
+          "headerRow": 1,
+          "_note": "IEEMA table factors (MT/km) keyed FAMILY|FACTOR|CORES|ARMOUR|VOLTAGE|SIZE"
+        },
+        {
+          "name": "PV INDEX MONTHLY",
+          "headerRow": 1,
+          "_note": "IEEMA monthly cable index (AL, CU, steel, PVC, XLPE LV/HV, PE, ZINC) with CIRCULAR/PROVISIONAL flag"
+        },
+        {
+          "name": "PV DATE RULE MAP",
+          "headerRow": 1,
+          "_note": "3 stacked sections: A ERP calendar codes PV1..PVG, B planning 'PV Terms' -> event date, C 'PV Days' code -> index date rule. Parse by section; the logic is already coded in costing/pv.ts"
+        },
+        {
+          "name": "PV LIVE STATUS",
+          "headerRow": 1
+        },
+        {
+          "name": "PV CONTRACT DOCS",
+          "headerRow": 1
+        },
+        {
+          "name": "PV OFFER LOG",
+          "headerRow": 1
+        },
+        {
+          "name": "PV BASE DATE LOG",
+          "headerRow": 1
+        },
+        {
+          "name": "N8N PV MAIL RAW",
+          "headerRow": 1,
+          "_note": "written by n8n workflows - read-only for the platform"
+        },
+        {
+          "name": "N8N BASE DATE RAW",
+          "headerRow": 1
+        },
+        {
+          "name": "IEEMA CABLES",
+          "headerRow": 4,
+          "_note": "header row to CONFIRM (frozen rows = 4)"
+        },
+        {
+          "name": "IEEMA CONDUCTOR",
+          "headerRow": 3,
+          "_note": "header row to CONFIRM"
+        },
+        {
+          "name": "CACMAI CONDUCTORS",
+          "headerRow": 4,
+          "_note": "header row to CONFIRM"
+        },
+        {
+          "name": "IEEMA PROV MCX",
+          "headerRow": 2
+        },
+        {
+          "name": "BALCO DECLARED",
+          "headerRow": 2
+        },
+        {
+          "name": "NALCO DECLARED",
+          "headerRow": 1
+        },
+        {
+          "name": "STEEL-RINL",
+          "headerRow": 4
+        },
+        {
+          "name": "ZINC-Price Circular",
+          "headerRow": 4
+        },
+        {
+          "name": "price list",
+          "headerRow": 2
+        },
+        {
+          "name": "STD DRUM COST",
+          "headerRow": 1
+        },
+        {
+          "name": "STD DRUM MAP",
+          "headerRow": 1
+        }
+      ],
+      "_note": "wide layout for DAILY RM RATES / DAILY MKT CP (dates as rows, RMs as columns) - pivot to rm_rate (long). PV tabs added 24 Nov 2026. Tabs 'PV PROV open contracts (old)' and 'Form Responses 1/3' are intentionally NOT synced (old copy / form raw data) - add if needed."
+    },
+    {
+      "key": "CLAUDE_COSTINGS",
+      "spreadsheetId": "108aUfQhqlXK1c7Lb9Gea7d4UqW2INuACfZv2186Onus",
+      "tabs": [
+        {
+          "name": "DRUM MASTER",
+          "headerRow": 1
+        },
+        {
+          "name": "DRUM BOM COST",
+          "headerRow": 1
+        },
+        {
+          "name": "DRUM LINES (old costings)",
+          "headerRow": 1
+        },
+        {
+          "name": "FREIGHT RATES",
+          "headerRow": 1
+        },
+        {
+          "name": "FREIGHT ABNORMAL",
+          "headerRow": 1
+        },
+        {
+          "name": "DRUMS PER TRUCK MASTER",
+          "headerRow": 1
+        },
+        {
+          "name": "REQ MULTIPLE FO",
+          "headerRow": 1
+        },
+        {
+          "name": "RM RATES",
+          "headerRow": 1
+        },
+        {
+          "name": "CLAUDE COSTING SHEETS",
+          "headerRow": 1,
+          "_note": "checked live 27 Nov 2026: ENQ Docket No, Party, Utility, Quotation No, Items costed, Drive file id, Upload Costing Sheet (Claude), Touhid costing sheet (link), Touhid approval, Touhid remarks. Source of Power BI page 16 (guideline 27 Nov 2026, section 7)"
+        },
+        {
+          "name": "ITEM COSTING",
+          "headerRow": 1,
+          "_note": "checked live 28 Nov 2026: Item ID, ENQ Docket, Party, Utility, Quotation No, items, then Claude / Touhid value pairs (43 columns). Source of the Auto quotation page (lib/reports.ts), where Touhid is shown as 'As per spec master'."
+        }
+      ],
+      "_note": "read-only inputs. The other write tabs (SUMMARY, RM DETAIL, PENDING COSTINGS) are replaced by costing_run / item_costing / rm_detail in the new DB; sync them ONCE for history only."
+    },
+    {
+      "key": "COST_UPLOAD",
+      "spreadsheetId": "1FK1t7FeAjQ3v4saIxJUS-5KbE6YlQv-8WFQCBRuaxDQ",
+      "tabs": [
+        {
+          "name": "Cost",
+          "headerRow": 1,
+          "_note": "checked live 28 Nov 2026: Timestamp, Paste TM No., ENQ Docket No, Upload Costing Sheet (Drive link), CONTRACT NO, CONTRACT DATE, Price Basis (about 19,000 rows, a docket can repeat). Not synced: tab PAST CONTACT VS ENQ DOCKET."
+        }
+      ],
+      "_note": "Cost: the costing sheet upload form. Gives Touhid's costing sheet link per docket on the Attachment of costing sheet page (lib/reports.ts)."
+    },
+    {
+      "key": "MASTER_BOM_ACTUAL",
+      "spreadsheetId": "1pdw9cLlIS2JsS-5zQxnW2sEtM5THrIF6hPra6mmOGb8",
+      "tabs": [
+        {
+          "name": "NON CHAIN BOM",
+          "headerRow": 3,
+          "_note": "checked live 24 Nov 2026: rows 1-2 = RM group labels, row 3 = FG Item / BOM Code / RM names, BOMs from row 4"
+        }
+      ]
+    },
+    {
+      "key": "ITEM_MASTER",
+      "spreadsheetId": "1LIC8GGgs7K7XWf8kUJFwvfOWpAkElYp6SJ83jk9wWGM",
+      "tabs": [
+        {
+          "name": "laser Item master",
+          "headerRow": 1,
+          "_note": "checked live 25 Nov 2026: Item Level 1..3, Item Code, Item Name, Main UM, ... (about 24,000 rows)"
+        }
+      ],
+      "_note": "Power BI ITEM MASTER (source map from Puja, 25 Nov 2026)"
+    },
+    {
+      "key": "SPEC_MASTER",
+      "spreadsheetId": "1lxHsPTGTHm4Qq6RpcnmkB-Lm2udZgOTO_PaDEDOJPv4",
+      "tabs": [
+        {
+          "name": "Specification Master",
+          "headerRow": 1,
+          "_note": "checked live 28 Nov 2026: ITEM SCHEDULE, PROPOSE ERP ITEM NAME @ CODE, Utility, ..., one column per RM head, 40 columns. Not synced: tabs ALL Item, Drop Down."
+        }
+      ],
+      "_note": "Specification Master (Hourly Sync), given 28 Nov 2026 in place of the earlier Smartsheet export 11TvKgxPLsAc3TVhGH1DcGePZwQiXZMTOm4OiUGOwaA8"
+    },
+    {
+      "key": "DRUM_INDENT",
+      "spreadsheetId": "1ouQeYujjZxM0yPDJwJcV-f7heyTrsBrthbPRRr58yM4",
+      "_note": "DRUM INDENT. Probable source of drum standards (unconfirmed; Puja named no tabs). Synced: the four tabs that describe drums. Not synced: purchase dumps and working tabs (DRUM LIST, review-final, item wise reqt-vinay, pivots, VENDOR'S DETAILS, LEGGINGS, TIE RODS, FLANGE, PO DUMP, dump approved mc).",
+      "tabs": [
+        {
+          "name": "BOM FOR DRUM",
+          "headerRow": 1,
+          "_note": "checked live 25 Nov 2026: fg code, bom id, fg item, rm CODE, ITEM NAME, PCS/NO/KG, NEEDED, then dated requirement columns"
+        },
+        {
+          "name": "DRUM TYPE/STOCK",
+          "headerRow": 1,
+          "_note": "checked live 25 Nov 2026: CODE, DRUM NAME, DRUM REQ, STOCK, FINAL DRUM REQ"
+        },
+        {
+          "name": "FLANGE TYPE/WEIGHT",
+          "headerRow": 1,
+          "_note": "checked live 25 Nov 2026: CODE, Item Name, Cost/Project, Our Max Rate, WEIGHT (KG), rate per kg"
+        },
+        {
+          "name": "drum rates",
+          "headerRow": 1,
+          "_note": "checked live 25 Nov 2026 (hidden tab): ITEM_CODE, ITEM_NAME, SUPPLIER, PUR ODR NO/DATE, GRN NO/DATE, qty, UM, RATE"
+        },
+        {
+          "name": "PO DUMP",
+          "headerRow": 1,
+          "_note": "confirmed by Puja 27 Nov 2026 (guideline section 6). Checked live 27 Nov 2026: purchase order lines (about 9,000 rows): Item Code, Item Name, Supplier Name, Order Number, Order Date, Grn Number, Grn Date, Rate Um, ..."
+        }
+      ]
+    },
+    {
+      "key": "TENDER_DUMP",
+      "spreadsheetId": "1N0JX5fOqta71lKGA99iOz9OZ66MtQOn7dlGxhqtzR4w",
+      "_note": "TENDER DUMP (Copy - auto sync), shared 26 Nov 2026 in place of the original 1R3pTO72Q4O3QtfvKp2asL7a2BrpNyFk1ECLrDZ_e464 (still 403). ERP dumps named in the source map (Puja, 25 Nov 2026). Not synced: FO ENGINE, GRN, STOCK TRANSFER, TRANSPORTER MAST (#REF!).",
+      "tabs": [
+        {
+          "name": "TENDER DUMP",
+          "headerRow": 1,
+          "_note": "checked live 26 Nov 2026: VRDATE, VRNO, UTILITY CODE/NAME, CUSTOMER CODE/NAME, TENDER DESC, TENDER REFNO, TENDER TYPE, DUE DATE, BID SUBMITTED DATE, MIN/MAX QTN AMT (LAKHS)"
+        },
+        {
+          "name": "QTN DUMP",
+          "headerRow": 1,
+          "_note": "checked live 26 Nov 2026: one row per quotation line (about 92,900 rows): TENDER_VRNO, QUOTATION_NO, QUOTATION_DATE, ENQUIRY_NO, ITEM_CODE, ITEM_NAME, UM, CLIENT, CONTRACT_NO, QUOTATION_QTY, RATE, ..."
+        },
+        {
+          "name": "CONT DUMP",
+          "headerRow": 1,
+          "_note": "checked live 26 Nov 2026: one row per contract line: CONTRACT_NO, CONTRACT_DATE, CUSTOMER_CODE, ITEM_CODE, ITEM_NAME, QUOTATION_NO, RATE, CONTRACT_QTY, INVOICE_QTY, BALANCE, CONT_VALUE, TENDER_VRNO"
+        }
+      ]
+    },
+    {
+      "key": "TRUCK_REQ",
+      "spreadsheetId": "1t-gcDToJK3tAk66RkdGIyQoxR8TnKG3LURNsp_hZLCw",
+      "_note": "LASER POWER TRUCK REQUIREMENT DUPLICATE, shared 4 Dec 2026. Logistics guides 00/01 (Puja, 1 Dec 2026). Read only: the app never writes back. Not synced: FALSE ENQUIRY, PENDING & BULK UPLOAD REQUISITION, REQ NO CONSO, JOB MASTER, CO MASTER, DI DATA (stale, last rows Nov 2025).",
+      "tabs": [
+        {
+          "name": "MERGE ALL REQUIREMENT",
+          "headerRow": 1,
+          "_note": "checked live 4 Dec 2026 (about 8,000 rows): first column (blank header, col_1) = posting name e.g. LASER MFG SALE; REQ NO, LOADING AREA(ERP), UNLOADING AREA (ERP), NO OF TRUCKS, TRUCK TYPE, URGENCY, INTRANSIT DAYS, CANCELLATION STATUS, OFF DAYS, REQUIREMENT DATE, REQUISITION BY, ERP DI NO, PARTY NAME, FO NO, AUCTION NO, TP NAME"
+        },
+        {
+          "name": "REQ VS FREIGHT ORDER",
+          "headerRow": 1,
+          "_note": "checked live 4 Dec 2026: first column (header 'b') = REQ NO; FO NO, ALL TRUCK PLACED, TP NAME"
+        },
+        {
+          "name": "FO NO VS TRUCK NO",
+          "headerRow": 1,
+          "_note": "checked live 4 Dec 2026: one row per truck: FO NO, DATE, TRUCK NO, MOBILE NO., TRANSPORTER, DESTINATION, PLACED DATE"
+        }
+      ]
+    },
+    {
+      "key": "PRE_APPROVED_GTP",
+      "spreadsheetId": "19eQgzJkM_eAADTVtFQNJoo94D2wTHvdb4_UvZK_RRik",
+      "_note": "PREE APPROVED GTP ATTACHMENT (Responses) (Copy - auto sync), shared 26 Nov 2026 in place of the original 1IwftJDe2a_5nqyfMPfQWHW7pn6lJ8sYoKr5_O2ncZWg (still 403). Source of the Power BI page Pree Aproved GTP. Not synced: tab Utility (a picklist).",
+      "tabs": [
+        {
+          "name": "Pree approved GTP",
+          "headerRow": 1,
+          "_note": "checked live 26 Nov 2026: Timestamp, ITEM CODE, Utility, STATE, Country, Project schem, GTP ATTACHMENT (Drive link), APPROVAL STATUS, Attachment Type, Contract Number, Item Name, STATUS"
+        }
+      ]
+    },
+    {
+      "key": "CAR_MAINTENANCE",
+      "spreadsheetId": "1OkTg5Mse9FVCvFyWR45GPiM1ujqrY-TdNqAOzajD9oM",
+      "_note": "CAR MAINTENANCE SHEET, shared 10 Dec 2026. Every tab but AKSHAY MEHERA BILL (a title row, no data) is synced and shown under Asset > Car maintenance (ASSET and ADMIN only); Sheet4 is shown merged into OLD SERVICE RECORD. Full Car List also feeds table car; the other tabs are read from sheet_snapshot. allColumns: the tab has data in columns with no header, kept as col_N.",
+      "tabs": [
+        {
+          "name": "Full Car List",
+          "headerRow": 1,
+          "_note": "checked live 10 Dec 2026 (54 cars): MAKE & MODEL, CAR NUMBER, REG. DATE, MFG DATE, OWNER, ENGINE NO, CHASSIS NO, Location, USED BY, STATE LOCATION, DATE OF PURCHASE, VENDOR, Policy Vendor/Comapny, POLICY NO, INSURANCE EXPIRY DATE OF OWN DAMAGE, ROAD TAX PAID UPTO, PUC, REMARKS, VEHICLE STATUS, ALL DOCS AVAILABLE. Headers carry stray spaces (rowsToSnapshot trims them)."
+        },
+        {
+          "name": "NEW SERVICE RECORD",
+          "headerRow": 1,
+          "_note": "checked live 10 Dec 2026 (45 rows): SL NO, CAR MODEL, REG NO., LAST SERVICE DATE, NEXT SERVICE DATE, REMARKS, Contact No. & Name, Service Workshop Location, RSA NUMBER"
+        },
+        {
+          "name": "OLD SERVICE RECORD",
+          "headerRow": 1,
+          "_note": "checked live 10 Dec 2026 (165 rows): Car Model, RC NO., WORK, PICK UP DATE, KM, NEXT SERVICING, RETURN DATE, AMOUNT, REMARKS, INSURANCE CLAIM BY DRIVER, year, periodic service"
+        },
+        {
+          "name": "Pivot Table 1",
+          "headerRow": 2,
+          "_note": "row 1 = pivot title (SUM of AMOUNT, year); row 2 = Car Model, periodic service, 2022..2025, Grand Total"
+        },
+        {
+          "name": "CAR PROBLEM",
+          "headerRow": 1,
+          "allColumns": true,
+          "_note": "header row has only PROBLEM NOTED in col B; data runs to col G (car, date, problem, action taken)"
+        },
+        {
+          "name": "Sheet3",
+          "headerRow": 1,
+          "allColumns": true,
+          "_note": "Car Model, RC NO., Owner of the Car, Location, purchase / policy / insurance / road tax, last Service, km, Frequency, Exp. 18-19; cols M-N have no header (phone, ERP note)"
+        },
+        {
+          "name": "Sheet13",
+          "headerRow": 1,
+          "_note": "CAR MODEL, REGISTRATION NO., USED BY, DEPT"
+        },
+        {
+          "name": "Sheet4",
+          "headerRow": 1,
+          "_note": "Car Model, RC NO., Owner of the Car, Location, JOB DETAILS, LASE SERVICE DATE, VENDOR, CONTACT NO"
+        },
+        {
+          "name": "SERVICE VENDOR",
+          "headerRow": 1,
+          "_note": "Car Model, RC NO., Owner of the Car, Location, VENDOR (3 columns: VENDOR, VENDOR_2, VENDOR_3), #N/A"
+        }
+      ]
+    },
+    {
+      "key": "MAIL_DOCUMENTS",
+      "spreadsheetId": "1589ghckqGydZe-yiPstvdaPGWGr-cCu9xIyusa0Y8N8",
+      "oneTime": true,
+      "_note": "Puja's Mail Documents Mapping (mails 4, 5 and 7 Dec 2026): mail attachments already saved on Drive, mapped to Asmita. One-time seed: the daily sync skips it; load with npm run sync:gsheets -- --sheet MAIL_DOCUMENTS.",
+      "tabs": [
+        {
+          "name": "→ Asmita Mallick",
+          "headerRow": 2,
+          "_note": "row 1 is a title. Checked live 7 Dec 2026: Mail date, Company, Type, Status, File name, Client, Mail subject, Docket no., PO no., App, Drive link, Duplicate check, Mail link"
+        }
+      ]
+    }
+  ],
+  "googleSheetsDiscovery": {
+    "_note": "Power BI pages that still need their Google Sheet source identified (Power BI > dataset > Settings > Data source credentials, or Edit Power Query). Fill spreadsheetId/tabs here once known.",
+    "powerBiPages": [
+      "ITEM WISE BREAKUP",
+      "Quotation History",
+      "BOM MASTER",
+      "CSD MASTER",
+      "Bom Master Quad",
+      "Supply History",
+      "Type Test",
+      "Auto Quotation",
+      "Cost Calculation Sheet",
+      "Today's Rate Chart",
+      "No Erp Code",
+      "DD MASTER",
+      "Pree Aproved GTP",
+      "Attachment of Costing Sheet",
+      "Supply History for Sale Bill",
+      "QUOTATION EXPORT AND REVIEW",
+      "BOARD ATTACHMENT"
+    ]
+  },
+  "googleSheetsPending": {
+    "_note": "Named in the source map (Puja, 25 Nov 2026) but the service account gets 403. Add under googleSheets, with the header row checked, once shared as Viewer.",
+    "sheets": []
+  }
+}

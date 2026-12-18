@@ -1,0 +1,16 @@
+[package]
+name = "armouring-tender-steps"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+job_base.workspace = true
+armouring_common.workspace = true
+anyhow.workspace = true
+chrono.workspace = true
+regex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+# JavaScript's localeCompare (ICU's root collation), which sorts the logistics pages by party name.
+icu_collator = "2"

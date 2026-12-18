@@ -1,0 +1,14 @@
+[
+{"prodOrder":"P726Y-0001","lotNo":"L1","pendingFrom":null,"conductorBalCoreKm":27.7,"insulationBalCoreKm":0,"layingBalKm":3.2,"innerBalKm":null,"armouringBalKm":7,"finishBalKm":0.1,"toConfirm":null},
+{"prodOrder":"P726Y-0010","lotNo":"L2","pendingFrom":"Conductor","conductorBalCoreKm":12.5,"insulationBalCoreKm":5,"layingBalKm":null,"innerBalKm":0.3,"armouringBalKm":0,"finishBalKm":1.9,"toConfirm":{"layingBalKm":3,"innerBalKm":1}},
+{"prodOrder":"P726Y-0008","lotNo":"L2","pendingFrom":"Outer","conductorBalCoreKm":22,"insulationBalCoreKm":0,"layingBalKm":0,"innerBalKm":0,"armouringBalKm":0,"finishBalKm":22},
+{"prodOrder":"P726Y-0009","lotNo":null,"pendingFrom":"Conductor","conductorBalCoreKm":10,"insulationBalCoreKm":null,"layingBalKm":null,"innerBalKm":null,"armouringBalKm":null,"finishBalKm":null},
+{"prodOrder":"P726Y-0002","lotNo":null,"pendingFrom":null,"conductorBalCoreKm":60,"insulationBalCoreKm":null,"layingBalKm":null,"innerBalKm":null,"armouringBalKm":null,"finishBalKm":null},
+{"prodOrder":"P126Y-0006","lotNo":null,"pendingFrom":null},
+{"prodOrder":"P726Y-0007","lotNo":"L1","pendingFrom":"Outer","conductorBalCoreKm":0,"insulationBalCoreKm":0,"layingBalKm":0,"innerBalKm":0,"armouringBalKm":0,"finishBalKm":0.2},
+{"prodOrder":"P726Y-0015","lotNo":"L7","pendingFrom":"Outer","conductorBalCoreKm":0,"insulationBalCoreKm":0,"layingBalKm":0,"innerBalKm":0,"armouringBalKm":0,"finishBalKm":2.0001},
+{"prodOrder":"P726Y-0012","lotNo":"L3","pendingFrom":"Done","conductorBalCoreKm":0,"insulationBalCoreKm":0,"layingBalKm":0,"innerBalKm":0,"armouringBalKm":0,"finishBalKm":0},
+{"prodOrder":"P726Y-0014","lotNo":"L5","pendingFrom":"Done","conductorBalCoreKm":0,"insulationBalCoreKm":0,"layingBalKm":0,"innerBalKm":0,"armouringBalKm":0,"finishBalKm":0},
+{"prodOrder":"P726Y-0016","lotNo":"L6","pendingFrom":"Done","conductorBalCoreKm":0,"insulationBalCoreKm":0,"layingBalKm":0,"innerBalKm":0,"armouringBalKm":0,"finishBalKm":0},
+{"prodOrder":"P726Y-0013","lotNo":"L8","pendingFrom":"Done","conductorBalCoreKm":100,"insulationBalCoreKm":0.1,"layingBalKm":0.2,"innerBalKm":0,"armouringBalKm":0,"finishBalKm":0}
+]

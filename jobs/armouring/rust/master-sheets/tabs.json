@@ -1,0 +1,408 @@
+{
+ "sheet": "1tvNGq3F4zridjgrZdk3YqIcC9WkBBk9k4MPo59rEql4",
+ "tabs": [
+  {
+   "key": "home-year-month",
+   "tab": "CONT EX 2 - HOME - Year Month",
+   "columns": [
+    "Year",
+    "Month",
+    "BAL_MC_VAL"
+   ]
+  },
+  {
+   "key": "home-partyrefno-base-date",
+   "tab": "CONT EX 2 - HOME - PARTYREFNO BASE_DATE",
+   "columns": [
+    "PARTYREFNO",
+    "BASE_DATE",
+    "BHEADING",
+    "CIRCULAR",
+    "DELIVERY_TERMS",
+    "FREIGHT_BASIS",
+    "GUARANTEE_WARRANTY",
+    "LD",
+    "PAYMENT_DUEDAYS",
+    "PAYMENT_TERMS",
+    "PV_CAL_DAYS",
+    "PV_CAL_FOR",
+    "PV_CAL_TYPE"
+   ]
+  },
+  {
+   "key": "home-cont-no-vrdate",
+   "tab": "CONT EX 2 - HOME - CONT NO VRDATE",
+   "columns": [
+    "CONT NO",
+    "VRDATE",
+    "ITEM_CODE",
+    "ITEM_NAME",
+    "Sum of NET_QTYORDER",
+    "ORDER_VAL",
+    "MC QTY",
+    "BAL MC",
+    "BAL_MC_VAL",
+    "OFFER",
+    "INSP",
+    "DI QTY",
+    "BAL_DI",
+    "BAL_DI_VAL",
+    "BILLED",
+    "BAL_BILL",
+    "BAL_BILL_VAL",
+    "RATE",
+    "FREIGHT_RATE",
+    "Today's PV Rate",
+    "SALE RATE INC PV",
+    "TDR COST",
+    "T VA %",
+    "WR COST",
+    "W VA %",
+    "PV Applicable Date"
+   ]
+  },
+  {
+   "key": "home-acc-name-order-val",
+   "tab": "CONT EX 2 - HOME - ACC_NAME ORDER_VAL",
+   "columns": [
+    "ACC_NAME",
+    "ORDER_VAL",
+    "BAL_MC_VAL",
+    "BAL_DI_VAL",
+    "BAL_BILL_VAL"
+   ]
+  },
+  {
+   "key": "home-bom-id-slno",
+   "tab": "CONT EX 2 - HOME - BOM_ID SLNO",
+   "columns": [
+    "BOM_ID",
+    "SLNO",
+    "ITEM_CODE",
+    "ITEM_NAME",
+    "BOM QTY",
+    "Today's Rate",
+    "Working Rate",
+    "TDR COST",
+    "WR COST",
+    "RM REQ. AG BAL MC"
+   ]
+  },
+  {
+   "key": "home-schedule-contno",
+   "tab": "CONT EX 2 - HOME - SCHEDULE CONTNO",
+   "columns": [
+    "SCHEDULE",
+    "CONTNO",
+    "ITEM_CODE",
+    "ITEM_NAME",
+    "RMITEM_CODE",
+    "RM ITEM_NAME",
+    "TOD RATE COSTING",
+    "BAL MC QTY"
+   ]
+  },
+  {
+   "key": "home-contract-lot-reviewed",
+   "tab": "CONT EX 2 - HOME - CONTRACT LOT REVIEWED",
+   "columns": [
+    "CONTRACT",
+    "LOT REVIEWED",
+    "NO OF LOTS",
+    "TARGET MC DATE",
+    "TARGET OFFER DATE",
+    "TARGET PROP OFF",
+    "TARGET INSPECTION DATE",
+    "TARGET DI DATE",
+    "TARGET DELIVERY DATE",
+    "DIRECT DISPATCH",
+    "LOT QTY",
+    "Delivery Sch Start Date",
+    "Delivery Sch End Date",
+    "STRICK RATE",
+    "MC NO",
+    "OFF NO",
+    "PROV- PV RATE",
+    "BOM_ID",
+    "ALU/CU"
+   ]
+  },
+  {
+   "key": "home-contract-no-vrdate",
+   "tab": "CONT EX 2 - HOME - CONTRACT NO VRDATE",
+   "columns": [
+    "CONTRACT NO",
+    "VRDATE",
+    "BAL_MC_VAL",
+    "BAL_BILL_VAL"
+   ]
+  },
+  {
+   "key": "home-contract-total-lot",
+   "tab": "CONT EX 2 - HOME - CONTRACT Total Lot",
+   "columns": [
+    "CONTRACT",
+    "Total Lot",
+    "L1-PV Terms",
+    "PV Days",
+    "L2-PV BASIS",
+    "L3-DELIVERY SCH",
+    "L4-DELIVERY SCH CYCLE",
+    "L5-BAL CONT QTY",
+    "L6-EXECUTION PROGRESS",
+    "L7-Invoicing det for PV",
+    "L8-Early Delivery",
+    "L9-CLAIM PENDING",
+    "L12-Ceiling limit",
+    "L13-SU - %",
+    "Decision Date",
+    "RM REQ. AG LOT QTY"
+   ]
+  },
+  {
+   "key": "home-emp-name-order-val",
+   "tab": "CONT EX 2 - HOME - _EMP_NAME ORDER_VAL",
+   "columns": [
+    "_EMP_NAME",
+    "ORDER_VAL",
+    "BAL_MC_VAL",
+    "BAL_DI_VAL"
+   ]
+  },
+  {
+   "key": "home-schedule-bal-mc",
+   "tab": "CONT EX 2 - HOME - SCHEDULE BAL_MC",
+   "columns": [
+    "SCHEDULE",
+    "BAL_MC"
+   ]
+  },
+  {
+   "key": "home-price-type-acc-name",
+   "tab": "CONT EX 2 - HOME - PRICE TYPE ACC_NAME",
+   "columns": [
+    "PRICE TYPE",
+    "ACC_NAME",
+    "VRNO",
+    "ITEM_CODE",
+    "ITEM_NAME",
+    "BOM_ID",
+    "Year",
+    "Month",
+    "RM REQ. AG LOT QTY"
+   ]
+  },
+  {
+   "key": "home-rm-item-code-rm-item-name",
+   "tab": "CONT EX 2 - HOME - RM ITEM_CODE RM ITEM_NAME",
+   "columns": [
+    "RM ITEM_CODE",
+    "RM ITEM_NAME",
+    "QTY",
+    "RM REQ. AG BAL MC"
+   ]
+  },
+  {
+   "key": "lot-review-acc-name-cont-no",
+   "tab": "CONT EX 2 - LOT REVIEW - ACC_NAME CONT NO",
+   "columns": [
+    "ACC_NAME",
+    "CONT NO",
+    "VRDATE",
+    "PV_CAL_TYPE",
+    "BASE_DATE_ERP",
+    "PV_CAL_DAYS",
+    "PV_CAL_FOR",
+    "PV Applicable Date",
+    "ITEM_CODE",
+    "ITEM_NAME",
+    "NET_QTYORDER",
+    "ORDER_VAL",
+    "Min of NO OF LOTS",
+    "Max of NO OF LOTS"
+   ]
+  },
+  {
+   "key": "lot-review-acc-name-cont-no-2",
+   "tab": "CONT EX 2 - LOT REVIEW - ACC_NAME CONT NO 2",
+   "columns": [
+    "ACC_NAME",
+    "CONT NO",
+    "VRDATE",
+    "ITEM_CODE",
+    "ITEM_NAME",
+    "NET_QTYORDER",
+    "LOT QTY",
+    "ORDER_VAL",
+    "LOT REVIEWED",
+    "Delivery Sch Start Date",
+    "Delivery Sch End Date",
+    "Base Date",
+    "PV BASIS"
+   ]
+  },
+  {
+   "key": "lot-review-vrno-vrdate",
+   "tab": "CONT EX 2 - LOT REVIEW - VRNO VRDATE",
+   "columns": [
+    "VRNO",
+    "VRDATE"
+   ]
+  },
+  {
+   "key": "lot-review-acc-name-count-of-vrno",
+   "tab": "CONT EX 2 - LOT REVIEW - ACC_NAME Count of VRNO",
+   "columns": [
+    "ACC_NAME",
+    "Count of VRNO"
+   ]
+  },
+  {
+   "key": "pending-order-acc-year-order-value",
+   "tab": "CONT EX 2 - PENDING ORDER - ACC_YEAR ORDER_VALUE",
+   "columns": [
+    "ACC_YEAR",
+    "ORDER_VALUE",
+    "SALE_VALUE",
+    "RET_VALUE"
+   ]
+  },
+  {
+   "key": "pending-order-cost-code-order-no",
+   "tab": "CONT EX 2 - PENDING ORDER - COST_CODE ORDER NO",
+   "columns": [
+    "COST_CODE",
+    "ORDER NO",
+    "ORDER_VALUE",
+    "SALE_VALUE",
+    "PENDING ORDER_VALUE"
+   ]
+  },
+  {
+   "key": "pending-order-acc-year-order-value-2",
+   "tab": "CONT EX 2 - PENDING ORDER - ACC_YEAR ORDER_VALUE 2",
+   "columns": [
+    "ACC_YEAR",
+    "ORDER_VALUE"
+   ]
+  },
+  {
+   "key": "pending-order-order-no-order-value",
+   "tab": "CONT EX 2 - PENDING ORDER - ORDER NO ORDER_VALUE",
+   "columns": [
+    "ORDER NO",
+    "ORDER_VALUE",
+    "SALE_VALUE",
+    "RET_VALUE",
+    "PENDING ORDER_VALUE"
+   ]
+  },
+  {
+   "key": "pending-order-acc-year-acc-code",
+   "tab": "CONT EX 2 - PENDING ORDER - ACC_YEAR ACC_CODE",
+   "columns": [
+    "ACC_YEAR",
+    "ACC_CODE",
+    "ACC_NAME",
+    "ORDER_VALUE",
+    "SALE_VALUE",
+    "RET_VALUE",
+    "PENDING ORDER_VALUE_PARTY"
+   ]
+  },
+  {
+   "key": "pending-order-cost-code-order-value",
+   "tab": "CONT EX 2 - PENDING ORDER - COST_CODE ORDER_VALUE",
+   "columns": [
+    "COST_CODE",
+    "ORDER_VALUE",
+    "SALE_VALUE",
+    "PENDING ORDER_VALUE"
+   ]
+  },
+  {
+   "key": "tva-acc-name-bal-bill-qty",
+   "tab": "CONT EX 2 - TVA - ACC_NAME BAL_BILL_QTY",
+   "columns": [
+    "ACC_NAME",
+    "BAL_BILL_QTY",
+    "BAL_BILL_CR"
+   ]
+  },
+  {
+   "key": "tva-acc-name-cont-no",
+   "tab": "CONT EX 2 - TVA - ACC_NAME CONT NO",
+   "columns": [
+    "ACC_NAME",
+    "CONT NO",
+    "VRDATE",
+    "ITEM_CODE",
+    "ITEM_NAME",
+    "BAL_MC_VAL",
+    "Today's PV Rate",
+    "BAL_BILL_QTY",
+    "BAL_BILL_VAL_CR",
+    "T VA %",
+    "TVA VALUE"
+   ]
+  },
+  {
+   "key": "rm-req-ag-bal-mc-cont-no-vrdate",
+   "tab": "CONT EX 2 - RM REQ AG BAL MC - CONT NO VRDATE",
+   "columns": [
+    "CONT NO",
+    "VRDATE",
+    "ITEM_CODE",
+    "ITEM_NAME",
+    "Sum of NET_QTYORDER",
+    "ORDER_VAL",
+    "MC QTY",
+    "BAL MC",
+    "BAL_MC_VAL",
+    "OFFER",
+    "INSP",
+    "DI QTY",
+    "BAL_DI",
+    "BAL_DI_VAL",
+    "BILLED",
+    "BAL_BILL",
+    "BAL_BILL_VAL",
+    "RATE",
+    "FREIGHT_RATE",
+    "Today's PV Rate",
+    "SALE RATE INC PV",
+    "TDR COST",
+    "T VA %",
+    "WR COST",
+    "W VA %",
+    "PV Applicable Date"
+   ]
+  },
+  {
+   "key": "rm-req-ag-bal-mc-contract-lot-reviewed",
+   "tab": "CONT EX 2 - RM REQ AG BAL MC - CONTRACT LOT REVIEWED",
+   "columns": [
+    "CONTRACT",
+    "LOT REVIEWED",
+    "NO OF LOTS",
+    "TARGET MC DATE",
+    "TARGET OFFER DATE",
+    "TARGET PROP OFF",
+    "TARGET INSPECTION DATE",
+    "TARGET DI DATE",
+    "TARGET DELIVERY DATE",
+    "DIRECT DISPATCH",
+    "LOT QTY",
+    "Delivery Sch Start Date",
+    "Delivery Sch End Date",
+    "STRICK RATE",
+    "MC NO",
+    "OFF NO",
+    "PROV- PV RATE",
+    "BOM_ID",
+    "ALU/CU",
+    "RM REQ. AG LOT QTY"
+   ]
+  }
+ ]
+}

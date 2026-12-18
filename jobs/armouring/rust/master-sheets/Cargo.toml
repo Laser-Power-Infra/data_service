@@ -1,0 +1,11 @@
+[package]
+name = "armouring-master-sheets"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+job_base.workspace = true
+armouring_common.workspace = true
+anyhow.workspace = true
+serde_json.workspace = true
+tokio.workspace = true

@@ -1,0 +1,1012 @@
+[
+ {
+  "tab": "Cable Machinery",
+  "rows": [
+   [
+    "S.No",
+    "Company",
+    "City",
+    "State",
+    "Phone",
+    "Email",
+    "Website",
+    "Contact person",
+    "Address",
+    "Source",
+    "Found via",
+    "Added by",
+    "Machines made",
+    "Priority",
+    "Status",
+    "Remarks",
+    "Turnover",
+    "2026",
+    "Phone found",
+    "Source link",
+    "Contact source",
+    " Spooler "
+   ],
+   [
+    "1",
+    "Supermac Industries Pvt. Ltd.",
+    " Kolkata ",
+    "West Bengal",
+    "+91 98300 12345",
+    "sales@supermac.example",
+    "https://supermac.example",
+    "R. Sen",
+    "12 Park St",
+    "https://indiamart.example/supermac",
+    "Firecrawl",
+    "Claude (contacts 13-Dec)",
+    "CCV lines; extruders",
+    "A – local",
+    "Email ready",
+    "good",
+    "50 cr",
+    "yes",
+    "033-2222-1111",
+    "IndiaMART",
+    "HTTPS://second.example",
+    "Yes"
+   ],
+   [
+    "2",
+    "Zhejiang Wire Machines Co",
+    "Hangzhou",
+    "Zhejiang",
+    "08012345678",
+    "Not found",
+    "",
+    "",
+    "",
+    "IndiaMART",
+    "",
+    "ChatGPT",
+    "Drawing machines",
+    "High",
+    "New lead",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   [
+    "x3",
+    "Supermac Industries Pvt Ltd",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "dup",
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "",
+    "Pune",
+    "Maharashtra"
+   ],
+   [
+    "4",
+    "---",
+    "Pune"
+   ],
+   [
+    "5",
+    "Shanghai Cable Tech",
+    "",
+    "",
+    "+86 21 5555 0000",
+    "#ERROR!",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   [
+    "6",
+    "Delhi Extruders",
+    "New Delhi",
+    "",
+    "#ERROR!",
+    "info@delhiext.example",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "manual entry",
+    "",
+    "",
+    "",
+    "Not found",
+    "",
+    "",
+    "+91-7912345678"
+   ],
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "7",
+    "Not found"
+   ],
+   [
+    "8",
+    "Unknown Place Works",
+    "Springfield",
+    "",
+    "12345",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   [
+    "007",
+    "Seven & Sons \"Quoted\"",
+    "Chennai",
+    "Tamil Nadu",
+    "",
+    "",
+    "",
+    "",
+    "line1\nline2",
+    "ftp://not-a-url",
+    "second source",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "third source"
+   ]
+  ]
+ },
+ {
+  "tab": "Screw Barrel Vendors – Excluded",
+  "rows": [
+   [
+    "Old S.No",
+    "Vendor",
+    "Location",
+    "State/Province",
+    "Phone found",
+    "Email found",
+    "Products",
+    "Reason excluded",
+    "Source page",
+    "Added by"
+   ],
+   [
+    "12",
+    "SUPERMAC INDUSTRIES PVT LTD",
+    "Howrah",
+    "WB",
+    "9000000001",
+    "alt@supermac.example",
+    "Screws",
+    "Too small",
+    "https://x.example/1",
+    "claude"
+   ],
+   [
+    "13",
+    "Unknown Place Works",
+    "Rajkot",
+    "Gujarat",
+    "",
+    "",
+    "Barrels",
+    "",
+    "IndiaMART",
+    "ChatGPT"
+   ],
+   [
+    "",
+    "New Barrel Co",
+    "Rajkot",
+    "Gujarat",
+    "079-12345678",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   [
+    "14",
+    "Tianjin Screw",
+    "",
+    "Tianjin ",
+    "",
+    "",
+    "Screws",
+    "dup of 12",
+    "",
+    ""
+   ],
+   [
+    "15",
+    "Delhi Extruders",
+    "",
+    "Delhi",
+    "011-4000-1111",
+    "",
+    "",
+    "",
+    "https://delhiext.example/about",
+    ""
+   ]
+  ]
+ },
+ {
+  "tab": "EOT Cranes",
+  "rows": [
+   [
+    "Company",
+    "Remarks"
+   ]
+  ]
+ },
+ {
+  "tab": "Empty Vendor Tab",
+  "rows": []
+ },
+ {
+  "tab": "Call List – Avirup",
+  "rows": [
+   [
+    "Company"
+   ],
+   [
+    "Not a vendor row"
+   ]
+  ]
+ },
+ {
+  "tab": "Trade Fairs",
+  "rows": [
+   [
+    "Fair"
+   ],
+   [
+    "Wire India"
+   ]
+  ]
+ },
+ {
+  "tab": "Extruder Service Engineers",
+  "rows": [
+   [
+    "Name",
+    "City",
+    "State",
+    "Current / last company",
+    "Skills – extruder related (as stated by them)",
+    "Experience",
+    "Phone",
+    "Email",
+    "Source / profile link",
+    "Fit for our CCV extruder job",
+    "Remarks",
+    "Added by"
+   ],
+   [
+    "A. Kumar",
+    "Pune",
+    "MH",
+    "Supermac",
+    "CCV screw change",
+    "12 yrs",
+    "08098765432",
+    "ak@example.com",
+    "https://linkedin.example/ak",
+    "Good",
+    "",
+    ""
+   ],
+   [
+    "",
+    "Pune"
+   ],
+   [
+    " B. Das ",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "+91 90000 00002",
+    "Not found",
+    "",
+    "",
+    "call later",
+    "ChatGPT via search"
+   ]
+  ]
+ },
+ {
+  "tab": "Mail Log",
+  "rows": [
+   [
+    "S.No",
+    "Date & time (IST)",
+    "Company",
+    "Sent to",
+    "Mail type",
+    "Sent from",
+    "Status",
+    "Gmail thread ID",
+    "Reply status",
+    "Date & time",
+    "Notes",
+    "Date & time"
+   ],
+   [
+    "1",
+    "20-Oct-2026 15:51",
+    "Supermac Industries Pvt. Ltd.",
+    "sales@supermac.example",
+    "RFQ – CCV Line",
+    "purchase3@laserpowerinfra.com",
+    "Sent",
+    "1a1592fc7a160c85",
+    "Replied 28-Oct-2026 15:15 – from sales@supermac.example",
+    "",
+    "",
+    ""
+   ],
+   [
+    "2",
+    "21-Oct-2026 9:05 IST",
+    "Zhejiang Wire Machines Co",
+    "z@zj.example",
+    "RFQ - Extruder",
+    "",
+    "",
+    "1b2592fc7a160c86",
+    "replied",
+    "01-Jan-2026 01:01",
+    "",
+    "29-Oct-2026, 10:00"
+   ],
+   [
+    "3",
+    "",
+    "No Thread Co",
+    "n@x.example",
+    "Intro – Batch 1",
+    "p@l.example",
+    "Failed",
+    "",
+    "Bounced",
+    "",
+    "",
+    ""
+   ],
+   [
+    "4",
+    "22-Oct-2026",
+    "Dup Thread",
+    "d@x.example",
+    "RFQ – CCV Line",
+    "",
+    "",
+    "1a1592fc7a160c85",
+    "",
+    "",
+    ""
+   ],
+   [
+    "5",
+    "23-Oct-2026 10:00",
+    "",
+    "e@x.example",
+    "RFQ – CCV Line"
+   ],
+   [
+    "6",
+    "bad date",
+    "Shanghai Cable Tech",
+    "s@sh.example",
+    "RFQ–Spooler DIN 500",
+    "",
+    "Sent",
+    "1c3592fc7a160c87",
+    "not applicable",
+    "",
+    "",
+    ""
+   ],
+   [
+    "7",
+    "24-Oct-2026 11:11",
+    "Delhi Extruders",
+    "info@delhiext.example",
+    "RFQ – CCV Line",
+    "",
+    "",
+    "1d4592fc7a160c88",
+    "Awaiting reply",
+    "",
+    "",
+    ""
+   ],
+   [
+    "8",
+    "25-Oct-2026 12:00",
+    "Another",
+    "a@x.example",
+    "RFQ   CCV"
+   ]
+  ]
+ },
+ {
+  "tab": "App – Requirement Site",
+  "rows": [
+   [
+    "Requirement",
+    "Plant / site",
+    "Updated on",
+    "Updated by"
+   ],
+   [
+    "CCV Line",
+    " Kharagpur plant ",
+    "12-Dec-2026",
+    "MD"
+   ],
+   [
+    "Extruder",
+    "Polypark Dhulagori",
+    "13-Dec-2026 10:00",
+    ""
+   ],
+   [
+    "Spooler DIN 500",
+    "GMD unit",
+    "",
+    ""
+   ],
+   [
+    " Odd one ",
+    "somewhere else",
+    "x",
+    "Not found"
+   ],
+   [
+    "No site",
+    "",
+    "",
+    ""
+   ],
+   [
+    "",
+    "Kharagpur"
+   ]
+  ]
+ },
+ {
+  "tab": "App – RFQ Vendors",
+  "rows": [
+   [
+    "Thread",
+    "Company",
+    "Mail type",
+    "Our status",
+    "Offer price",
+    "Next action",
+    "Remarks",
+    "Updated on",
+    "Updated by",
+    "Last reminder",
+    "Delivery",
+    "Payment",
+    "Item prices",
+    "Representative"
+   ],
+   [
+    "1a1592fc7a160c85",
+    "Supermac",
+    "RFQ – CCV Line",
+    "Offer received",
+    "Rs. 1,08,50,000",
+    "Negotiate",
+    "ok",
+    "30-Oct-2026 16:00",
+    "Puja",
+    "29-Oct-2026 09:00",
+    "12 weeks",
+    "30% advance",
+    "Pay-off | 2 | 4,50,000 ; Take-up | 1 | 5,00,000.50; Pay-off | 3 | 1 ; bad | x | 5 ; zero | 0 | 9 ; only|two ; | 1 | 2",
+    "Mr Sen – 9830012345"
+   ],
+   [
+    "ffffffffffffffff",
+    "Unknown",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "A | 1 | 2",
+    ""
+   ],
+   [
+    "1b2592fc7a160c86",
+    "Zhejiang",
+    "",
+    "Shortlisted",
+    "abc",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   [
+    "1a1592fc7a160c85",
+    "Supermac again",
+    "",
+    "Rejected",
+    "5"
+   ]
+  ]
+ },
+ {
+  "tab": "App – Quotations",
+  "rows": [
+   [
+    "Thread",
+    "Company",
+    "Mail type",
+    "File",
+    "Link",
+    "Received",
+    "From",
+    "Text"
+   ],
+   [
+    " 1a1592fc7a160c85 ",
+    "Supermac",
+    "",
+    "quote.pdf",
+    "https://drive.example/q1",
+    "31-Oct-2026 12:30",
+    "sales@supermac.example",
+    "Dear Sir, our offer…"
+   ],
+   [
+    "nope",
+    "x",
+    "",
+    "f.pdf"
+   ]
+  ]
+ },
+ {
+  "tab": "App – Vendor Contacts",
+  "rows": [
+   [
+    "Thread",
+    "Company",
+    "From",
+    "Mail text end"
+   ],
+   [
+    "1a1592fc7a160c85",
+    "Supermac",
+    "R Sen <sales@supermac.example>",
+    "Regards\nR Sen\n+91 98300 12345"
+   ],
+   [
+    "1a1592fc7a160c85",
+    "Supermac",
+    "dup",
+    ""
+   ],
+   [
+    "0000",
+    "?",
+    "",
+    ""
+   ]
+  ]
+ },
+ {
+  "tab": "App – Pending Items",
+  "rows": [
+   [
+    "ID",
+    "Pending item",
+    "Vendor",
+    "RFQ",
+    "Status",
+    "Decision / note",
+    "Updated",
+    "Subject",
+    "Type",
+    "Mail draft",
+    "WhatsApp draft",
+    "Send choice",
+    "MD decision",
+    "MD suggestion"
+   ],
+   [
+    "P1",
+    "Reply to Supermac query",
+    "Supermac Industries Pvt Ltd",
+    "CCV Line",
+    "Reminder sent 01-Nov",
+    "Asked about voltage. Thread 1a1592fc7a160c85.",
+    "01-Nov-2026 10:10",
+    "Voltage",
+    "Vendor asked us – we must reply",
+    "Dear Sir, [md input: voltage?]",
+    "Hi",
+    "Mail only",
+    "SEND – confirmed by MD 13-Dec-2026 10:41 – Mail only",
+    "use 415V"
+   ],
+   [
+    "P2",
+    "",
+    "Nobody",
+    "Extruder",
+    "waiting for vendor",
+    "⚠ Needs MD input on price",
+    "",
+    "",
+    "no reply from vendor – send reminder",
+    "",
+    "",
+    "mail + whatsapp",
+    "redraft with MD suggestion: shorter",
+    ""
+   ],
+   [
+    "X3",
+    "bad id",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "Our own work"
+   ],
+   [
+    "P4",
+    "bad type",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "Something else"
+   ],
+   [
+    "P5",
+    "Own work item",
+    "",
+    "",
+    "Done",
+    "Thread 1ffffffffffffffa unknown",
+    "bad",
+    "",
+    "Our own work",
+    "",
+    "",
+    "Skip",
+    "NO FURTHER REMINDER – MD",
+    ""
+   ],
+   [
+    "P6",
+    "Short row",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "Our own work"
+   ],
+   [
+    "P1",
+    "dup id",
+    "",
+    "",
+    "Open",
+    "",
+    "",
+    "",
+    "Our own work"
+   ],
+   [
+    "P7",
+    "Dropped one",
+    "",
+    "",
+    "Dropped",
+    "",
+    "",
+    "",
+    "Our own work",
+    "",
+    "",
+    "",
+    "dropped – MD said so",
+    ""
+   ],
+   [
+    "P8",
+    "x",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "Our own work",
+    "",
+    "",
+    "",
+    "APPROVED",
+    ""
+   ],
+   [
+    "P9",
+    "y",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "Our own work",
+    "",
+    "",
+    "",
+    "unknown words",
+    ""
+   ],
+   [
+    "P10",
+    "z",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "Our own work",
+    "",
+    "",
+    "",
+    "Sent – MD said send",
+    ""
+   ],
+   [
+    "P11",
+    "w",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "Our own work",
+    "",
+    "",
+    "",
+    "REDRAFT please",
+    ""
+   ]
+  ]
+ },
+ {
+  "tab": "App – MD Checklist",
+  "rows": [
+   [
+    "ID",
+    "Part",
+    "Item",
+    "Subject",
+    "Date",
+    "Ticked",
+    "Ticked on",
+    "Note"
+   ],
+   [
+    "G1",
+    "Given by MD",
+    "Approve crane vendor",
+    "Cranes",
+    "10-Dec-2026",
+    "Yes",
+    "11-Dec-2026 09:30",
+    "done"
+   ],
+   [
+    "R2",
+    "md to come back",
+    "Decide voltage",
+    "",
+    "",
+    "no",
+    "",
+    ""
+   ],
+   [
+    "Z3",
+    "Given by MD",
+    "bad id"
+   ],
+   [
+    "G4",
+    "Other part",
+    "x"
+   ],
+   [
+    "G5",
+    "Given by MD",
+    ""
+   ],
+   [
+    "G6",
+    "Given by MD",
+    "Ticked lower",
+    "",
+    "",
+    " yes"
+   ],
+   [
+    "G7",
+    "Given by MD",
+    "Ticked upper",
+    "",
+    "",
+    "YES – today"
+   ]
+  ]
+ },
+ {
+  "tab": "App – Call Log",
+  "rows": [
+   [
+    "Logged",
+    "Thread",
+    "Company",
+    "Contact",
+    "Phone",
+    "Result",
+    "Promised",
+    "Vendor said",
+    "Called by",
+    "Copied"
+   ],
+   [
+    "02-Nov-2026 11:00",
+    "1a1592fc7a160c85",
+    "Supermac",
+    "Sen",
+    "+91 98300 12345",
+    "Quotation promised",
+    "05-Nov-2026",
+    "will send",
+    "Avirup",
+    "02-Nov-2026 11:05"
+   ],
+   [
+    "",
+    "1b2592fc7a160c86",
+    "Zhejiang",
+    "",
+    "",
+    "call back later",
+    "",
+    "",
+    "Avirup",
+    ""
+   ],
+   [
+    "03-Nov-2026",
+    "nope",
+    "",
+    "",
+    "",
+    "Wrong number",
+    "",
+    "",
+    "Avirup"
+   ],
+   [
+    "",
+    "1a1592fc7a160c85",
+    "",
+    "",
+    "",
+    "Maybe",
+    "",
+    "",
+    "Avirup"
+   ],
+   [
+    "",
+    "1a1592fc7a160c85",
+    "",
+    "",
+    "",
+    "Not interested",
+    "",
+    "",
+    ""
+   ]
+  ]
+ },
+ {
+  "tab": "App – Alerts",
+  "rows": [
+   [
+    "At",
+    "Type",
+    "Message",
+    "Source"
+   ],
+   [
+    "04-Nov-2026 08:00",
+    "Daily refresh",
+    "Refreshed 42 rows",
+    "n8n call list job"
+   ],
+   [
+    "",
+    "",
+    "Stop switch is ON",
+    ""
+   ],
+   [
+    "05-Nov-2026",
+    "x",
+    "",
+    ""
+   ]
+  ]
+ }
+]
