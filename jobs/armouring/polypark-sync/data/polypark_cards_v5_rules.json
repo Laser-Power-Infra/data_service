@@ -1,0 +1,1139 @@
+{
+  "version": "pp-cards-v3",
+  "date": "2026-12-15",
+  "note_for_devs": "Poly Park (Dhulagori) machines in the Kharagpur card rule format (lib/cards/v5/rules.ts), for the Poly Park card issue made from the HT plan (lib/dhulagori/cards.ts). Rates from the MD's HT rules (prisma/data/polypark_ht_rules.json). Names, shifts and men not given yet: to confirm.",
+  "sections": [
+    {
+      "seq": 1,
+      "section": "Conductor",
+      "groups": [
+        "Multistrand",
+        "Skip strander"
+      ],
+      "cardNo": 4,
+      "fileKey": "Conductor",
+      "title": "Conductor",
+      "head": "Conductor head",
+      "supervisors": "Shift supervisors · Poly Park – to confirm"
+    },
+    {
+      "seq": 2,
+      "section": "Insulation & Sheath",
+      "groups": [
+        "Extruder"
+      ],
+      "cardNo": 5,
+      "fileKey": "Insulation_Sheath",
+      "title": "Inner & Outer Sheath",
+      "head": "Sheathing head",
+      "supervisors": "Shift supervisors · Poly Park – to confirm"
+    },
+    {
+      "seq": 3,
+      "section": "Sioplas",
+      "groups": [
+        "Sioplas"
+      ],
+      "cardNo": 6,
+      "fileKey": "Sioplas",
+      "title": "HT Insulation",
+      "head": "HT insulation head",
+      "supervisors": "Shift supervisors · Poly Park – to confirm"
+    },
+    {
+      "seq": 4,
+      "section": "Taping",
+      "groups": [
+        "Taping"
+      ],
+      "cardNo": 61,
+      "fileKey": "Taping",
+      "title": "HT Taping",
+      "head": "Taping head",
+      "supervisors": "Shift supervisors · Poly Park – to confirm"
+    },
+    {
+      "seq": 5,
+      "section": "Laying",
+      "groups": [
+        "Laying"
+      ],
+      "cardNo": 7,
+      "fileKey": "Laying",
+      "title": "Laying",
+      "head": "Laying head",
+      "supervisors": "Shift supervisors · Poly Park – to confirm"
+    },
+    {
+      "seq": 6,
+      "section": "Armouring",
+      "groups": [
+        "Armouring"
+      ],
+      "cardNo": 8,
+      "fileKey": "Armouring",
+      "title": "Armouring",
+      "head": "Armouring head",
+      "supervisors": "Shift supervisors · Poly Park – to confirm"
+    }
+  ],
+  "machines": [
+    {
+      "seq": 1,
+      "machine": "MST-1",
+      "group": "Multistrand",
+      "section": "Conductor",
+      "shift": "to confirm",
+      "feedFromIfNoJobs": [],
+      "inspection": "Conductor"
+    },
+    {
+      "seq": 2,
+      "machine": "MST-2",
+      "group": "Multistrand",
+      "section": "Conductor",
+      "shift": "to confirm",
+      "feedFromIfNoJobs": [],
+      "inspection": "Conductor"
+    },
+    {
+      "seq": 3,
+      "machine": "MST-6",
+      "group": "Multistrand",
+      "section": "Conductor",
+      "shift": "to confirm",
+      "feedFromIfNoJobs": [],
+      "inspection": "Conductor"
+    },
+    {
+      "seq": 4,
+      "machine": "MST-7",
+      "group": "Multistrand",
+      "section": "Conductor",
+      "shift": "to confirm",
+      "feedFromIfNoJobs": [],
+      "inspection": "Conductor"
+    },
+    {
+      "seq": 5,
+      "machine": "Skip (12+7)-3",
+      "group": "Skip strander",
+      "section": "Conductor",
+      "shift": "to confirm",
+      "feedFromIfNoJobs": [],
+      "inspection": "Conductor"
+    },
+    {
+      "seq": 6,
+      "machine": "Skip (12+7)-4",
+      "group": "Skip strander",
+      "section": "Conductor",
+      "shift": "to confirm",
+      "feedFromIfNoJobs": [],
+      "inspection": "Conductor"
+    },
+    {
+      "seq": 7,
+      "machine": "Skip 6",
+      "group": "Skip strander",
+      "section": "Conductor",
+      "shift": "to confirm",
+      "feedFromIfNoJobs": [],
+      "inspection": "Conductor"
+    },
+    {
+      "seq": 8,
+      "machine": "Skip 7",
+      "group": "Skip strander",
+      "section": "Conductor",
+      "shift": "to confirm",
+      "feedFromIfNoJobs": [],
+      "inspection": "Conductor"
+    },
+    {
+      "seq": 9,
+      "machine": "Extruder 60",
+      "group": "Extruder",
+      "section": "Insulation & Sheath",
+      "shift": "to confirm",
+      "feedFromIfNoJobs": [],
+      "inspection": "Sheath"
+    },
+    {
+      "seq": 10,
+      "machine": "Extruder 59",
+      "group": "Extruder",
+      "section": "Insulation & Sheath",
+      "shift": "to confirm",
+      "feedFromIfNoJobs": [],
+      "inspection": "Sheath"
+    },
+    {
+      "seq": 11,
+      "machine": "Extruder 36",
+      "group": "Extruder",
+      "section": "Insulation & Sheath",
+      "shift": "to confirm",
+      "feedFromIfNoJobs": [],
+      "inspection": "Sheath"
+    },
+    {
+      "seq": 12,
+      "machine": "CCV Line",
+      "group": "Sioplas",
+      "section": "Sioplas",
+      "shift": "to confirm",
+      "feedFromIfNoJobs": [],
+      "inspection": "Sioplas (HT insulation)"
+    },
+    {
+      "seq": 13,
+      "machine": "Sioplass-01",
+      "group": "Sioplas",
+      "section": "Sioplas",
+      "shift": "to confirm",
+      "feedFromIfNoJobs": [],
+      "inspection": "Sioplas (HT insulation)"
+    },
+    {
+      "seq": 14,
+      "machine": "Sioplass Line 2",
+      "group": "Sioplas",
+      "section": "Sioplas",
+      "shift": "to confirm",
+      "feedFromIfNoJobs": [],
+      "inspection": "Sioplas (HT insulation)"
+    },
+    {
+      "seq": 15,
+      "machine": "Taping No-1",
+      "group": "Taping",
+      "section": "Taping",
+      "shift": "to confirm",
+      "feedFromIfNoJobs": [],
+      "inspection": null
+    },
+    {
+      "seq": 16,
+      "machine": "Taping No-2",
+      "group": "Taping",
+      "section": "Taping",
+      "shift": "to confirm",
+      "feedFromIfNoJobs": [],
+      "inspection": null
+    },
+    {
+      "seq": 17,
+      "machine": "Taping No-3",
+      "group": "Taping",
+      "section": "Taping",
+      "shift": "to confirm",
+      "feedFromIfNoJobs": [],
+      "inspection": null
+    },
+    {
+      "seq": 18,
+      "machine": "DT-3",
+      "group": "Laying",
+      "section": "Laying",
+      "shift": "to confirm",
+      "feedFromIfNoJobs": [],
+      "inspection": "Laying"
+    },
+    {
+      "seq": 19,
+      "machine": "DT-4",
+      "group": "Laying",
+      "section": "Laying",
+      "shift": "to confirm",
+      "feedFromIfNoJobs": [],
+      "inspection": "Laying"
+    },
+    {
+      "seq": 20,
+      "machine": "Armouring No-1",
+      "group": "Armouring",
+      "section": "Armouring",
+      "shift": "to confirm",
+      "feedFromIfNoJobs": [],
+      "inspection": "Armouring"
+    },
+    {
+      "seq": 21,
+      "machine": "Armouring No-4",
+      "group": "Armouring",
+      "section": "Armouring",
+      "shift": "to confirm",
+      "feedFromIfNoJobs": [],
+      "inspection": "Armouring"
+    },
+    {
+      "seq": 22,
+      "machine": "Armouring No-6",
+      "group": "Armouring",
+      "section": "Armouring",
+      "shift": "to confirm",
+      "feedFromIfNoJobs": [],
+      "inspection": "Armouring"
+    },
+    {
+      "seq": 23,
+      "machine": "Multistrand 6",
+      "group": "Armouring",
+      "section": "Armouring",
+      "shift": "to confirm",
+      "feedFromIfNoJobs": [],
+      "inspection": "Armouring"
+    }
+  ],
+  "machineRates": [
+    {
+      "machine": "Skip (12+7)-3",
+      "seq": 1,
+      "condition": "19 strands, cable conductor",
+      "value": "65",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "Skip (12+7)-3",
+      "seq": 2,
+      "condition": "19 strands, CG grade or AAC",
+      "value": "65",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "Skip (12+7)-4",
+      "seq": 1,
+      "condition": "19 strands, cable conductor",
+      "value": "65",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "Skip (12+7)-4",
+      "seq": 2,
+      "condition": "19 strands, CG grade or AAC",
+      "value": "65",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "Skip 6",
+      "seq": 1,
+      "condition": "7 strands, compact EC / CG grade",
+      "value": "65",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "Skip 6",
+      "seq": 2,
+      "condition": "7 strands, compact alloy",
+      "value": "50",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "Skip 6",
+      "seq": 3,
+      "condition": "7 strands, cable conductor up to 50 sq mm",
+      "value": "70",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "Skip 6",
+      "seq": 4,
+      "condition": "7 strands, cable conductor above 50 sq mm",
+      "value": "40",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "Skip 6",
+      "seq": 5,
+      "condition": "7 strands, ACSR",
+      "value": "40",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "Skip 6",
+      "seq": 6,
+      "condition": "7 strands, AAAC",
+      "value": "40",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "Skip 7",
+      "seq": 1,
+      "condition": "7 strands, compact EC / CG grade",
+      "value": "70",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "Skip 7",
+      "seq": 2,
+      "condition": "7 strands, cable conductor up to 50 sq mm",
+      "value": "65",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "Skip 7",
+      "seq": 3,
+      "condition": "7 strands, ACSR",
+      "value": "65",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "Skip 7",
+      "seq": 4,
+      "condition": "7 strands, AAAC",
+      "value": "65",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "MST-2",
+      "seq": 1,
+      "condition": "19 strands, BOM shows taping over conductor",
+      "value": "10",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "MST-2",
+      "seq": 2,
+      "condition": "19 strands, alloy (AAAC), no taping",
+      "value": "40",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "MST-2",
+      "seq": 3,
+      "condition": "37 strands",
+      "value": "15",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "MST-2",
+      "seq": 4,
+      "condition": "ACSR above 19 up to 37 wires (incl. 24 / 26)",
+      "value": "15",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "MST-2",
+      "seq": 5,
+      "condition": "AAAC above 19 up to 37 wires",
+      "value": "15",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "MST-2",
+      "seq": 6,
+      "condition": "HT power cable conductor up to 300 sq mm",
+      "value": "15 (19-strand taped: 10, D11)",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "MST-7",
+      "seq": 1,
+      "condition": "Covered conductor (19 strands included)",
+      "value": "15",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "MST-7",
+      "seq": 2,
+      "condition": "19 strands, BOM shows taping over conductor",
+      "value": "10",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "MST-7",
+      "seq": 3,
+      "condition": "19 strands, alloy (AAAC), no taping",
+      "value": "15",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "MST-7",
+      "seq": 4,
+      "condition": "37 strands",
+      "value": "15",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "MST-7",
+      "seq": 5,
+      "condition": "ACSR above 19 up to 37 wires (incl. 24 / 26)",
+      "value": "15",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "MST-7",
+      "seq": 6,
+      "condition": "AAAC above 19 up to 37 wires",
+      "value": "12",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "MST-1",
+      "seq": 1,
+      "condition": "61 strands",
+      "value": "16 (HT cable: 12, D11)",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "MST-1",
+      "seq": 2,
+      "condition": "HT power cable conductor of 37 to 61 strands",
+      "value": "12",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "MST-1",
+      "seq": 3,
+      "condition": "37 strands",
+      "value": "15 (HT cable: 12, D11)",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "MST-1",
+      "seq": 4,
+      "condition": "Other conductor of 300 sq mm and above",
+      "value": "15",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "MST-6",
+      "seq": 1,
+      "condition": "37 strands",
+      "value": "15",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "CCV Line",
+      "seq": 1,
+      "condition": "33 kV, 240 to 400 sq mm",
+      "value": "6",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "CCV Line",
+      "seq": 2,
+      "condition": "11 kV, 400 sq mm",
+      "value": "8",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "Sioplass-01",
+      "seq": 1,
+      "condition": "11 kV, above 185 sq mm",
+      "value": "12",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "Sioplass-01",
+      "seq": 2,
+      "condition": "11 kV, 185 sq mm and below",
+      "value": "15",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "Sioplass Line 2",
+      "seq": 1,
+      "condition": "Covered conductor",
+      "value": "20",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "Taping No-1",
+      "seq": 1,
+      "condition": "Three tapes (copper + water swellable + polyester), one pass",
+      "value": "6",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "Taping No-1",
+      "seq": 2,
+      "condition": "Copper + water swellable",
+      "value": "6",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "Taping No-3",
+      "seq": 2,
+      "condition": "Copper + water swellable",
+      "value": "6",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "Taping No-1",
+      "seq": 3,
+      "condition": "Copper + semiconductive",
+      "value": "12",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "Taping No-3",
+      "seq": 3,
+      "condition": "Copper + semiconductive",
+      "value": "12",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "Taping No-1",
+      "seq": 4,
+      "condition": "11 kV plain copper",
+      "value": "12",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "Taping No-2",
+      "seq": 4,
+      "condition": "11 kV plain copper",
+      "value": "12",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "Taping No-3",
+      "seq": 4,
+      "condition": "11 kV plain copper",
+      "value": "12",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "Taping No-1",
+      "seq": 5,
+      "condition": "33 kV plain copper",
+      "value": "12",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "Taping No-2",
+      "seq": 5,
+      "condition": "33 kV plain copper",
+      "value": "12",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "Taping No-3",
+      "seq": 5,
+      "condition": "33 kV plain copper",
+      "value": "12",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "Taping No-1",
+      "seq": 6,
+      "condition": "Semiconducting tape only, no copper",
+      "value": "12",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "Taping No-2",
+      "seq": 6,
+      "condition": "Semiconducting tape only, no copper",
+      "value": "12",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "Taping No-3",
+      "seq": 6,
+      "condition": "Semiconducting tape only, no copper",
+      "value": "12",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "DT-3",
+      "seq": 1,
+      "condition": "11 kV, up to 300 sq mm",
+      "value": "8",
+      "unit": "cable km/day"
+    },
+    {
+      "machine": "DT-3",
+      "seq": 2,
+      "condition": "33 kV, 185 sq mm and below",
+      "value": "8",
+      "unit": "cable km/day"
+    },
+    {
+      "machine": "DT-4",
+      "seq": 1,
+      "condition": "11 kV, above 300 sq mm",
+      "value": "6",
+      "unit": "cable km/day"
+    },
+    {
+      "machine": "DT-4",
+      "seq": 2,
+      "condition": "33 kV, above 185 sq mm",
+      "value": "4",
+      "unit": "cable km/day"
+    },
+    {
+      "machine": "DT-4",
+      "seq": 3,
+      "condition": "11 kV, up to 300 sq mm",
+      "value": "7",
+      "unit": "cable km/day"
+    },
+    {
+      "machine": "Extruder 60",
+      "seq": 1,
+      "condition": "Inner sheath up to 185 sq mm",
+      "value": "6",
+      "unit": "cable km/day"
+    },
+    {
+      "machine": "Extruder 59",
+      "seq": 1,
+      "condition": "Inner sheath above 185 sq mm",
+      "value": "6",
+      "unit": "cable km/day"
+    },
+    {
+      "machine": "Extruder 59",
+      "seq": 2,
+      "condition": "Pressure inner sheath, any size",
+      "value": "4",
+      "unit": "cable km/day"
+    },
+    {
+      "machine": "Extruder 36",
+      "seq": 1,
+      "condition": "Above 185 sq mm, strip armoured",
+      "value": "9",
+      "unit": "cable km/day"
+    },
+    {
+      "machine": "Extruder 36",
+      "seq": 2,
+      "condition": "GI wire armoured cable, any size (STEEL WIRE in BOM = GI wire, H7)",
+      "value": "4",
+      "unit": "cable km/day"
+    },
+    {
+      "machine": "Extruder 59",
+      "seq": 3,
+      "condition": "Outer sheath up to 185 sq mm",
+      "value": "4",
+      "unit": "cable km/day"
+    },
+    {
+      "machine": "Extruder 59",
+      "seq": 4,
+      "condition": "Inner sheath up to 185 sq mm, after Ext 60 (H5)",
+      "value": "6",
+      "unit": "cable km/day"
+    },
+    {
+      "machine": "Extruder 36",
+      "seq": 3,
+      "condition": "Inner sheath, any size – only on a day with no outer load (H5)",
+      "value": "6",
+      "unit": "cable km/day"
+    },
+    {
+      "machine": "Extruder 36",
+      "seq": 4,
+      "condition": "Outer sheath up to 185 sq mm moved to Ext 36 (H3, e.g. 33 kV 3 core)",
+      "value": "4",
+      "unit": "cable km/day"
+    },
+    {
+      "machine": "Extruder 60",
+      "seq": 2,
+      "condition": "Outer sheath up to 185 sq mm",
+      "value": "4",
+      "unit": "cable km/day"
+    },
+    {
+      "machine": "Armouring No-1",
+      "seq": 1,
+      "condition": "Wire armouring",
+      "value": "5",
+      "unit": "cable km/day"
+    },
+    {
+      "machine": "Armouring No-4",
+      "seq": 1,
+      "condition": "Wire armouring",
+      "value": "5",
+      "unit": "cable km/day"
+    },
+    {
+      "machine": "Armouring No-6",
+      "seq": 1,
+      "condition": "Wire armouring",
+      "value": "15",
+      "unit": "cable km/day"
+    },
+    {
+      "machine": "Multistrand 6",
+      "seq": 1,
+      "condition": "Wire armouring",
+      "value": "15",
+      "unit": "cable km/day"
+    },
+    {
+      "machine": "Armouring No-1",
+      "seq": 2,
+      "condition": "Strip armouring",
+      "value": "7",
+      "unit": "cable km/day"
+    },
+    {
+      "machine": "Armouring No-4",
+      "seq": 2,
+      "condition": "Strip armouring",
+      "value": "7",
+      "unit": "cable km/day"
+    },
+    {
+      "machine": "Armouring No-6",
+      "seq": 2,
+      "condition": "Strip armouring",
+      "value": "15",
+      "unit": "cable km/day"
+    },
+    {
+      "machine": "Multistrand 6",
+      "seq": 2,
+      "condition": "Strip armouring",
+      "value": "15",
+      "unit": "cable km/day"
+    }
+  ],
+  "loadStatus": [
+    {
+      "code": "BOTTLENECK",
+      "label": "Slowest step",
+      "rule": "machine = CardIssue.bottleneck"
+    },
+    {
+      "code": "NO_WORK",
+      "label": "No work",
+      "rule": "workingDays = 0"
+    },
+    {
+      "code": "LOW",
+      "label": "Low",
+      "rule": "workingDays <= cardFormat.lowLoadDays (3)"
+    },
+    {
+      "code": "NORMAL",
+      "label": "Normal",
+      "rule": "otherwise"
+    }
+  ],
+  "feedSources": [
+    {
+      "code": "STOCK",
+      "label": "Stock"
+    },
+    {
+      "code": "MACHINE",
+      "label": "Machine"
+    },
+    {
+      "code": "STOCK_MACHINE",
+      "label": "Stock + Machine"
+    },
+    {
+      "code": "RM_STORE",
+      "label": "RM store"
+    },
+    {
+      "code": "DRUM_YARD",
+      "label": "Drum yard"
+    },
+    {
+      "code": "HALT",
+      "label": "HALT"
+    },
+    {
+      "code": "COND_TYPE_IS",
+      "label": "IS"
+    },
+    {
+      "code": "COND_TYPE_NORMAL",
+      "label": "Normal"
+    }
+  ],
+  "reasonCodes": [
+    {
+      "code": "COMPLETE_MD",
+      "label": "Complete (MD mark)"
+    },
+    {
+      "code": "SUPPLY_FREE_STOCK",
+      "label": "Supply from free stock"
+    },
+    {
+      "code": "MD_DECISION_DEAD_STOCK",
+      "label": "MD decision – dead stock check"
+    },
+    {
+      "code": "KGP_COMPLETE_TO_PP",
+      "label": "KGP complete – to Poly Park"
+    },
+    {
+      "code": "BALANCE_MISMATCH",
+      "label": "Balance mismatch C&R {crQty} km vs SFG {sfgQty}"
+    },
+    {
+      "code": "NOT_IN_LOT",
+      "label": "Not in any lot"
+    },
+    {
+      "code": "CANCELLED_KGP",
+      "label": "Cancelled at KGP"
+    },
+    {
+      "code": "NOT_IN_APPROVED_LOT",
+      "label": "Not in approved lot"
+    },
+    {
+      "code": "Q1",
+      "label": "Rate to confirm (MD rules)"
+    },
+    {
+      "code": "Q2",
+      "label": "Machine to confirm (MD rules)"
+    },
+    {
+      "code": "Q3",
+      "label": "Not in SFG – item or BOM"
+    },
+    {
+      "code": "Q5",
+      "label": "Wire / strip count to confirm (B5)"
+    },
+    {
+      "code": "B6",
+      "label": "Aluminium armour size from IS (B6)"
+    },
+    {
+      "code": "E2",
+      "label": "Kharagpur core only through the HOD rule (E2)"
+    },
+    {
+      "code": "K6",
+      "label": "K6 – LT / AB rules parked by the MD"
+    },
+    {
+      "code": "A5",
+      "label": "Under production – lot not approved by the MD (A5)"
+    },
+    {
+      "code": "A1",
+      "label": "Not approved in ERP"
+    }
+  ],
+  "orderDecisionReasonCodes": [],
+  "toConfirm": [
+    {
+      "seq": 1,
+      "machine": "–",
+      "orderRef": "K2",
+      "field": "E5e: change time on Sioplass-01 and Sioplass Line 2 (CCV given as 10–12 hours).",
+      "valueUsed": "to confirm",
+      "who": "MD"
+    },
+    {
+      "seq": 2,
+      "machine": "–",
+      "orderRef": "K3",
+      "field": "E5f: \"armouring needs first\" – currently taken as lot order of the sheet.",
+      "valueUsed": "to confirm",
+      "who": "MD"
+    },
+    {
+      "seq": 3,
+      "machine": "–",
+      "orderRef": "K4",
+      "field": "H3: how to recognise pressure inner sheath (not in BOM).",
+      "valueUsed": "to confirm",
+      "who": "MD"
+    },
+    {
+      "seq": 4,
+      "machine": "–",
+      "orderRef": "K5",
+      "field": "Kharagpur core arrival dates at Poly Park.",
+      "valueUsed": "to confirm",
+      "who": "MD"
+    },
+    {
+      "seq": 5,
+      "machine": "–",
+      "orderRef": "K6",
+      "field": "LT / AB / covered conductor: routing now given (M, N, O, MD 16-Dec-26). Still to give: rates (km/day) for every LT / AB / covered machine, incl. Skip 6 for 7-strand covered conductor; the planner does not plan these products yet.",
+      "valueUsed": "to confirm",
+      "who": "MD"
+    },
+    {
+      "seq": 6,
+      "machine": "–",
+      "orderRef": "K7",
+      "field": "Covered conductor: 2nd machine when Skip 6 is busy (Jayanta's question).",
+      "valueUsed": "to confirm",
+      "who": "MD"
+    },
+    {
+      "seq": 7,
+      "machine": "–",
+      "orderRef": "K8",
+      "field": "\"Skip 3 / Skip 4\" in Jayanta's LT and AB lists: are these Skip (12+7)-3 and Skip (12+7)-4?",
+      "valueUsed": "to confirm",
+      "who": "MD"
+    },
+    {
+      "seq": 8,
+      "machine": "–",
+      "orderRef": "K9",
+      "field": "LT multi-core: inner sheath and laying machines not given (Jayanta's question: follow HT – inner Ext 59 / 60 / 36, laying DT-3 up to 300, DT-4 above?).",
+      "valueUsed": "to confirm",
+      "who": "MD"
+    },
+    {
+      "seq": 9,
+      "machine": "–",
+      "orderRef": "K10",
+      "field": "LT conductor with 8 to 11 strands: not covered (Skip 3 / Skip 4?).",
+      "valueUsed": "to confirm",
+      "who": "MD"
+    },
+    {
+      "seq": 10,
+      "machine": "–",
+      "orderRef": "K11",
+      "field": "Small AB, up to 5 cores but above 120 sq mm: which machine (DT-7 or DT-3)?",
+      "valueUsed": "to confirm",
+      "who": "MD"
+    },
+    {
+      "seq": 11,
+      "machine": "–",
+      "orderRef": "K12",
+      "field": "HT AB: is the outer sheath before or after rewinding? \"Drum 2000 size\" = drum flange 2000 mm?",
+      "valueUsed": "to confirm",
+      "who": "MD"
+    }
+  ],
+  "autoToConfirm": [
+    {
+      "when": "MachineMen.menPerShift is null",
+      "machine": "<list of machines, joined by \", \">",
+      "orderRef": "–",
+      "field": "Men per shift",
+      "valueUsed": "blank",
+      "who": "MD"
+    },
+    {
+      "when": "job item has no BomLine",
+      "machine": "<machine>",
+      "orderRef": "<prodOrder>",
+      "field": "BOM",
+      "valueUsed": "not in ERP BOM",
+      "who": "Samrat"
+    },
+    {
+      "when": "S9 drum key not found",
+      "machine": "<machine>",
+      "orderRef": "<prodOrder>",
+      "field": "Drum size",
+      "valueUsed": "not in RM Requirement sheet",
+      "who": "Samrat"
+    }
+  ],
+  "actionOwners": {
+    "SETUP_CHANGE": "Shift supervisor",
+    "ASSEMBLE_FG_DRUM": "Poly Park – to confirm",
+    "VOLTAGE_HALT": "Shift supervisor",
+    "FILL_MEN": "Poly Park – to confirm",
+    "LABOUR_OTHER_USE": "Poly Park – to confirm",
+    "CONFIRM": "(from the to-confirm row)",
+    "RM_ISSUE": "Poly Park – to confirm",
+    "RM_SHORTAGE": "Poly Park – to confirm",
+    "CARD_RESPONSIBLE": "Poly Park – to confirm",
+    "REVIEW_ISSUE": "Poly Park – to confirm",
+    "RM_RESPONSIBLE": "Poly Park – to confirm",
+    "RM_STORE_TEAM": "Poly Park – to confirm",
+    "DRUM_ASSEMBLE": "Poly Park – to confirm",
+    "FLANGE_SHORT": "Poly Park – to confirm",
+    "DRUM_SIZE_FILL": "Poly Park – to confirm",
+    "RM_SUPPLY": "Poly Park – to confirm",
+    "RM_APPROVE": "Poly Park – to confirm",
+    "RMJ_CHECK": "Poly Park – to confirm",
+    "RMJ_DRUM_SIZE": "Poly Park – to confirm",
+    "SECTION_INCHARGE_4": "Poly Park – to confirm",
+    "SECTION_INCHARGE_6": "Poly Park – to confirm",
+    "SECTION_INCHARGE_7": "Poly Park – to confirm",
+    "SECTION_INCHARGE_8": "Poly Park – to confirm",
+    "QC_DAY": "Poly Park – to confirm",
+    "QC_NIGHT": "Poly Park – to confirm"
+  },
+  "actionLabels": {
+    "SETUP_CHANGE": "Setup change",
+    "ASSEMBLE_FG_DRUM": "Assemble FG drum",
+    "VOLTAGE_HALT": "Voltage change halt",
+    "FILL_MEN": "Fill value",
+    "LABOUR_OTHER_USE": "labour to Labour Allocation Card",
+    "CONFIRM": "Confirm",
+    "NONE": "None",
+    "RUN_MACHINE_PAGES": "Run as per machine cards · date order",
+    "RUN_JOBS": "Run jobs · date order",
+    "ERP_ENTRY": "ERP production entry · same shift",
+    "REVIEW_ISSUE": "Review · approve for issue",
+    "RUN_BOTTLENECK": "Slowest step · run every day · no stop",
+    "DRUM_LATE": "Assemble first",
+    "FLANGE_SHORT": "Flanges short at Kharagpur",
+    "FLANGE_CONFIRM": "Flange stock – to confirm",
+    "DRUM_STOCK_CONFIRM": "Confirm physical stock"
+  },
+  "actionBy": {
+    "RUN_MACHINE_PAGES": "Daily",
+    "RUN_JOBS": "Daily",
+    "ERP_ENTRY": "Each shift",
+    "RUN_BOTTLENECK": "Daily"
+  },
+  "pageLabels": {
+    "Summary": "FOR INFORMATION ONLY – shift supervisors · action: Poly Park – to confirm, MD",
+    "All machines at a glance": "FOR ACTION – Poly Park – to confirm",
+    "All machines at a glance p2": "FOR INFORMATION ONLY – shift supervisors",
+    "Raw material": "FOR ACTION – Poly Park RM store",
+    "Section": "FOR ACTION – Shift supervisors and machine operators",
+    "Raw material daily": "FOR ACTION – RM store"
+  },
+  "colours": {
+    "primary": "#1c3a6b",
+    "primaryTint": "#e6ecf5",
+    "secondary": "#c2410c",
+    "secondaryTint": "#fbe9df",
+    "line": "#9aa7bd",
+    "muted": "#5b6577",
+    "grey": "#f4f6f9"
+  },
+  "cardFormat": {
+    "lowLoadDays": 3,
+    "actionByTime": "11:00",
+    "sectionOverviewMaxActions": 12,
+    "watermark": "FOR REVIEW PURPOSE ONLY",
+    "inspectionReviewTime": "10:00",
+    "stockCheckTime": "17:00",
+    "drumReadyRule": "ready by = outer sheath date − 4 days · ACSR: run date − 1 day",
+    "drumSizeSource": "RAW MATERIALS REQUIREMENT sheet (Samrat_VINAY-DHIRAJ) · RMJ_31",
+    "drumStockBasis": "Drum Stock sheet · Current stock · declared 10-Nov-26 (as on Card No. 2)",
+    "rmSteelLorry": "25 t",
+    "rmApproveTime": "17:00",
+    "plant": "Poly Park"
+  },
+  "partFor": {
+    "Summary": "Poly Park – to confirm",
+    "All machines at a glance": "Poly Park – to confirm",
+    "Raw material": "Poly Park – to confirm",
+    "Drawing & Conductor": "Poly Park – to confirm",
+    "Insulation & Sheath": "Poly Park – to confirm",
+    "Sioplas": "Poly Park – to confirm",
+    "Laying": "Poly Park – to confirm",
+    "Armouring": "Poly Park – to confirm",
+    "Conductor": "Poly Park – to confirm"
+  },
+  "note_taping": "MD approved, 15-Dec-26: taping is its own card (6A \"HT Taping\"), not on the Sioplas card. The Sioplas card is \"HT Insulation\". Internal card number 61, shown as 6A."
+}

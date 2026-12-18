@@ -4,5 +4,4 @@ secrets
 .env
 .git
 **/node_modules
-jobs/armouring/lib/generated
 .env.production

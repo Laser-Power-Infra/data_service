@@ -1,15 +1,16 @@
 # data_service
 
 One place that runs the data sync jobs of our apps and keeps a record of every run.
-The jobs move here from the apps, first as they are (Node), then rewritten in Rust.
+The jobs move here from the apps rewritten in Rust. armouring-dashboard's are all here; its old Node scripts were
+removed on 2026-12-18 (they remain in commit `4ced5b3` and in armouring-dashboard itself).
 
 - **Runner** (`src/`): a small Rust server. It starts a job, enforces its time limit, refuses a second run of the same
   job, and records each run (status, exit code, duration, the end of its output).
-- **Jobs** (`jobs/<app>/`): the app's own scripts, copied unchanged, and beside them their Rust rewrites.
+- **Jobs** (`jobs/<app>/<job>/`): one Rust crate per job, grouped by app.
 - **Job list** (`jobs.json`): one entry per job: its name, command and time limit.
 
 ```
-ofelia / a person ──HTTP──▶ runner (Rust, :8080) ──starts──▶ job process (Node script or Rust binary)
+ofelia / a person ──HTTP──▶ runner (Rust, :8080) ──starts──▶ job process (a Rust binary)  
                                 │                                   │
                                 ▼                                   ▼
                         runs.db (every run)                 sources ──▶ the app's database
@@ -44,7 +45,7 @@ Set `RUNNER_API_KEY` to require an `x-api-key` header.
   └───────────────────────────────────────┬───────────────────────────────────────────────┘
                                           ▼
   ┌───────────────────────────────────────────────────────────────────────────────────────┐
-  │ 2. REWRITE   the same logic in Rust, beside the old one   jobs/<app>/rust/x/           │
+  │ 2. REWRITE   the same logic in Rust, beside the old one   jobs/<app>/x/                │
   │              registered under the same name + "-rs"       job "<app>-x-rs"             │
   └───────────────────────────────────────┬───────────────────────────────────────────────┘
                                           ▼
@@ -83,8 +84,7 @@ A job is not accepted here without a dry run. On `?dry=1` the runner starts the 
 
 1. read its sources and the database as usual,
 2. **write nothing**: not to the database, not to a sheet, no mail, and no call that makes another service do
-   something (a POST that asks it to sync, for example: `jobs/node-dry/dry.mjs` answers the known one itself and a Rust
-   job skips it),
+   something (a POST that asks it to sync, for example: a Rust job skips it),
 3. write the report: one JSON line for each write it would have done and each line it printed.
 
 ```
@@ -102,9 +102,11 @@ Tables and columns are named as the database names them. Who writes the report:
 
 - **Rust jobs** get it from `jobs/base`: every write goes through `Db`, which records it and skips it in a dry run;
   `say!` prints and records.
-- **Node + Prisma scripts** get it without being touched: `node --import /app/jobs/node-dry/register.mjs script.ts`
-  catches every Prisma write and every console line. A script whose own `--dry` flag guards something else
-  (a mail, a paid API call) also lists that flag under `dry_args` in jobs.json.
+- **Node + Prisma scripts** (the old side, while an app is being migrated) got it from the hook `jobs/node-dry/`,
+  removed with armouring's scripts: bring it back from commit `4ced5b3` for the next app. Note its known gap first:
+  a write passed as `$executeRaw(Prisma.sql…)` is not caught.
+- A job whose own `--dry` flag guards something else (a mail, a paid API call) lists that flag under `dry_args` in
+  jobs.json.
 - **A script in another language** needs the same report written by hand before it can be migrated.
 
 ### What "validated" means
@@ -118,12 +120,13 @@ fall inside the run, and the placeholder ids (`dry-1`) a dry run gives rows it d
 
 1. **Same behaviour, nothing more.** Port what the old script does on the path this job runs: same reads, same
    filters, same order of writes, same printed lines, same error texts, same exit code. No clean-ups, no new options.
-2. **One crate per script**, at `jobs/<app>/rust/<script>/`, named `<app>-<script>`. Say at the top which files it
-   was rewritten from. Do not edit the copied old code (`lib/`, `scripts/`): the next copy overwrites it.
+2. **One crate per script**, at `jobs/<app>/<script>/`, named `<app>-<script>`. Say at the top which files it
+   was rewritten from. Do not edit the copied old code: the next copy overwrites it.
 3. **All database access through `job_base::Db`** (`jobs/base/src/db.rs`): `rows` to read; `create`, `create_many`,
    `update`, `update_many`, `upsert`, `delete_many`, `exec` to write. That is what makes the dry run and the report
    right by construction. A Prisma write in a shape these do not have goes through `exec_as`, with the report line the
-   old script produces. `schema-map.json` (made by `vendor.sh`) holds the database's table and column names.
+   old script produces. `jobs/armouring/common/schema-map.json` holds armouring's table and column names, made from
+   `common/schema.prisma` (a copy of armouring-dashboard's schema; refresh both by hand when its tables change).
 4. **Print with `say!`**, one call per `console.log` of the old script, with the same values in the same order.
 5. **JavaScript's rules, not Rust's**, wherever they differ (`jobs/base/src/js.rs`): `Number()`, `parseFloat`,
    `Math.round` (a half goes up, also below zero), `String(number)`, `toFixed`, `trim`, dates as `toISOString` prints
@@ -140,8 +143,8 @@ fall inside the run, and the placeholder ids (`dry-1`) a dry run gives rows it d
 ### Testing a rewrite with no secrets
 
 `sh tests/parity/up.sh` starts a throwaway Postgres with the app's tables and a fake SFG Data API serving
-`tests/parity/fixtures.json`. Run the old script and the rewrite against it in dry mode and compare the two reports
-with `data_service compare old.jsonl new.jsonl`. This is how `dhulagori-sync` was first validated.
+`tests/parity/fixtures.json`. Run a job against it in dry mode; to compare two reports, use
+`data_service compare old.jsonl new.jsonl`. This is how `dhulagori-sync` was first validated.
 
 ## Layout
 
@@ -149,13 +152,9 @@ with `data_service compare old.jsonl new.jsonl`. This is how `dhulagori-sync` wa
 src/main.rs, src/compare.rs     the runner, and the report comparison
 jobs.json                       the job list
 jobs/base/                      shared by every Rust job: Db, the report, JavaScript-compatible helpers, Google sign-in
-jobs/node-dry/                  the dry run for Node + Prisma scripts
-jobs/armouring/                 armouring-dashboard's jobs
-  scripts/, lib/, prisma/         its code, copied by vendor.sh (never edited here)
-  entries/                        thin Node entry files for jobs that were only web routes
-  rust/common/                    shared by armouring's Rust jobs: its database, the SFG Data API, its Google account
-  rust/<script>/                  one Rust rewrite per script
-  schema-map.json                 table and column names, from prisma/schema.prisma
+jobs/armouring/                 armouring-dashboard's jobs, one crate per job (cards-sync/, flow-sync/, ...)
+  common/                         shared by them: its database, the SFG Data API, its Google account,
+                                  schema.prisma + schema-map.json (its tables), data/ (tender sheet configs)
 tests/parity/                   the no-secrets test bed
 secrets/<app>/                  env files, one folder per app (only the .env.example is in git)
 ```

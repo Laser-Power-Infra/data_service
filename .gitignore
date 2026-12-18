@@ -1,7 +1,6 @@
 target/
-data/
+/data/
 node_modules/
-jobs/armouring/lib/generated/
 .env
 secrets/**
 !secrets/*/

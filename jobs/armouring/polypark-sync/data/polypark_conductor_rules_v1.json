@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "approvedOn": "2026-12-09",
+  "approvedBy": "MD",
+  "note": "Poly Park (Dhulagarh) conductor machine rules – MD instruction, 09-Dec-2026. Kharagpur conductor rules unchanged.",
+  "rules": [
+    { "machine": "MST-1", "priority": 1, "item_type": ["ACSR", "AAAC", "AAC"], "strands_min": null, "strands_max": null, "sqmm_min": null, "sqmm_max": null, "condition": "always" },
+    { "machine": "MST-1", "priority": 1, "item_type": ["HT_POWER_CABLE"], "strands_min": 37, "strands_max": 61, "sqmm_min": null, "sqmm_max": null, "condition": "always" },
+    { "machine": "MST-1", "priority": 2, "item_type": ["ANY"], "strands_min": null, "strands_max": null, "sqmm_min": 300, "sqmm_max": null, "condition": "only_when_machine_free_after_priority_1" },
+    { "machine": "MST-2", "priority": 1, "item_type": ["HT_POWER_CABLE"], "strands_min": null, "strands_max": null, "sqmm_min": null, "sqmm_max": 300, "condition": "always" },
+    { "machine": "MST-2", "priority": 1, "item_type": ["HT_POWER_CABLE", "ACSR", "COVERED_CONDUCTOR", "ANY"], "strands_min": 19, "strands_max": 37, "sqmm_min": null, "sqmm_max": null, "condition": "always" },
+    { "machine": "MST-7", "priority": 1, "item_type": ["COVERED_CONDUCTOR"], "strands_min": null, "strands_max": null, "sqmm_min": null, "sqmm_max": null, "condition": "always" },
+    { "machine": "MST-7", "priority": 1, "item_type": ["HT_POWER_CABLE", "ACSR", "COVERED_CONDUCTOR", "ANY"], "strands_min": 19, "strands_max": 37, "sqmm_min": null, "sqmm_max": null, "condition": "always" }
+  ],
+  "tieBreaks": [
+    { "sqmm": 300, "order": ["MST-2", "MST-1"], "text": "300 sq mm: MST-2 first, MST-1 only when free" }
+  ],
+  "openPoints": [
+    "37 strands fits MST-1, MST-2 and MST-7.",
+    "ACSR of 19 to 37 strands fits MST-1, MST-2 and MST-7.",
+    "Conductor below 19 strands has no machine.",
+    "Daily rate of each machine is not given, so no dates can be planned yet."
+  ]
+}

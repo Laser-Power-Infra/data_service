@@ -38,7 +38,7 @@ There is one service in one container. The existing runner grows two additions:
 - the dashboard API, under `/api`
 - the built React files, served from `/`
 
-No Node server runs in production. Node stays in the image only to run the copied job scripts.
+No Node runs in production: since 2026-12-18 every job is a Rust binary, and the runtime image is `debian:bookworm-slim`. Node is used only to build `web/` in a Docker build stage.
 
 ## Decisions
 
@@ -127,7 +127,7 @@ create table sessions (
 
 **`migrations/0002_seed.sql`** sets up the starting data:
 
-- Project `armouring-dashboard` gets every `armouring-*` job, old and `-rs` alike.
+- Project `armouring-dashboard` gets every `armouring-*` job (16 of them).
 - Project `data_service` gets `selfcheck`.
 - Two known slots are filled in: `armouring-cards-sync` = `0 45 7,11,16 * * *`, and `armouring-flow-sync` = `@every 1h`.
 - Every other slot starts empty, for an admin to fill in.
@@ -216,8 +216,7 @@ The slot is already stored in ofelia's syntax and checked for safety. To let an 
 ## Open questions (defaults used unless you say otherwise)
 
 1. **HTTPS.** Passwords cross the office LAN over plain HTTP. *Default:* HTTP, with the cookie's `Secure` flag off (`COOKIE_SECURE=false`). Put a TLS proxy such as Caddy in front before anyone uses it from off the LAN.
-2. **Old and `-rs` scripts side by side.** *Default:* both are shown. A script is retired by deleting it here and removing it from `jobs.json`.
-3. **Forgotten passwords.** *Default:* an admin resets them. There is no email flow.
+2. **Forgotten passwords.** *Default:* an admin resets them. There is no email flow.
 
 ## Not in this plan
 
