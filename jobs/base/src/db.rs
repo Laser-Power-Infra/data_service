@@ -109,6 +109,60 @@ fn keep_open<C: std::future::Future<Output = Result<(), tokio_postgres::Error>> 
     client
 }
 
+/// sslmode=prefer (also the default when the URL names none) takes TLS without checking the certificate, as psql does, so a
+/// LAN server with a self-signed one is reached as the old clients reached it (psql: unverified TLS; postgres.js: plain).
+/// require, and anything else, checks it against the web's roots.
+fn verifies(config: &tokio_postgres::Config) -> bool {
+    config.get_ssl_mode() != tokio_postgres::config::SslMode::Prefer
+}
+
+fn tls_for(config: &tokio_postgres::Config) -> Result<rustls::ClientConfig> {
+    #[allow(deprecated)] // ring builds with a C compiler alone; the newer default needs more in the image
+    let provider = Arc::new(rustls::crypto::ring::default_provider());
+    let builder = rustls::ClientConfig::builder_with_provider(provider.clone()).with_safe_default_protocol_versions()?;
+    Ok(if verifies(config) {
+        builder.with_root_certificates(rustls::RootCertStore { roots: webpki_roots::TLS_SERVER_ROOTS.to_vec() }).with_no_client_auth()
+    } else {
+        builder.dangerous().with_custom_certificate_verifier(Arc::new(AnyCertificate(provider))).with_no_client_auth()
+    })
+}
+
+/// Takes any certificate; the handshake's signatures are still checked, so the session is encrypted, only not authenticated.
+#[derive(Debug)]
+struct AnyCertificate(Arc<rustls::crypto::CryptoProvider>);
+
+impl rustls::client::danger::ServerCertVerifier for AnyCertificate {
+    fn verify_server_cert(
+        &self,
+        _: &rustls::pki_types::CertificateDer<'_>,
+        _: &[rustls::pki_types::CertificateDer<'_>],
+        _: &rustls::pki_types::ServerName<'_>,
+        _: &[u8],
+        _: rustls::pki_types::UnixTime,
+    ) -> std::result::Result<rustls::client::danger::ServerCertVerified, rustls::Error> {
+        Ok(rustls::client::danger::ServerCertVerified::assertion())
+    }
+    fn verify_tls12_signature(
+        &self,
+        message: &[u8],
+        cert: &rustls::pki_types::CertificateDer<'_>,
+        dss: &rustls::DigitallySignedStruct,
+    ) -> std::result::Result<rustls::client::danger::HandshakeSignatureValid, rustls::Error> {
+        rustls::crypto::verify_tls12_signature(message, cert, dss, &self.0.signature_verification_algorithms)
+    }
+    fn verify_tls13_signature(
+        &self,
+        message: &[u8],
+        cert: &rustls::pki_types::CertificateDer<'_>,
+        dss: &rustls::DigitallySignedStruct,
+    ) -> std::result::Result<rustls::client::danger::HandshakeSignatureValid, rustls::Error> {
+        rustls::crypto::verify_tls13_signature(message, cert, dss, &self.0.signature_verification_algorithms)
+    }
+    fn supported_verify_schemes(&self) -> Vec<rustls::SignatureScheme> {
+        self.0.signature_verification_algorithms.supported_schemes()
+    }
+}
+
 async fn connect_each_address(config: &tokio_postgres::Config, tls: rustls::ClientConfig) -> Result<tokio_postgres::Client> {
     use tokio_postgres::config::Host;
     let tcp = match (config.get_hosts().first(), config.get_hostaddrs().is_empty()) {
@@ -156,11 +210,7 @@ impl Db {
         let clean = if kept.is_empty() { head.to_string() } else { format!("{head}?{}", kept.join("&")) };
         let config: tokio_postgres::Config = clean.parse().context("the database URL cannot be read")?;
 
-        let roots = rustls::RootCertStore { roots: webpki_roots::TLS_SERVER_ROOTS.to_vec() };
-        #[allow(deprecated)] // ring builds with a C compiler alone; the newer default needs more in the image
-        let provider = Arc::new(rustls::crypto::ring::default_provider());
-        let tls_config = rustls::ClientConfig::builder_with_provider(provider).with_safe_default_protocol_versions()?.with_root_certificates(roots).with_no_client_auth();
-        let client = connect_each_address(&config, tls_config).await?;
+        let client = connect_each_address(&config, tls_for(&config)?).await?;
 
         let raw: BTreeMap<String, Value> = serde_json::from_str(schema_map).context("schema-map.json")?;
         let meta = raw
@@ -507,6 +557,18 @@ pub fn where_sql(where_: &Value, params: &mut Vec<Value>) -> Result<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_sslmode_prefer_skips_the_certificate_check() {
+        let mode = |url: &str| verifies(&url.parse().unwrap());
+        assert!(!mode("postgres://u:p@10.0.0.5/db"));
+        assert!(!mode("postgres://u:p@10.0.0.5/db?sslmode=prefer"));
+        assert!(mode("postgres://u:p@x.neon.tech/db?sslmode=require"));
+        assert!(mode("postgres://u:p@10.0.0.5/db?sslmode=disable"));
+        for url in ["postgres://h/db", "postgres://h/db?sslmode=require"] {
+            tls_for(&url.parse().unwrap()).unwrap();
+        }
+    }
 
     #[test]
     fn where_becomes_sql_with_numbered_parameters() {
