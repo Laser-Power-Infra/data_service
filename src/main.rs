@@ -1,4 +1,5 @@
-//! data_service: runs the jobs listed in jobs.json one process at a time per job, and records every run.
+//! data_service: runs the jobs listed in jobs.json one process at a time per job, and records every run in Postgres
+//! (SCRIPT_LOG_DB). Every route but /health needs the x-api-key header (RUNNER_API_KEY).
 //!
 //!   GET  /health                 no key needed
 //!   GET  /jobs                   every job with its last run
@@ -24,17 +25,23 @@ use axum::{
     routing::{get, post},
     Json, Router,
 };
-use rusqlite::{params, Connection, Row};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
-use tokio::{io::AsyncReadExt, process::Command};
+use sqlx::{postgres::PgPoolOptions, Connection, PgConnection, PgPool, Row};
+use tokio::{io::AsyncReadExt, process::Command, sync::oneshot};
 
 mod compare;
 
 /// The end of a run's output that is kept. A sync prints its counts last, so the tail is the useful part.
 const LOG_MAX: usize = 64 * 1024;
-const NOW: &str = "strftime('%Y-%m-%dT%H:%M:%fZ','now')";
-const RUN_COLS: &str = "id, job, status, trigger, args, started_at, finished_at, duration_ms, exit_code";
+/// Times as the API has always given them: UTC, milliseconds, a Z.
+const RUN_COLS: &str = "id, job, status, trigger, args, dry, \
+    to_char(started_at at time zone 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"') as started_at, \
+    to_char(finished_at at time zone 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"') as finished_at, \
+    duration_ms, exit_code";
+/// Held for the runner's whole life, so a second runner on the same database refuses to start: it would mark this
+/// one's runs failed at start-up and could start a job this one is running.
+const LOCK_KEY: i64 = 0x6461_7461_5f73_7663; // "data_svc"
 
 #[derive(Clone, Deserialize, Serialize)]
 struct Job {
@@ -61,10 +68,10 @@ struct RunBody {
 
 struct App {
     jobs: Vec<Job>,
-    db: Mutex<Connection>,
+    db: PgPool,
     /// Jobs with a run going now: a second call for the same job is refused, whoever asks.
     running: Mutex<HashSet<String>>,
-    api_key: Option<String>,
+    api_key: String,
     /// Where dry-run reports are kept: one file per job, replaced by its next dry run.
     dry_dir: String,
 }
@@ -80,17 +87,35 @@ fn fail(code: StatusCode, error: impl ToString) -> Reply {
     reply(code, json!({ "error": error.to_string() }))
 }
 
-impl App {
-    fn db<T>(&self, f: impl FnOnce(&Connection) -> rusqlite::Result<T>) -> Result<T, String> {
-        f(&self.db.lock().unwrap()).map_err(|e| e.to_string())
-    }
+fn db_fail(e: sqlx::Error) -> Reply {
+    fail(StatusCode::INTERNAL_SERVER_ERROR, e)
+}
 
-    /// The key check, when RUNNER_API_KEY is set. Compared without an early exit so timing tells nothing.
+impl App {
+    /// The key check. Compared without an early exit so timing tells nothing.
     fn authorized(&self, headers: &HeaderMap) -> bool {
-        let Some(want) = &self.api_key else { return true };
         let got = headers.get("x-api-key").map(|v| v.as_bytes()).unwrap_or_default();
-        got.len() == want.len() && got.iter().zip(want.as_bytes()).fold(0u8, |d, (a, b)| d | (a ^ b)) == 0
+        let want = self.api_key.as_bytes();
+        got.len() == want.len() && got.iter().zip(want).fold(0u8, |d, (a, b)| d | (a ^ b)) == 0
     }
+}
+
+/// Connects to the run log: takes the one-runner lock, brings the tables up to date, and closes the runs a previous
+/// runner left going. The returned connection holds the lock and must live as long as the runner.
+async fn open_db(url: &str) -> Result<(PgPool, PgConnection), String> {
+    let mut lock = PgConnection::connect(url).await.map_err(|e| format!("cannot connect to SCRIPT_LOG_DB: {e}"))?;
+    let got: bool = sqlx::query_scalar("SELECT pg_try_advisory_lock($1)").bind(LOCK_KEY).fetch_one(&mut lock).await.map_err(|e| e.to_string())?;
+    if !got {
+        return Err("another data_service is already running on this database (SCRIPT_LOG_DB); refusing to start".into());
+    }
+    let pool = PgPoolOptions::new().max_connections(8).connect(url).await.map_err(|e| format!("cannot connect to SCRIPT_LOG_DB: {e}"))?;
+    sqlx::migrate!("./migrations").run(&pool).await.map_err(|e| format!("cannot update the tables: {e}"))?;
+    // A run still marked running at start-up died with the last runner.
+    sqlx::query("UPDATE runs SET status = 'failed', finished_at = now(), log = coalesce(log, '') || 'the service restarted while this run was going' WHERE status = 'running'")
+        .execute(&pool)
+        .await
+        .map_err(|e| e.to_string())?;
+    Ok((pool, lock))
 }
 
 /// What a finished run is called in the runs table: the exit code and the time limit decide, nothing the script printed.
@@ -104,44 +129,43 @@ fn classify(exit_code: Option<i32>, timed_out: bool) -> &'static str {
     }
 }
 
-fn run_json(r: &Row, with_log: bool) -> rusqlite::Result<Value> {
+fn run_json(r: &sqlx::postgres::PgRow, with_log: bool) -> Result<Value, sqlx::Error> {
     let mut v = json!({
-        "id": r.get::<_, i64>("id")?,
-        "job": r.get::<_, String>("job")?,
-        "status": r.get::<_, String>("status")?,
-        "trigger": r.get::<_, String>("trigger")?,
-        "args": r.get::<_, String>("args")?,
-        "started_at": r.get::<_, String>("started_at")?,
-        "finished_at": r.get::<_, Option<String>>("finished_at")?,
-        "duration_ms": r.get::<_, Option<i64>>("duration_ms")?,
-        "exit_code": r.get::<_, Option<i64>>("exit_code")?,
+        "id": r.try_get::<i64, _>("id")?,
+        "job": r.try_get::<String, _>("job")?,
+        "status": r.try_get::<String, _>("status")?,
+        "trigger": r.try_get::<String, _>("trigger")?,
+        "args": r.try_get::<String, _>("args")?,
+        "dry": r.try_get::<bool, _>("dry")?,
+        "started_at": r.try_get::<String, _>("started_at")?,
+        "finished_at": r.try_get::<Option<String>, _>("finished_at")?,
+        "duration_ms": r.try_get::<Option<i64>, _>("duration_ms")?,
+        "exit_code": r.try_get::<Option<i32>, _>("exit_code")?,
     });
     if with_log {
-        v["log"] = json!(r.get::<_, Option<String>>("log")?);
+        v["log"] = json!(r.try_get::<Option<String>, _>("log")?);
     }
     Ok(v)
 }
 
-fn find_run(c: &Connection, id: i64) -> rusqlite::Result<Option<Value>> {
-    let mut st = c.prepare(&format!("SELECT {RUN_COLS}, log FROM runs WHERE id = ?1"))?;
-    let mut rows = st.query_map(params![id], |r| run_json(r, true))?;
-    rows.next().transpose()
+async fn find_run(db: &PgPool, id: i64) -> Result<Option<Value>, sqlx::Error> {
+    let row = sqlx::query(&format!("SELECT {RUN_COLS}, log FROM runs WHERE id = $1")).bind(id).fetch_optional(db).await?;
+    row.map(|r| run_json(&r, true)).transpose()
 }
 
 async fn list_jobs(State(app): State<Shared>, headers: HeaderMap) -> Reply {
     if !app.authorized(&headers) {
         return fail(StatusCode::UNAUTHORIZED, "bad or missing x-api-key");
     }
-    let running = app.running.lock().unwrap().clone();
-    let last = app.db(|c| {
-        let mut st = c.prepare(&format!("SELECT {RUN_COLS} FROM runs WHERE id IN (SELECT max(id) FROM runs GROUP BY job)"))?;
-        let rows = st.query_map([], |r| run_json(r, false))?.collect::<rusqlite::Result<Vec<Value>>>();
-        rows
-    });
-    let last = match last {
-        Ok(l) => l,
-        Err(e) => return fail(StatusCode::INTERNAL_SERVER_ERROR, e),
+    let rows = match sqlx::query(&format!("SELECT DISTINCT ON (job) {RUN_COLS} FROM runs ORDER BY job, id DESC")).fetch_all(&app.db).await {
+        Ok(r) => r,
+        Err(e) => return db_fail(e),
     };
+    let last = match rows.iter().map(|r| run_json(r, false)).collect::<Result<Vec<Value>, _>>() {
+        Ok(l) => l,
+        Err(e) => return db_fail(e),
+    };
+    let running = app.running.lock().unwrap().clone();
     let jobs: Vec<Value> = app
         .jobs
         .iter()
@@ -162,14 +186,14 @@ async fn list_runs(State(app): State<Shared>, Query(q): Query<HashMap<String, St
     }
     let job = q.get("job").cloned();
     let limit = q.get("limit").and_then(|v| v.parse::<i64>().ok()).unwrap_or(50).clamp(1, 500);
-    let runs = app.db(|c| {
-        let mut st = c.prepare(&format!("SELECT {RUN_COLS} FROM runs WHERE (?1 IS NULL OR job = ?1) ORDER BY id DESC LIMIT ?2"))?;
-        let rows = st.query_map(params![job, limit], |r| run_json(r, false))?.collect::<rusqlite::Result<Vec<Value>>>();
-        rows
-    });
-    match runs {
+    let rows = sqlx::query(&format!("SELECT {RUN_COLS} FROM runs WHERE ($1::text IS NULL OR job = $1) ORDER BY id DESC LIMIT $2"))
+        .bind(job)
+        .bind(limit)
+        .fetch_all(&app.db)
+        .await;
+    match rows.and_then(|rows| rows.iter().map(|r| run_json(r, false)).collect::<Result<Vec<Value>, _>>()) {
         Ok(r) => reply(StatusCode::OK, json!({ "runs": r })),
-        Err(e) => fail(StatusCode::INTERNAL_SERVER_ERROR, e),
+        Err(e) => db_fail(e),
     }
 }
 
@@ -177,10 +201,10 @@ async fn get_run(State(app): State<Shared>, Path(id): Path<i64>, headers: Header
     if !app.authorized(&headers) {
         return fail(StatusCode::UNAUTHORIZED, "bad or missing x-api-key");
     }
-    match app.db(|c| find_run(c, id)) {
+    match find_run(&app.db, id).await {
         Ok(Some(r)) => reply(StatusCode::OK, r),
         Ok(None) => fail(StatusCode::NOT_FOUND, format!("no run {id}")),
-        Err(e) => fail(StatusCode::INTERNAL_SERVER_ERROR, e),
+        Err(e) => db_fail(e),
     }
 }
 
@@ -199,32 +223,55 @@ async fn run_job(State(app): State<Shared>, Path(name): Path<String>, Query(q): 
             Err(e) => return fail(StatusCode::BAD_REQUEST, format!("the body must be JSON like {{\"args\": [\"--dry\"]}}: {e}")),
         }
     };
-    if !app.running.lock().unwrap().insert(name.clone()) {
-        return fail(StatusCode::CONFLICT, format!("{name} is already running"));
-    }
     let trigger = q.get("trigger").cloned().unwrap_or_else(|| "manual".into());
     let dry = q.get("dry").is_some_and(|v| v != "0");
-    let shown = if dry { format!("[dry run] {}", extra.join(" ")) } else { extra.join(" ") };
-    let started = app.db(|c| {
-        c.execute(&format!("INSERT INTO runs (job, status, trigger, args, started_at) VALUES (?1, 'running', ?2, ?3, {NOW})"), params![name, trigger, shown.trim()])?;
-        Ok(c.last_insert_rowid())
-    });
-    let id = match started {
-        Ok(id) => id,
-        Err(e) => {
-            app.running.lock().unwrap().remove(&name);
-            return fail(StatusCode::INTERNAL_SERVER_ERROR, e);
-        }
+    let (id, task) = match start_run(&app, job, extra, trigger, dry).await {
+        Ok(started) => started,
+        Err(r) => return r,
     };
-    let task = tokio::spawn(execute(app.clone(), job, id, extra, dry));
     if !q.contains_key("wait") {
         return reply(StatusCode::ACCEPTED, json!({ "run_id": id, "job": name, "status": "running" }));
     }
     let _ = task.await;
-    match app.db(|c| find_run(c, id)) {
+    match find_run(&app.db, id).await {
         Ok(Some(r)) => reply(StatusCode::OK, r),
         Ok(None) => fail(StatusCode::INTERNAL_SERVER_ERROR, format!("run {id} was not recorded")),
-        Err(e) => fail(StatusCode::INTERNAL_SERVER_ERROR, e),
+        Err(e) => db_fail(e),
+    }
+}
+
+/// Starts a run of `job` and answers with its id, or why it could not start. The row is written and the job run inside
+/// one spawned task, so a caller that goes away part-way can never leave the job marked as running.
+async fn start_run(app: &Shared, job: Job, extra: Vec<String>, trigger: String, dry: bool) -> Result<(i64, tokio::task::JoinHandle<()>), Reply> {
+    if !app.running.lock().unwrap().insert(job.name.clone()) {
+        return Err(fail(StatusCode::CONFLICT, format!("{} is already running", job.name)));
+    }
+    let (tx, rx) = oneshot::channel();
+    let app = app.clone();
+    let task = tokio::spawn(async move {
+        let shown = if dry { format!("[dry run] {}", extra.join(" ")) } else { extra.join(" ") };
+        let inserted = sqlx::query_scalar::<_, i64>("INSERT INTO runs (job, status, trigger, args, dry) VALUES ($1, 'running', $2, $3, $4) RETURNING id")
+            .bind(&job.name)
+            .bind(&trigger)
+            .bind(shown.trim())
+            .bind(dry)
+            .fetch_one(&app.db)
+            .await;
+        match inserted {
+            Ok(id) => {
+                let _ = tx.send(Ok(id));
+                execute(app, job, id, extra, dry).await;
+            }
+            Err(e) => {
+                app.running.lock().unwrap().remove(&job.name);
+                let _ = tx.send(Err(e.to_string()));
+            }
+        }
+    });
+    match rx.await {
+        Ok(Ok(id)) => Ok((id, task)),
+        Ok(Err(e)) => Err(fail(StatusCode::INTERNAL_SERVER_ERROR, format!("the run could not be recorded: {e}"))),
+        Err(_) => Err(fail(StatusCode::INTERNAL_SERVER_ERROR, "the run ended before it was recorded")),
     }
 }
 
@@ -246,17 +293,30 @@ async fn pump(mut from: impl tokio::io::AsyncRead + Unpin, log: Arc<Mutex<Vec<u8
     }
 }
 
+/// A log as it is stored: without NUL (Postgres text refuses it) and with every secret of the job's env file masked,
+/// since every dashboard user can read logs.
+/// shortcut: masks exact values only (a secret printed escaped, or cut at the start of the kept tail, shows); mask
+/// those forms too if a job is seen printing one.
+fn clean_log(text: &str, env: &[(String, String)]) -> String {
+    let mut secrets: Vec<&str> = env.iter().map(|(_, v)| v.as_str()).filter(|v| v.len() >= 8).collect();
+    secrets.sort_by_key(|s| std::cmp::Reverse(s.len())); // a secret inside a longer one must not unmask part of it
+    let mut out = text.replace('\0', "");
+    for s in secrets {
+        out = out.replace(s, "***");
+    }
+    out
+}
+
 /// Runs the job's process to its end or its time limit, then writes the result on the run's row.
 async fn execute(app: Shared, job: Job, id: i64, extra: Vec<String>, dry: bool) {
     let began = Instant::now();
     let log = Arc::new(Mutex::new(Vec::<u8>::new()));
     let mut cmd = Command::new(&job.cmd[0]);
     cmd.args(&job.cmd[1..]).args(&extra).current_dir(&job.cwd).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped()).kill_on_drop(true);
-    if let Some(text) = job.env_file.as_ref().and_then(|f| fs::read_to_string(f).ok()) {
-        cmd.envs(parse_env(&text));
-    }
-    // A job must never inherit a dry run by accident, nor miss one that was asked for.
-    cmd.env_remove("DRY_RUN").env_remove("DRY_PLAN");
+    let env = job.env_file.as_ref().and_then(|f| fs::read_to_string(f).ok()).map(|t| parse_env(&t)).unwrap_or_default();
+    cmd.envs(env.iter().cloned());
+    // A job must never inherit a dry run by accident, nor miss one that was asked for; and never sees the runner's own keys.
+    cmd.env_remove("DRY_RUN").env_remove("DRY_PLAN").env_remove("SCRIPT_LOG_DB").env_remove("RUNNER_API_KEY");
     if dry {
         let plan = plan_path(&app.dry_dir, &job.name);
         let _ = fs::remove_file(&plan); // a run that dies early must not leave the last run's report standing
@@ -293,19 +353,31 @@ async fn execute(app: Shared, job: Job, id: i64, extra: Vec<String>, dry: bool) 
         }
     };
 
-    let text = String::from_utf8_lossy(&log.lock().unwrap()).into_owned();
+    let text = clean_log(&String::from_utf8_lossy(&log.lock().unwrap()), &env);
     let status = classify(exit_code, timed_out);
-    let saved = app.db(|c| {
-        c.execute(
-            &format!("UPDATE runs SET status = ?1, finished_at = {NOW}, duration_ms = ?2, exit_code = ?3, log = ?4 WHERE id = ?5"),
-            params![status, began.elapsed().as_millis() as i64, exit_code, text, id],
-        )
-    });
-    if let Err(e) = saved {
-        eprintln!("run {id} ({}) ended as {status} but could not be saved: {e}", job.name);
+    let ms = began.elapsed().as_millis() as i64;
+    // Retried, so a database blip does not leave the run showing as running; the last try drops the log in case it is
+    // what the database refuses.
+    for attempt in 1..=4 {
+        let saved_log = if attempt < 4 { text.clone() } else { "the log could not be saved".to_string() };
+        let saved = sqlx::query("UPDATE runs SET status = $1, finished_at = now(), duration_ms = $2, exit_code = $3, log = $4 WHERE id = $5")
+            .bind(status)
+            .bind(ms)
+            .bind(exit_code)
+            .bind(saved_log)
+            .bind(id)
+            .execute(&app.db)
+            .await;
+        match saved {
+            Ok(_) => break,
+            Err(e) => {
+                eprintln!("run {id} ({}) ended as {status} but could not be saved (try {attempt} of 4): {e}", job.name);
+                tokio::time::sleep(Duration::from_secs(2)).await;
+            }
+        }
     }
     app.running.lock().unwrap().remove(&job.name);
-    println!("run {id} {} {status} in {} ms", job.name, began.elapsed().as_millis());
+    println!("run {id} {} {status} in {ms} ms", job.name);
 }
 
 /// An env file as Node's --env-file reads it: KEY=VALUE lines, # comments, an optional `export`, values in quotes
@@ -363,6 +435,17 @@ async fn compare_job(State(app): State<Shared>, Path(name): Path<String>, header
     }
 }
 
+fn load_jobs(jobs_file: &str) -> Vec<Job> {
+    let jobs: Vec<Job> = serde_json::from_str(&fs::read_to_string(jobs_file).unwrap_or_else(|e| panic!("cannot read {jobs_file}: {e}")))
+        .unwrap_or_else(|e| panic!("{jobs_file} is not a valid job list: {e}"));
+    let mut names = HashSet::new();
+    for j in &jobs {
+        assert!(!j.cmd.is_empty(), "job {} has an empty cmd", j.name);
+        assert!(names.insert(&j.name), "job name {} is used twice", j.name);
+    }
+    jobs
+}
+
 #[tokio::main]
 async fn main() {
     // `data_service compare <old.jsonl> <new.jsonl>`: the verdict on two report files, without the server.
@@ -376,45 +459,19 @@ async fn main() {
         }
     }
     let jobs_file = env::var("JOBS_FILE").unwrap_or_else(|_| "jobs.json".into());
-    let jobs: Vec<Job> = serde_json::from_str(&fs::read_to_string(&jobs_file).unwrap_or_else(|e| panic!("cannot read {jobs_file}: {e}")))
-        .unwrap_or_else(|e| panic!("{jobs_file} is not a valid job list: {e}"));
-    let mut names = HashSet::new();
-    for j in &jobs {
-        assert!(!j.cmd.is_empty(), "job {} has an empty cmd", j.name);
-        assert!(names.insert(&j.name), "job name {} is used twice", j.name);
-    }
+    let jobs = load_jobs(&jobs_file);
+    // Once the port is open to the LAN, a run endpoint without a key lets anyone there start a job.
+    let api_key = env::var("RUNNER_API_KEY").ok().filter(|k| !k.is_empty()).expect("set RUNNER_API_KEY: every route but /health needs it");
+    let url = env::var("SCRIPT_LOG_DB").ok().filter(|u| !u.is_empty()).expect("set SCRIPT_LOG_DB: the Postgres that keeps the run log");
+    // Exits on failure; compose's restart policy tries again. `_lock` holds the one-runner lock until the process ends.
+    // shortcut: if the database drops that connection the lock is gone until a restart; re-take it if two runners ever share a database.
+    let (db, _lock) = open_db(&url).await.unwrap_or_else(|e| panic!("{e}"));
 
     let data_dir = env::var("DATA_DIR").unwrap_or_else(|_| "data".into());
-    fs::create_dir_all(&data_dir).unwrap_or_else(|e| panic!("cannot create {data_dir}: {e}"));
-    let conn = Connection::open(format!("{data_dir}/runs.db")).expect("cannot open runs.db");
-    conn.execute_batch(&format!(
-        "CREATE TABLE IF NOT EXISTS runs (
-           id INTEGER PRIMARY KEY AUTOINCREMENT,
-           job TEXT NOT NULL,
-           status TEXT NOT NULL,
-           trigger TEXT NOT NULL,
-           args TEXT NOT NULL DEFAULT '',
-           started_at TEXT NOT NULL,
-           finished_at TEXT,
-           duration_ms INTEGER,
-           exit_code INTEGER,
-           log TEXT
-         );
-         CREATE INDEX IF NOT EXISTS runs_job ON runs (job, id);
-         -- A run still marked running at start-up died with the last container.
-         UPDATE runs SET status = 'failed', finished_at = {NOW}, log = coalesce(log, '') || 'the service restarted while this run was going'
-         WHERE status = 'running';"
-    ))
-    .expect("cannot prepare the runs table");
-
-    let api_key = env::var("RUNNER_API_KEY").ok().filter(|k| !k.is_empty());
-    if api_key.is_none() {
-        eprintln!("warning: RUNNER_API_KEY is not set, so anyone who can reach this port can start a job");
-    }
-    let count = jobs.len();
     let dry_dir = format!("{data_dir}/dry");
     fs::create_dir_all(&dry_dir).unwrap_or_else(|e| panic!("cannot create {dry_dir}: {e}"));
-    let app = Arc::new(App { jobs, db: Mutex::new(conn), running: Mutex::new(HashSet::new()), api_key, dry_dir });
+    let count = jobs.len();
+    let app = Arc::new(App { jobs, db, running: Mutex::new(HashSet::new()), api_key, dry_dir });
     let router = Router::new()
         .route("/health", get(|| async { Json(json!({ "ok": true })) }))
         .route("/jobs", get(list_jobs))
@@ -432,7 +489,7 @@ async fn main() {
 
 #[cfg(test)]
 mod tests {
-    use super::{classify, parse_env};
+    use super::*;
 
     #[test]
     fn env_file_is_read_as_node_reads_it() {
@@ -447,5 +504,70 @@ mod tests {
         assert_eq!(classify(Some(1), false), "failed");
         assert_eq!(classify(None, false), "failed"); // could not start, or killed by a signal
         assert_eq!(classify(None, true), "timeout");
+    }
+
+    #[test]
+    fn logs_lose_nul_and_secrets() {
+        let env = [("A", "short"), ("TOKEN", "abcdefgh123"), ("URL", "postgres://u:abcdefgh123@h/db")].map(|(k, v)| (k.to_string(), v.to_string()));
+        let got = clean_log("a\0b short abcdefgh123 at postgres://u:abcdefgh123@h/db", &env);
+        assert_eq!(got, "ab short *** at ***");
+    }
+
+    /// Against a real Postgres, only when TEST_DATABASE_URL names a throwaway one (never SCRIPT_LOG_DB: this test
+    /// takes the runner's lock and writes runs). Without it the test passes at once, as in `docker build`.
+    #[tokio::test]
+    async fn runs_are_recorded_in_postgres() {
+        let Ok(url) = env::var("TEST_DATABASE_URL") else { return };
+        let (db, _lock) = open_db(&url).await.expect("first runner starts");
+        assert!(open_db(&url).await.unwrap_err().contains("already running"), "a second runner must be refused");
+
+        let dir = env::temp_dir().join(format!("ds-test-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let env_file = dir.join("t.env");
+        fs::write(&env_file, "TOKEN=secret-value-123\nSCRIPT_LOG_DB=should-not-reach-the-job\n").unwrap();
+        let job = |name: &str, script: &str, timeout_secs| Job {
+            name: name.into(),
+            about: String::new(),
+            cwd: "/".into(),
+            cmd: vec!["sh".into(), "-c".into(), script.into(), name.into()],
+            timeout_secs,
+            dry_args: vec![],
+            env_file: Some(env_file.to_string_lossy().into_owned()),
+        };
+        let jobs = vec![
+            job("t-ok", "printf 'a\\000b %s %s' \"$TOKEN\" \"${SCRIPT_LOG_DB:-none}\"", 5),
+            job("t-fail", "echo no; exit 3", 5),
+            job("t-slow", "sleep 5", 1),
+        ];
+        let app = Arc::new(App { jobs: jobs.clone(), db, running: Mutex::new(HashSet::new()), api_key: "k".into(), dry_dir: dir.to_string_lossy().into_owned() });
+
+        let run = |i: usize, dry: bool| {
+            let app = app.clone();
+            let job = jobs[i].clone();
+            async move {
+                let (id, task) = start_run(&app, job, vec![], "test".into(), dry).await.map_err(|r| r.1 .0.to_string()).unwrap();
+                task.await.unwrap();
+                find_run(&app.db, id).await.unwrap().unwrap()
+            }
+        };
+        let ok = run(0, false).await;
+        assert_eq!((ok["status"].as_str(), ok["exit_code"].as_i64()), (Some("success"), Some(0)));
+        assert_eq!(ok["log"], "ab *** none", "NUL dropped, secret masked, SCRIPT_LOG_DB not passed on");
+        let at = ok["started_at"].as_str().unwrap();
+        assert!(at.len() == 24 && at.ends_with('Z') && at.as_bytes()[10] == b'T', "time as before: {at}");
+
+        let failed = run(1, true).await;
+        assert_eq!((failed["status"].as_str(), failed["exit_code"].as_i64(), failed["dry"].as_bool()), (Some("failed"), Some(3), Some(true)));
+        assert_eq!(failed["args"], "[dry run]");
+        let slow = run(2, false).await;
+        assert_eq!(slow["status"], "timeout");
+
+        // A second start of a job that is running is refused, and the lock is freed when it ends.
+        let (_, task) = start_run(&app, jobs[2].clone(), vec![], "test".into(), false).await.map_err(|_| "first start").unwrap();
+        let again = start_run(&app, jobs[2].clone(), vec![], "test".into(), false).await;
+        assert_eq!(again.err().map(|r| r.0), Some(StatusCode::CONFLICT));
+        task.await.unwrap();
+        assert!(app.running.lock().unwrap().is_empty());
+        let _ = fs::remove_dir_all(&dir);
     }
 }

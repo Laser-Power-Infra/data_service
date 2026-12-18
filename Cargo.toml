@@ -6,7 +6,7 @@ edition = "2021"
 [dependencies]
 axum = "0.8"
 tokio = { version = "1", features = ["full"] }
-rusqlite = { version = "0.32", features = ["bundled"] }
+sqlx = { version = "0.8", features = ["postgres", "runtime-tokio", "tls-rustls"] } # default features bring migrate! and query_scalar
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 

@@ -13,14 +13,21 @@ removed on 2026-12-18 (they remain in commit `4ced5b3` and in armouring-dashboar
 ofelia / a person ──HTTP──▶ runner (Rust, :8080) ──starts──▶ job process (a Rust binary)  
                                 │                                   │
                                 ▼                                   ▼
-                        runs.db (every run)                 sources ──▶ the app's database
+                  Postgres SCRIPT_LOG_DB (every run)        sources ──▶ the app's database
 ```
 
 ## Using it
 
 ```
-docker compose up -d --build
+docker compose --env-file .env.production up -d --build
 ```
+
+`.env.production` (not in git; see `.env.example`) holds the two settings the runner needs:
+
+- `SCRIPT_LOG_DB`: the Postgres that keeps every run (and, later, the dashboard's users and projects). Its tables are
+  created and updated by `migrations/*.sql` when the runner starts. Only one runner may use a database at a time: a
+  second one refuses to start. **Never point a local or test runner at it**; use a throwaway Postgres.
+- `RUNNER_API_KEY`: required. Every route but `/health` needs it in an `x-api-key` header.
 
 | Call | What it does |
 |---|---|
@@ -32,7 +39,15 @@ docker compose up -d --build
 | `GET /compare/{name}` | compares the dry-run report of `{name}` with the one of its rewrite `{name}-rs` |
 
 Secrets are read from `secrets/<app>/<app>.env` at the start of each run (copy the `<app>.env.example` beside it).
-Set `RUNNER_API_KEY` to require an `x-api-key` header.
+A run's stored log has every value of 8 or more characters from that file replaced by `***`.
+
+The runner's tests that need Postgres run only when `TEST_DATABASE_URL` names a throwaway one (so `docker build` needs
+no database):
+
+```
+docker run -d --name ds-test-pg -p 127.0.0.1:55432:5432 -e POSTGRES_PASSWORD=pw -e POSTGRES_DB=t postgres:17-alpine
+TEST_DATABASE_URL=postgres://postgres:pw@127.0.0.1:55432/t cargo test -p data_service
+```
 
 ## Migrating a script
 
@@ -150,6 +165,7 @@ fall inside the run, and the placeholder ids (`dry-1`) a dry run gives rows it d
 
 ```
 src/main.rs, src/compare.rs     the runner, and the report comparison
+migrations/                     the run log's tables (Postgres, SCRIPT_LOG_DB), applied at start-up
 jobs.json                       the job list
 jobs/base/                      shared by every Rust job: Db, the report, JavaScript-compatible helpers, Google sign-in
 jobs/armouring/                 armouring-dashboard's jobs, one crate per job (cards-sync/, flow-sync/, ...)

@@ -3,6 +3,7 @@ FROM rust:1-bookworm AS build
 WORKDIR /src
 COPY Cargo.toml Cargo.lock* ./
 COPY src ./src
+COPY migrations ./migrations
 COPY jobs ./jobs
 # Every binary of the workspace: the runner (data_service) and one per job (<app>-<job>).
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
