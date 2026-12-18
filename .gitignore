@@ -3,6 +3,7 @@ data/
 node_modules/
 jobs/armouring/lib/generated/
 .env
-secrets/*
-!secrets/armouring.env.example
+secrets/**
+!secrets/*/
+!secrets/*/*.env.example
 .env.production

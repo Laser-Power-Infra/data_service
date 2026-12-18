@@ -18,7 +18,7 @@
       "node",
       "--import",
       "/app/jobs/node-dry/register.mjs",
-      "--env-file-if-exists=/secrets/armouring.env",
+      "--env-file-if-exists=/secrets/armouring/armouring.env",
       "scripts/sync-sources.ts",
       "--db=app"
     ],
@@ -33,7 +33,7 @@
       "--db=app"
     ],
     "timeout_secs": 600,
-    "env_file": "/secrets/armouring.env"
+    "env_file": "/secrets/armouring/armouring.env"
   },
   {
     "name": "armouring-tender-smartsheet",
@@ -43,7 +43,7 @@
       "node",
       "--import",
       "/app/jobs/node-dry/register.mjs",
-      "--env-file-if-exists=/secrets/armouring.env",
+      "--env-file-if-exists=/secrets/armouring/armouring.env",
       "scripts/tender-sync.ts",
       "smartsheet"
     ],
@@ -60,7 +60,7 @@
       "armouring-tender-smartsheet"
     ],
     "timeout_secs": 2700,
-    "env_file": "/secrets/armouring.env",
+    "env_file": "/secrets/armouring/armouring.env",
     "dry_args": [
       "--dry"
     ]
@@ -73,7 +73,7 @@
       "node",
       "--import",
       "/app/jobs/node-dry/register.mjs",
-      "--env-file-if-exists=/secrets/armouring.env",
+      "--env-file-if-exists=/secrets/armouring/armouring.env",
       "scripts/tender-sync.ts",
       "gsheets"
     ],
@@ -91,7 +91,7 @@
       "gsheets"
     ],
     "timeout_secs": 2700,
-    "env_file": "/secrets/armouring.env",
+    "env_file": "/secrets/armouring/armouring.env",
     "dry_args": [
       "--dry"
     ]
@@ -104,7 +104,7 @@
       "node",
       "--import",
       "/app/jobs/node-dry/register.mjs",
-      "--env-file-if-exists=/secrets/armouring.env",
+      "--env-file-if-exists=/secrets/armouring/armouring.env",
       "scripts/tender-sync.ts",
       "supply"
     ],
@@ -122,7 +122,7 @@
       "supply"
     ],
     "timeout_secs": 1800,
-    "env_file": "/secrets/armouring.env",
+    "env_file": "/secrets/armouring/armouring.env",
     "dry_args": [
       "--dry"
     ]
@@ -135,7 +135,7 @@
       "node",
       "--import",
       "/app/jobs/node-dry/register.mjs",
-      "--env-file-if-exists=/secrets/armouring.env",
+      "--env-file-if-exists=/secrets/armouring/armouring.env",
       "scripts/tender-sync.ts",
       "laser"
     ],
@@ -153,7 +153,7 @@
       "laser"
     ],
     "timeout_secs": 1800,
-    "env_file": "/secrets/armouring.env",
+    "env_file": "/secrets/armouring/armouring.env",
     "dry_args": [
       "--dry"
     ]
@@ -166,7 +166,7 @@
       "node",
       "--import",
       "/app/jobs/node-dry/register.mjs",
-      "--env-file-if-exists=/secrets/armouring.env",
+      "--env-file-if-exists=/secrets/armouring/armouring.env",
       "scripts/tender-sync.ts",
       "logistics"
     ],
@@ -184,7 +184,7 @@
       "logistics"
     ],
     "timeout_secs": 1800,
-    "env_file": "/secrets/armouring.env",
+    "env_file": "/secrets/armouring/armouring.env",
     "dry_args": [
       "--dry"
     ]
@@ -197,7 +197,7 @@
       "node",
       "--import",
       "/app/jobs/node-dry/register.mjs",
-      "--env-file-if-exists=/secrets/armouring.env",
+      "--env-file-if-exists=/secrets/armouring/armouring.env",
       "scripts/tender-sync.ts",
       "costing"
     ],
@@ -215,7 +215,7 @@
       "costing"
     ],
     "timeout_secs": 1800,
-    "env_file": "/secrets/armouring.env",
+    "env_file": "/secrets/armouring/armouring.env",
     "dry_args": [
       "--dry"
     ]
@@ -228,7 +228,7 @@
       "node",
       "--import",
       "/app/jobs/node-dry/register.mjs",
-      "--env-file-if-exists=/secrets/armouring.env",
+      "--env-file-if-exists=/secrets/armouring/armouring.env",
       "entries/smartsheet-attachments.ts"
     ],
     "timeout_secs": 900,
@@ -245,7 +245,7 @@
       "attachments"
     ],
     "timeout_secs": 900,
-    "env_file": "/secrets/armouring.env",
+    "env_file": "/secrets/armouring/armouring.env",
     "dry_args": [
       "--dry"
     ]
@@ -258,7 +258,7 @@
       "node",
       "--import",
       "/app/jobs/node-dry/register.mjs",
-      "--env-file-if-exists=/secrets/armouring.env",
+      "--env-file-if-exists=/secrets/armouring/armouring.env",
       "scripts/flow-sync.ts"
     ],
     "timeout_secs": 2700
@@ -271,7 +271,7 @@
       "armouring-flow-sync"
     ],
     "timeout_secs": 2700,
-    "env_file": "/secrets/armouring.env"
+    "env_file": "/secrets/armouring/armouring.env"
   },
   {
     "name": "armouring-order-chain",
@@ -281,7 +281,7 @@
       "node",
       "--import",
       "/app/jobs/node-dry/register.mjs",
-      "--env-file-if-exists=/secrets/armouring.env",
+      "--env-file-if-exists=/secrets/armouring/armouring.env",
       "entries/order-chain.ts"
     ],
     "timeout_secs": 1800
@@ -294,7 +294,7 @@
       "armouring-order-chain"
     ],
     "timeout_secs": 1800,
-    "env_file": "/secrets/armouring.env"
+    "env_file": "/secrets/armouring/armouring.env"
   },
   {
     "name": "armouring-master-sheets",
@@ -304,7 +304,7 @@
       "node",
       "--import",
       "/app/jobs/node-dry/register.mjs",
-      "--env-file-if-exists=/secrets/armouring.env",
+      "--env-file-if-exists=/secrets/armouring/armouring.env",
       "entries/master-sheets.ts"
     ],
     "timeout_secs": 600
@@ -317,7 +317,7 @@
       "armouring-master-sheets"
     ],
     "timeout_secs": 600,
-    "env_file": "/secrets/armouring.env"
+    "env_file": "/secrets/armouring/armouring.env"
   },
   {
     "name": "armouring-dhulagori-sync",
@@ -327,7 +327,7 @@
       "node",
       "--import",
       "/app/jobs/node-dry/register.mjs",
-      "--env-file-if-exists=/secrets/armouring.env",
+      "--env-file-if-exists=/secrets/armouring/armouring.env",
       "scripts/dhulagori-sync.ts"
     ],
     "timeout_secs": 600
@@ -340,7 +340,7 @@
       "armouring-dhulagori-sync"
     ],
     "timeout_secs": 600,
-    "env_file": "/secrets/armouring.env"
+    "env_file": "/secrets/armouring/armouring.env"
   },
   {
     "name": "armouring-polypark-sync",
@@ -350,7 +350,7 @@
       "node",
       "--import",
       "/app/jobs/node-dry/register.mjs",
-      "--env-file-if-exists=/secrets/armouring.env",
+      "--env-file-if-exists=/secrets/armouring/armouring.env",
       "scripts/polypark-club-sync.ts"
     ],
     "timeout_secs": 600
@@ -363,7 +363,7 @@
       "armouring-polypark-sync"
     ],
     "timeout_secs": 600,
-    "env_file": "/secrets/armouring.env"
+    "env_file": "/secrets/armouring/armouring.env"
   },
   {
     "name": "armouring-drum-stock-sync",
@@ -373,7 +373,7 @@
       "node",
       "--import",
       "/app/jobs/node-dry/register.mjs",
-      "--env-file-if-exists=/secrets/armouring.env",
+      "--env-file-if-exists=/secrets/armouring/armouring.env",
       "scripts/drum-stock-sync.ts"
     ],
     "timeout_secs": 600
@@ -386,7 +386,7 @@
       "armouring-drum-stock-sync"
     ],
     "timeout_secs": 600,
-    "env_file": "/secrets/armouring.env"
+    "env_file": "/secrets/armouring/armouring.env"
   },
   {
     "name": "armouring-khg-sync",
@@ -396,7 +396,7 @@
       "node",
       "--import",
       "/app/jobs/node-dry/register.mjs",
-      "--env-file-if-exists=/secrets/armouring.env",
+      "--env-file-if-exists=/secrets/armouring/armouring.env",
       "scripts/khg-sync.ts"
     ],
     "timeout_secs": 900
@@ -409,7 +409,7 @@
       "armouring-khg-sync"
     ],
     "timeout_secs": 900,
-    "env_file": "/secrets/armouring.env"
+    "env_file": "/secrets/armouring/armouring.env"
   },
   {
     "name": "armouring-delivery-sheet-sync",
@@ -419,7 +419,7 @@
       "node",
       "--import",
       "/app/jobs/node-dry/register.mjs",
-      "--env-file-if-exists=/secrets/armouring.env",
+      "--env-file-if-exists=/secrets/armouring/armouring.env",
       "scripts/sync-delivery-sheet.ts"
     ],
     "timeout_secs": 900
@@ -432,7 +432,7 @@
       "armouring-delivery-sheet-sync"
     ],
     "timeout_secs": 900,
-    "env_file": "/secrets/armouring.env"
+    "env_file": "/secrets/armouring/armouring.env"
   },
   {
     "name": "armouring-tender-after-smartsheet",
@@ -442,7 +442,7 @@
       "node",
       "--import",
       "/app/jobs/node-dry/register.mjs",
-      "--env-file-if-exists=/secrets/armouring.env",
+      "--env-file-if-exists=/secrets/armouring/armouring.env",
       "entries/tender-after-smartsheet.ts"
     ],
     "timeout_secs": 2700

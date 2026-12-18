@@ -10,7 +10,7 @@ services:
       - "127.0.0.1:8080:8080" # this machine only; ofelia will reach it over the Docker network later
     volumes:
       - data:/data # runs.db, the run history
-      - ./secrets:/secrets:ro # armouring.env, read by the armouring jobs
+      - ./secrets:/secrets:ro # armouring/armouring.env, read by the armouring jobs
 
 volumes:
   data:

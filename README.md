@@ -30,7 +30,7 @@ docker compose up -d --build
 | `GET /runs/{id}` | one run with its output |
 | `GET /compare/{name}` | compares the dry-run report of `{name}` with the one of its rewrite `{name}-rs` |
 
-Secrets are read from `secrets/<app>.env` at the start of each run (copy the `.env.example` beside it).
+Secrets are read from `secrets/<app>/<app>.env` at the start of each run (copy the `<app>.env.example` beside it).
 Set `RUNNER_API_KEY` to require an `x-api-key` header.
 
 ## Migrating a script
@@ -157,5 +157,5 @@ jobs/armouring/                 armouring-dashboard's jobs
   rust/<script>/                  one Rust rewrite per script
   schema-map.json                 table and column names, from prisma/schema.prisma
 tests/parity/                   the no-secrets test bed
-secrets/                        env files, one per app (not in git)
+secrets/<app>/                  env files, one folder per app (only the .env.example is in git)
 ```
