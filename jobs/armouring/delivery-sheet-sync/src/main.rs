@@ -98,7 +98,16 @@ fn sheet_rows(rows: &[Vec<String>]) -> Result<Vec<HashMap<&'static str, String>>
 }
 
 /// "11-Jan-22", "18-05-2026", "18/05/2026", "2026-05-18" -> "2026-05-18"; anything else -> None.
+/// A day past the month's end rolls over as V8's `new Date("2026-04-31T00:00:00Z")` did when the old script stored it
+/// ("31/04/2026" -> "2026-05-01"); a day or month V8 rejects is None.
 fn day(v: Option<&str>) -> Option<String> {
+    let s = sheet_day(v)?;
+    let (y, m, d): (i32, u32, u64) = (s[..4].parse().ok()?, s[5..7].parse().ok()?, s[8..].parse().ok()?);
+    let first = chrono::NaiveDate::from_ymd_opt(y, m, 1).filter(|_| (1..=31).contains(&d))?;
+    Some(first.checked_add_days(chrono::Days::new(d - 1))?.to_string())
+}
+
+fn sheet_day(v: Option<&str>) -> Option<String> {
     let s = js::trim(v.unwrap_or(""));
     if ISO_DAY.is_match(s) {
         return Some(s.to_string());
@@ -269,6 +278,11 @@ mod tests {
         assert_eq!(day(Some("18/05/2026")).as_deref(), Some("2026-05-18"));
         assert_eq!(day(Some(" 2026-05-18 ")).as_deref(), Some("2026-05-18"));
         assert_eq!(day(Some("40/13/2026")), None);
+        assert_eq!(day(Some("31/04/2026")).as_deref(), Some("2026-05-01"));
+        assert_eq!(day(Some("30-Feb-26")).as_deref(), Some("2026-03-02"));
+        assert_eq!(day(Some("2024-02-30")).as_deref(), Some("2024-03-01"));
+        assert_eq!(day(Some("2026-13-01")), None);
+        assert_eq!(day(Some("99-Jan-22")), None);
         assert_eq!(nos(Some("lp22y-00082 LP22Y-00084/0,-")), ["LP22Y-00082", "LP22Y-00084"]);
         assert_eq!(drums(Some("08 DRUM")), Some(8.0));
         assert_eq!(drums(Some("20 drums approx")), Some(20.0));

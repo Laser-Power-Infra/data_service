@@ -95,6 +95,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "armouring_common",
+ "chrono",
  "job_base",
  "regex",
  "serde_json",
