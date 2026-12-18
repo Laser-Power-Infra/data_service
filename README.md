@@ -49,6 +49,23 @@ docker run -d --name ds-test-pg -p 127.0.0.1:55432:5432 -e POSTGRES_PASSWORD=pw 
 TEST_DATABASE_URL=postgres://postgres:pw@127.0.0.1:55432/t cargo test -p data_service
 ```
 
+## Deploying
+
+Like the other apps: a push to `main` runs `.github/workflows/deploy.yml`. GitHub builds the image (which runs every
+test) and pushes it to `ghcr.io/laser-power-infra/data_service`, tagged `latest` and with the short commit. The
+self-hosted runner on the office server then copies `docker-compose.yml` to `D:/data_service`, pulls the image,
+restarts the container, and waits for `/health` to answer.
+
+One-time setup on the server, before the first deploy:
+
+```
+D:/data_service/.env.production                    SCRIPT_LOG_DB and RUNNER_API_KEY
+D:/data_service/secrets/armouring/armouring.env    the armouring jobs' secrets
+```
+
+The container joins the `infra` network (made by the infrastructure repo), where ofelia can reach it as
+`http://data-service:8080`. A deploy restarts the container, so a run going at that moment is recorded as failed.
+
 ## Migrating a script
 
 **Every script that moves into this service goes through these steps, in this order. No exceptions.**

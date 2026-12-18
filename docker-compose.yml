@@ -1,19 +1,28 @@
-# docker compose --env-file .env.production up -d --build
+# Deployed by .github/workflows/deploy.yml: on the server this file sits in D:/data_service and runs the GHCR image.
+#   docker compose --env-file .env.production up -d
+# Locally: docker network create infra (once), then docker compose --env-file .env.production up -d --build
 services:
   data-service:
-    build: .
+    image: ghcr.io/laser-power-infra/data_service:${APP_VERSION:-latest}
+    build: . # local builds only; the server pulls the image above
     container_name: data-service
     restart: unless-stopped # also retries when SCRIPT_LOG_DB is unreachable at start-up
     init: true # passes docker stop on to the service, so it ends at once
     environment:
-      # Only these two, never the whole env file: every job process would inherit the rest.
+      # Only these two, never env_file: every job process would inherit the whole file.
       SCRIPT_LOG_DB: ${SCRIPT_LOG_DB:?set it in .env.production}
       RUNNER_API_KEY: ${RUNNER_API_KEY:?set it in .env.production}
     ports:
-      - "127.0.0.1:8080:8080" # this machine only; ofelia will reach it over the Docker network later
+      - "127.0.0.1:8080:8080" # this machine only; ofelia reaches it as http://data-service:8080 on the infra network
     volumes:
       - data:/data # dry-run reports (the run log is in SCRIPT_LOG_DB)
       - ./secrets:/secrets:ro # armouring/armouring.env, read by the armouring jobs
+    networks:
+      - infra
 
 volumes:
   data:
+
+networks:
+  infra:
+    external: true

@@ -1,0 +1,112 @@
+name: Build and Deploy data_service
+
+# Same pattern as the other apps: GitHub builds the image and pushes it to GHCR, then the self-hosted runner on the
+# office server copies docker-compose.yml to D:/data_service, pulls that image and restarts the container.
+# D:/data_service must already exist on the server and hold .env.production (SCRIPT_LOG_DB, RUNNER_API_KEY) and
+# secrets/armouring/armouring.env.
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.repository }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-and-push:
+    name: Build & Push Docker Image
+    # Only the org repo deploys; forks skip both jobs (deploy needs this one).
+    if: github.repository_owner == 'laser-power-infra'
+    runs-on: ubuntu-latest
+    outputs:
+      short_sha: ${{ steps.vars.outputs.short_sha }}
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Extract Short Commit SHA
+        id: vars
+        run: echo "short_sha=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry (GHCR)
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # The Dockerfile runs every Rust test before the release build, so a failing test stops the deploy here.
+      - name: Build and Push Docker Image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          push: true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          tags: |
+            ghcr.io/laser-power-infra/data_service:latest
+            ghcr.io/laser-power-infra/data_service:${{ steps.vars.outputs.short_sha }}
+
+  deploy:
+    name: Deploy to Server
+    needs: build-and-push
+    runs-on: self-hosted
+    steps:
+      - name: Checkout Latest Code
+        uses: actions/checkout@v4
+
+      - name: Sync Latest docker-compose.yml
+        shell: powershell
+        run: |
+          $ErrorActionPreference = "Stop"
+          Copy-Item -Path "docker-compose.yml" -Destination "D:/data_service/docker-compose.yml" -Force
+          Write-Host "Synced docker-compose.yml to D:/data_service"
+
+      - name: Pull and Restart Container
+        shell: powershell
+        working-directory: D:/data_service
+        env:
+          APP_VERSION: ${{ needs.build-and-push.outputs.short_sha }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          # The runner's two settings come from .env.production, never from the whole file (see docker-compose.yml).
+          docker compose --env-file .env.production pull data-service
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          docker compose --env-file .env.production up -d --no-deps data-service
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+          $repo = "ghcr.io/laser-power-infra/data_service"
+          $allImages = docker images --filter "reference=$repo" --format "{{.ID}}" | Select-Object -Unique
+          $oldImages = $allImages | Select-Object -Skip 2
+          if ($oldImages) {
+              Write-Host "Cleaning up old images: $oldImages"
+              $oldImages | ForEach-Object { docker rmi -f $_ }
+          } else {
+              Write-Host "No old images to prune. Latest and previous images preserved."
+          }
+          docker image prune -f
+
+      # The runner exits at start-up when SCRIPT_LOG_DB is unreachable or another runner holds the database, and
+      # restart: unless-stopped then hides that behind a running container. A deploy is only green once it answers.
+      - name: Check it answers
+        shell: powershell
+        run: |
+          for ($i = 0; $i -lt 30; $i++) {
+              try {
+                  $r = Invoke-RestMethod -Uri "http://127.0.0.1:8080/health" -TimeoutSec 3
+                  if ($r.ok) { Write-Host "data_service is up"; exit 0 }
+              } catch { }
+              Start-Sleep -Seconds 2
+          }
+          docker logs --tail 40 data-service
+          throw "data_service did not answer on http://127.0.0.1:8080/health within 60 s"
