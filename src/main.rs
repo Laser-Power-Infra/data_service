@@ -341,6 +341,43 @@ fn clean_log(text: &str, env: &[(String, String)]) -> String {
     out
 }
 
+/// Runs `cmd` to its end or the time limit, its output into `log`: (exit code, timed out).
+async fn wait_or_kill(mut cmd: Command, timeout_secs: u64, log: Arc<Mutex<Vec<u8>>>) -> std::io::Result<(Option<i32>, bool)> {
+    // Its own process group, so the time limit stops whatever it started too (`npx` -> node, a shell -> its commands).
+    #[cfg(unix)]
+    cmd.process_group(0);
+    let mut child = cmd.spawn()?;
+    let pid = child.id();
+    let out = tokio::spawn(pump(child.stdout.take().expect("stdout is piped"), log.clone()));
+    let err = tokio::spawn(pump(child.stderr.take().expect("stderr is piped"), log.clone()));
+    let ended = match tokio::time::timeout(Duration::from_secs(timeout_secs), child.wait()).await {
+        Ok(Ok(status)) => (status.code(), false),
+        Ok(Err(e)) => {
+            log.lock().unwrap().extend_from_slice(format!("\nwaiting for the process failed: {e}\n").as_bytes());
+            (None, false)
+        }
+        Err(_) => {
+            #[cfg(unix)]
+            if let Some(pid) = pid {
+                // SAFETY: a plain syscall; the group is the one spawned above, which this child leads.
+                unsafe { libc::killpg(pid as libc::pid_t, libc::SIGKILL) };
+            }
+            let _ = child.kill().await;
+            log.lock().unwrap().extend_from_slice(format!("\nstopped: over the {timeout_secs} s time limit\n").as_bytes());
+            (None, true)
+        }
+    };
+    // The pipes close when the process ends; the limit is for a grandchild that kept one open (one that left the group).
+    let stop = [out.abort_handle(), err.abort_handle()];
+    let _ = tokio::time::timeout(Duration::from_secs(5), async {
+        let _ = out.await;
+        let _ = err.await;
+    })
+    .await;
+    stop.iter().for_each(|s| s.abort());
+    Ok(ended)
+}
+
 /// Runs the job's process to its end or its time limit, then writes the result on the run's row.
 async fn execute(app: Shared, job: Job, id: i64, extra: Vec<String>, dry: bool) {
     let began = Instant::now();
@@ -356,35 +393,12 @@ async fn execute(app: Shared, job: Job, id: i64, extra: Vec<String>, dry: bool) 
         let _ = fs::remove_file(&plan); // a run that dies early must not leave the last run's report standing
         cmd.args(&job.dry_args).env("DRY_RUN", "1").env("DRY_PLAN", plan);
     }
-
-    let (exit_code, timed_out) = match cmd.spawn() {
+    let (exit_code, timed_out) = match wait_or_kill(cmd, job.timeout_secs, log.clone()).await {
         Err(e) => {
             log.lock().unwrap().extend_from_slice(format!("could not start {:?} in {}: {e}\n", job.cmd, job.cwd).as_bytes());
             (None, false)
         }
-        Ok(mut child) => {
-            let out = tokio::spawn(pump(child.stdout.take().expect("stdout is piped"), log.clone()));
-            let err = tokio::spawn(pump(child.stderr.take().expect("stderr is piped"), log.clone()));
-            let ended = match tokio::time::timeout(Duration::from_secs(job.timeout_secs), child.wait()).await {
-                Ok(Ok(status)) => (status.code(), false),
-                Ok(Err(e)) => {
-                    log.lock().unwrap().extend_from_slice(format!("\nwaiting for the process failed: {e}\n").as_bytes());
-                    (None, false)
-                }
-                Err(_) => {
-                    let _ = child.kill().await;
-                    log.lock().unwrap().extend_from_slice(format!("\nstopped: over the {} s time limit\n", job.timeout_secs).as_bytes());
-                    (None, true)
-                }
-            };
-            // The pipes close when the process ends; the limit is for a grandchild that kept one open.
-            let _ = tokio::time::timeout(Duration::from_secs(5), async {
-                let _ = out.await;
-                let _ = err.await;
-            })
-            .await;
-            ended
-        }
+        Ok(ended) => ended,
     };
 
     let text = clean_log(&String::from_utf8_lossy(&log.lock().unwrap()), &env);
@@ -698,6 +712,25 @@ mod tests {
         assert_eq!(again.err().map(|r| r.0), Some(StatusCode::CONFLICT));
         task.await.unwrap();
         assert!(app.running.lock().unwrap().is_empty());
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    /// The time limit stops the job's whole process group, so a grandchild holding the output pipe dies too.
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn time_limit_stops_what_the_job_started() {
+        let dir = env::temp_dir().join(format!("ds-timeout-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let mut cmd = Command::new("sh");
+        cmd.args(["-c", "sleep 60 & echo $! > grandchild; sleep 60"]).current_dir(&dir).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped());
+        let began = Instant::now();
+        let ended = wait_or_kill(cmd, 1, Arc::default()).await.unwrap();
+        assert_eq!(ended, (None, true));
+        assert!(began.elapsed() < Duration::from_secs(5), "took {:?}", began.elapsed());
+        let pid = fs::read_to_string(dir.join("grandchild")).unwrap();
+        // gone, or a zombie nobody has reaped yet
+        let state = fs::read_to_string(format!("/proc/{}/stat", pid.trim())).unwrap_or_default();
+        assert!(state.is_empty() || state.rsplit(") ").next().is_some_and(|r| r.starts_with('Z')), "grandchild still running: {state}");
         let _ = fs::remove_dir_all(&dir);
     }
 }
