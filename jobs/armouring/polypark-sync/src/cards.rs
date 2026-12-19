@@ -46,7 +46,33 @@ fn short_cable(cable: &str) -> String {
 }
 
 fn job_name(s: Stage) -> &'static str {
-    ["HT conductor", "HT insulation", "Taping", "Laying", "Inner sheath", "Armouring", "Outer sheath"][s as usize]
+    ["HT conductor", "HT insulation", "Curing", "Taping", "Laying", "Inner sheath", "Armouring", "Outer sheath"][s as usize]
+}
+
+/// The finish line of covered conductor and AB cable is rewinding or laying, not an outer sheath (rules O5, N3).
+fn finish_job(machine: &str) -> Option<&'static str> {
+    if machine.starts_with("Rewinding") {
+        Some("Rewinding")
+    } else if machine.starts_with("Skip 1600") || machine.starts_with("DT-") {
+        Some("Laying")
+    } else {
+        None
+    }
+}
+
+static LAID_BY: LazyLock<Regex> = LazyLock::new(|| Regex::new("^(N3|P11|O5)").expect("regex"));
+
+/// A stage's name on the card for one order: the finish of covered conductor and AB cable is rewinding or laying (O5, N3).
+fn stage_name(plan: &HtPlan, prod_order: &str, s: Stage) -> String {
+    if s != Stage::Finish {
+        return s.label().to_string();
+    }
+    let r = plan.orders.iter().find(|o| o.prod_order == prod_order).and_then(|o| o.finish.as_ref());
+    match r.and_then(|r| r.0.as_deref()).filter(|m| !m.is_empty()).and_then(finish_job) {
+        Some(j) => j.to_string(),
+        None if r.is_some_and(|r| LAID_BY.is_match(&r.1)) => "Laying".to_string(),
+        None => s.label().to_string(),
+    }
 }
 
 /// The feed of a row as the card's structured feed list.
@@ -154,7 +180,8 @@ fn card_rows(plan: &HtPlan, input: &HtInput, rules: &Rules) -> (Vec<CardRow>, Ve
         let cable = short_cable(&r.cable);
         let kv = truthy_num(o.and_then(|o| o.kv));
         let armour = o.and_then(|o| o.armour.as_deref()).filter(|a| !a.is_empty());
-        let mut job = job_name(r.stage).to_string();
+        let finish = if r.stage == Stage::Finish { finish_job(&r.machine) } else { None };
+        let mut job = finish.unwrap_or(job_name(r.stage)).to_string();
         if r.stage == Stage::Insulation {
             if let Some(kv) = kv {
                 job += &format!(" {} kV", js::num_str(kv));
@@ -168,7 +195,7 @@ fn card_rows(plan: &HtPlan, input: &HtInput, rules: &Rules) -> (Vec<CardRow>, Ve
         let core = r.stage.core();
         let size_core = match r.stage {
             Stage::Inner => "INNER sheath".to_string(),
-            Stage::Finish => "OUTER sheath".to_string(),
+            Stage::Finish => finish.map(str::to_uppercase).unwrap_or_else(|| "OUTER sheath".to_string()),
             _ => match (core, truthy_num(o.and_then(|o| o.sqmm))) {
                 (true, Some(q)) => format!("{} sq mm – {} kV core", js::num_str(q), o.and_then(|o| o.kv).map(js::num_str).unwrap_or_else(|| "?".into())),
                 _ => "–".to_string(),
@@ -223,7 +250,7 @@ fn not_planned_rows(plan: &HtPlan) -> Vec<Value> {
         .into_iter()
         .map(|(po, hs)| {
             let own = hs.iter().find(|h| h.code != "–").unwrap_or(&hs[0]);
-            let stages = hs.iter().map(|h| h.stage.label().to_lowercase()).collect::<Vec<_>>().join(", ");
+            let stages = hs.iter().map(|h| stage_name(plan, &po, h.stage).to_lowercase()).collect::<Vec<_>>().join(", ");
             json!({ "customer": first_part(&hs[0].party), "orders": format!("{po} {stages}"), "lot": hs[0].lot_no, "reason_code": if own.code == "–" { Value::Null } else { json!(own.code) }, "cr_qty": null, "sfg_qty": null })
         })
         .collect();
@@ -235,7 +262,7 @@ fn not_planned_rows(plan: &HtPlan) -> Vec<Value> {
 fn to_confirm_rows(plan: &HtPlan) -> Vec<[String; 5]> {
     let mut out: Vec<[String; 5]> = HT_RULES["toConfirm"].as_array().into_iter().flatten().map(|p| ["–".to_string(), js::text(&p[0]), js::text(&p[1]), "to confirm".to_string(), "MD".to_string()]).collect();
     for (code, hs) in group_by(plan.held.iter().filter(|h| RULE_Q_B6.is_match(&h.code) && !h.text.starts_with("Waits for")), |h| h.code.clone()) {
-        let machine = unique(hs.iter().map(|h| h.stage.label().to_string())).join(" · ");
+        let machine = unique(hs.iter().map(|h| stage_name(plan, &h.prod_order, h.stage))).join(" · ");
         let orders = unique(hs.iter().map(|h| h.prod_order.clone())).join(", ");
         let field = hold_text(&code).map(|t| t.split(':').next().unwrap_or("").to_string()).unwrap_or(code);
         out.push([machine, orders, field, "not planned".to_string(), "MD".to_string()]);

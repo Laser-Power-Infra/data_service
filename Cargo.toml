@@ -30,6 +30,7 @@ libc = "0.2"
 # The jobs, one Rust crate per job, grouped by app: jobs/<app>/<job>/ (README, "Layout").
 [workspace]
 members = ["jobs/base", "jobs/armouring/*"]
+exclude = ["jobs/armouring/parity"] # the Node side of a parity run, not a crate
 
 [workspace.dependencies]
 job_base = { path = "jobs/base" }

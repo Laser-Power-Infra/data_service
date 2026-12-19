@@ -68,6 +68,8 @@ pub struct SfgOrder {
     pub approved: &'static str,
     pub fg_net: f64,
     pub fg_done: f64,
+    /// An SFG line of the order has HOD Mukesh / Kamlesh (Kharagpur), CR-B-04.
+    pub kgp_hod: bool,
 }
 
 /// sources.ts `Tables`. Rows that are only stored are kept as objects with the old code's field names, in its order.
@@ -121,6 +123,7 @@ impl SfgOrder {
             ("approved", J::str(self.approved)),
             ("fgNet", J::Num(self.fg_net)),
             ("fgDone", J::Num(self.fg_done)),
+            ("kgpHod", J::Bool(self.kgp_hod)),
         ])
     }
 }
@@ -347,6 +350,35 @@ fn plant_of(hod: &J) -> &'static str {
     }
 }
 
+/// withClone's `kgpHod` (CR-B-04): a line of the order has a Kharagpur HOD in its PD/Done record or in one of its split
+/// parts. Read as `rows.some(...)` reads: line by line, the record before the splits, and the first hit stops it. The
+/// errors are the ones JavaScript throws on splits of the wrong shape.
+fn kgp_hod(rows: &[&J], c: &Sfg, inputs: &HashMap<String, &J>) -> Result<bool> {
+    for r in rows {
+        let k = line_key(r);
+        if plant_of(inputs.get(&k).map_or(&J::Null, |x| x.get("hod"))) == "KHARAGPUR" {
+            return Ok(true);
+        }
+        if c.splits == J::Null {
+            bail!("Cannot read properties of null (reading '{k}')");
+        }
+        let parts = match c.splits.get(&k) {
+            J::Null => &[][..],
+            J::Arr(a) => a.as_slice(),
+            _ => bail!("(c.splits[k] ?? []).some is not a function"),
+        };
+        for s in parts {
+            if *s == J::Null {
+                bail!("Cannot read properties of null (reading 'hod')");
+            }
+            if plant_of(s.get("hod")) == "KHARAGPUR" {
+                return Ok(true);
+            }
+        }
+    }
+    Ok(false)
+}
+
 /// clone.ts doneOf: manual done (split parts, the HOD's pending = 0, the Done tick, or the entered qty) plus the
 /// Entry Dashboard qty when the line's HOD is at a plant where that is switched on. Sums run in the old code's order.
 /// The errors are the ones JavaScript throws on an API answer of the wrong shape (no `cfg`, `splits` null, a split
@@ -426,8 +458,8 @@ fn some(s: String) -> Option<String> {
 }
 
 /// clone.ts withClone, for the one case this job has: the sheets give men per shift (S4) and nothing else, so every
-/// order line, BOM line, drum and RM stock row is the API's. Orders kept: every P7 order and every order Club & Run
-/// lists (`club_orders`), while a line of it is still open (> 0.05).
+/// order line, BOM line, drum and RM stock row is the API's. Orders kept: every P7 order, every order with HOD Mukesh /
+/// Kamlesh on a line (CR-B-04) and every order Club & Run lists (`club_orders`), while a line of it is still open (> 0.05).
 pub fn with_clone(men: Vec<J>, c: &Sfg, club_orders: &HashSet<String>) -> Result<Tables> {
     let inputs: HashMap<String, &J> = c.inputs.iter().map(|x| (x.get("line_id").text(), x)).collect();
     // a null among the sums fails the first line that reads them (`s.lk`)
@@ -455,7 +487,8 @@ pub fn with_clone(men: Vec<J>, c: &Sfg, club_orders: &HashSet<String>) -> Result
 
     let (mut lines, mut sfg_orders) = (Vec::new(), Vec::new());
     for (o, rows) in &by_order {
-        if !o.starts_with("P7") && !club_orders.contains(o) {
+        let kgp_hod = kgp_hod(rows, c, &inputs)?;
+        if !o.starts_with("P7") && !kgp_hod && !club_orders.contains(o) {
             continue;
         }
         // the feed repeats a few lines: one per stage and item, the last one read, in the first one's place
@@ -504,6 +537,7 @@ pub fn with_clone(men: Vec<J>, c: &Sfg, club_orders: &HashSet<String>) -> Result
             approved: if t("APPROVE_STATUS") == "APPROVED" { "Yes" } else { "No" },
             fg_net: rows[0].get("FG_NET_ORDERQTY").num(),
             fg_done: rows[0].get("FG_PRODUCTION_QTY").num(),
+            kgp_hod,
         });
     }
 
@@ -670,7 +704,7 @@ pub mod tests {
         assert_eq!(read().await.err().unwrap().to_string(), "Invalid URL");
     }
 
-    // Each message is what the old code threw for the same answer (checked by running both against a fake API).
+    // tests/a/with-clone-errors.golden.json: [case, what the old withClone threw for it, or null] (tests/golden.mjs).
     #[test]
     fn answers_of_the_wrong_shape_fail_with_javascripts_words() {
         let run = |change: &dyn Fn(&mut Sfg)| {
@@ -678,19 +712,25 @@ pub mod tests {
             change(&mut c);
             with_clone(Vec::new(), &c, &HashSet::new()).map(|_| ()).map_err(|e| e.to_string())
         };
-        assert_eq!(run(&|_| {}), Ok(()));
         let text = |s: &str| J::parse(s).unwrap();
-        assert_eq!(run(&|c| c.ed_cfg = None), Err("Cannot read properties of undefined (reading 'KHARAGPUR')".into()));
-        assert_eq!(run(&|c| c.ed_cfg = Some(J::Null)), Err("Cannot read properties of null (reading 'KHARAGPUR')".into()));
-        assert_eq!(run(&|c| c.ed_cfg = Some(J::Num(5.0))), Ok(()));
-        assert_eq!(run(&|c| c.ed_sums.push(J::Null)), Err("Cannot read properties of null (reading 'lk')".into()));
-        assert_eq!(run(&|c| c.splits = J::Null), Err("Cannot read properties of null (reading 'P726Y-0001||MC1||B1||S100')".into()));
-        let with_split = |part: &str| run(&|c| c.splits = text(&format!(r#"{{"P726Y-0001||MC1||B4||S120":{part}}}"#)));
-        assert_eq!(with_split(r#""abc""#), Err("parts.reduce is not a function".into()));
-        assert_eq!(with_split(r#"{"length":2}"#), Err("parts.reduce is not a function".into()));
-        assert_eq!(with_split(r#"{"a":1}"#), Ok(()));
-        assert_eq!(with_split(r#"[{"qty":1},null]"#), Err("Cannot read properties of null (reading 'done')".into()));
-        assert_eq!(with_split(r#"[{"qty":1},5]"#), Ok(()));
+        let golden: Vec<(String, Option<String>)> = serde_json::from_str(include_str!("../tests/a/with-clone-errors.golden.json")).unwrap();
+        assert!(golden.len() > 30);
+        for (case, want) in golden {
+            let got = match case.as_str() {
+                "as is" => run(&|_| {}),
+                "cfg undefined" => run(&|c| c.ed_cfg = None),
+                "cfg null" => run(&|c| c.ed_cfg = Some(J::Null)),
+                "cfg 5" => run(&|c| c.ed_cfg = Some(J::Num(5.0))),
+                "null sum" => run(&|c| c.ed_sums.push(J::Null)),
+                "splits null" => run(&|c| c.splits = J::Null),
+                "splits list" => run(&|c| c.splits = text("[1,2]")),
+                split => {
+                    let (key, part) = split.strip_prefix("split ").unwrap().split_once(' ').unwrap();
+                    run(&|c| c.splits = J::Obj(vec![(key.to_string(), text(part))]))
+                }
+            };
+            assert_eq!(got.err(), want, "{case}");
+        }
     }
 
     #[test]

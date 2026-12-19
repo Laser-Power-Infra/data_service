@@ -486,7 +486,8 @@ fn qty_of(x: &Value) -> f64 {
 
 /// Layers and outs of the given items from the year's opening stock and stock movements, per item code.
 pub fn ledger(items: &HashSet<String>, opening: &[Value], movements: &[Value], fy_start: Ms) -> (Ordered<Vec<Layer>>, Ordered<Vec<Outflow>>) {
-    let (mut layers, mut outs): (Ordered<Vec<Layer>>, Ordered<Ordered<(Ms, f64)>>) = (Ordered::new(), Ordered::new());
+    let mut layers: Ordered<Vec<Layer>> = Ordered::new();
+    let mut outs: Ordered<Ordered<(Ms, f64)>> = Ordered::new();
     let mut open: Ordered<(f64, f64)> = Ordered::new();
     for o in opening {
         let c = txt(&o["ITEM_CODE"]); // null rows were refused before

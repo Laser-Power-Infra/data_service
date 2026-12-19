@@ -1,10 +1,13 @@
 //! The order chain: sales tables, item master, spooling lots, bobbin status and log, invoices, MC-stage BOMs, FIFO
 //! stage costs and the PV sheet, one after another; a failed step does not stop the ones after it.
-//! Rewritten from armouring-dashboard entries/order-chain.ts (lib/sales/sync.ts, sale-bills.ts, pv-sheet.ts,
-//! lib/factory/items.ts, spool-lots.ts, bobbin-status.ts, bobbin-log.ts, entry.ts, mc-bom-sync.ts, bom-check.ts,
-//! cost-sync.ts, fifo.ts, lib/dhulagori/source.ts, lib/sheets/client.ts).
+//! Rewritten from armouring-dashboard app/api/jobs/order-chain/route.ts as entries/order-chain.ts runs it outside the
+//! web app (lib/connectors.ts `switchedOff`, lib/sales/sync.ts, sale-bills.ts, pv-sheet.ts, lib/factory/items.ts,
+//! spool-lots.ts, bobbin-status.ts, bobbin-log.ts, entry.ts, mc-bom-sync.ts, bom-check.ts, cost-sync.ts, fifo.ts,
+//! lib/dhulagori/source.ts, lib/sheets/client.ts).
 //! Not here, as in the old entry: the order-mail relink (lib/mail/sync.ts). It needs the app's AI assistant and stays
 //! with the app's own order-mail job.
+//! Checked against armouring commit 1bc8bba: the route gained the Connectors page's On / Off switch (ported below, with
+//! entries/order-chain.ts); none of the lib files changed since the rewrite.
 
 mod factory;
 mod fetch;
@@ -65,8 +68,22 @@ fn step(done: Result<Out>) -> (bool, J) {
     }
 }
 
+/// The route's reply when the job is switched off on the Connectors page (lib/connectors.ts `switchedOff`).
+const SWITCHED_OFF: &str = "{\n  \"ok\": true,\n  \"success\": true,\n  \"skipped\": \"Sales chain is switched off on the Connectors page\"\n}";
+
+/// `offConnectors().includes(key)`: settings.connectors_off holds the keys switched off.
+fn is_off(connectors_off: &Value, key: &str) -> bool {
+    // shortcut: string items only (String() of a nested array could also match); setConnector writes strings only.
+    connectors_off.as_array().is_some_and(|keys| keys.iter().any(|k| k.as_str() == Some(key)))
+}
+
 async fn chain(sheets: Sheets) -> Result<bool> {
     let db = armouring_common::db().await?;
+    let off = db.one(&format!("select value from {} where key = $1", db.t("settings")), &[Value::from("connectors_off")]).await?;
+    if is_off(&off.map_or(Value::Null, |r| r["value"].clone()), "order-chain") {
+        say!(SWITCHED_OFF);
+        return Ok(true);
+    }
     let (sales_ok, sales) = sales::sync_sales(&db).await?;
 
     let mut items = Vec::new();

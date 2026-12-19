@@ -2,7 +2,12 @@
 //! SFG Data API into the plant's own tables. Rewritten from armouring-dashboard scripts/polypark-club-sync.ts with
 //! lib/cards/clone.ts (the SFG read), lib/dhulagori/polypark-sync.ts, club-sync.ts, conductor-rules.ts, ht-plan.ts,
 //! ht-load.ts, ht-rules.ts, other-routes.ts, lot-sheet.ts, kgp-transfers.ts, order-parts.ts, make-cards.ts, cards.ts and
-//! the parts of lib/club/club.ts, lib/club/polypark.ts and lib/cards/v5/rules.ts they call.
+//! the parts of lib/club/club.ts, lib/club/load.ts (`ppCounts`, `ppSizes`), lib/club/polypark.ts (`countOf`,
+//! `armourSizeOf`, `gradeOf`, `parseArmour`) and lib/cards/v5/rules.ts they call, at armouring commit 1bc8bba: Poly Park
+//! HT rules v13 (data/polypark_ht_rules.json: curing, E6 insulation HOD lines, P7-P15) and the cards rules of 18-Dec-26
+//! (data/polypark_cards_v5_rules.json); the lot sheet's Strip-Wire Count tab is read with the lots (P13).
+//! Cannot match (rule 9): the wording of a Google or database error, stored as `lastError` of pp_ht_lots /
+//! pp_kgp_transfers when a sheet read fails, or printed to stderr; the exit code matches.
 //!
 //! `--dry` prints what the SFG read holds and writes nothing. Without it the whole sync runs, `cards: true` included:
 //! that is a new card version as ROWS in card_issues / card_plan / card5_* (no PDF is made).

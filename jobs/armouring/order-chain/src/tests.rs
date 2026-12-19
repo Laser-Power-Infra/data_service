@@ -88,3 +88,13 @@ fn fifo_prices_as_the_old_code_does() {
 async fn parity_run_with_fixture_sheets() {
     job_base::run(crate::chain(Sheets::Fixture(serde_json::from_str(SHEETS).unwrap()))).await
 }
+
+#[test]
+fn switched_off_as_the_connectors_page_keeps_it() {
+    use crate::{is_off, SWITCHED_OFF};
+    assert!(is_off(&json!(["cards", "order-chain"]), "order-chain"));
+    assert!(!is_off(&json!(["order-chain-x", "master-sheets"]), "order-chain"));
+    assert!(!is_off(&json!("order-chain"), "order-chain") && !is_off(&Value::Null, "order-chain"));
+    let reply: Value = serde_json::from_str(SWITCHED_OFF).unwrap();
+    assert_eq!(reply, json!({ "ok": true, "success": true, "skipped": "Sales chain is switched off on the Connectors page" }));
+}

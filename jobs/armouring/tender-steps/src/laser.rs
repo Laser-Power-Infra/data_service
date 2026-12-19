@@ -17,7 +17,9 @@ use crate::{
 
 const LASER_DB_JOB: &str = "laser-db:merge";
 /// Tender-row fields people edit in laser-tender's list: its value wins, an emptied field too.
-const EDITED: [&str; 7] = ["allocatedTo", "status", "LostStillScope", "contactNo", "emailId", "emailSubjectLine", "reverseAuctionApplicable"];
+const EDITED: [&str; 6] = ["status", "LostStillScope", "contactNo", "emailId", "emailSubjectLine", "reverseAuctionApplicable"];
+/// Allocated here (lib/tender/allocation.ts): laser-tender's name only fills an empty one.
+const OURS: [&str; 1] = ["allocatedTo"];
 /// Tender-row fields its costing jobs fill and nothing here does: its value when it has one; never emptied.
 const FILLED: [&str; 14] = [
     "attachmentUrl", "costingScanAttemptedAt", "cvaValue", "proposedErpItemName", "proposedQty", "priceBasis", "aluminiumPrice", "aluminiumAlloyPrice", "copperTapePrice",
@@ -97,7 +99,7 @@ async fn merge(src_url: &str, db: &Db, dry_run: bool, started: &str, counts: &mu
         let ours = columns(db, t).await?;
         common.insert(t, columns(src, t).await.map_err(plain)?.into_iter().filter(|c| ours.contains(c)).collect());
     }
-    let edited_filled = EDITED.iter().chain(FILLED.iter()).map(|c| q(c)).collect::<Vec<_>>().join(", ");
+    let edited_filled = EDITED.iter().chain(OURS.iter()).chain(FILLED.iter()).map(|c| q(c)).collect::<Vec<_>>().join(", ");
     let tenders = json_rows(src, &format!("(SELECT \"docketNumber\", {edited_filled} FROM \"SmartsheetTender\" WHERE \"docketNumber\" IS NOT NULL) x")).await.map_err(plain)?;
     let assignees = rows_of(src, "tender_assignee").await.map_err(plain)?;
     let mut source: HashMap<&str, Vec<J>> = HashMap::new();
@@ -122,8 +124,16 @@ async fn merge(src_url: &str, db: &Db, dry_run: bool, started: &str, counts: &mu
     db.begin().await?;
     let done: Result<()> = async {
         // By docket: a row's id differs between the two databases.
-        let next = |c: &str| if EDITED.contains(&c) { format!("r.{}", q(c)) } else { format!("coalesce(r.{0}, t.{0})", q(c)) };
-        let all: Vec<&str> = EDITED.iter().chain(FILLED.iter()).copied().collect();
+        let next = |c: &str| {
+            if EDITED.contains(&c) {
+                format!("r.{}", q(c))
+            } else if OURS.contains(&c) {
+                format!("coalesce(nullif(btrim(t.{0}), ''), r.{0})", q(c))
+            } else {
+                format!("coalesce(r.{0}, t.{0})", q(c))
+            }
+        };
+        let all: Vec<&str> = EDITED.iter().chain(OURS.iter()).chain(FILLED.iter()).copied().collect();
         let sets = all.iter().map(|c| format!("{} = {}", q(c), next(c))).collect::<Vec<_>>().join(", ");
         let was = all.iter().map(|c| format!("t.{}", q(c))).collect::<Vec<_>>().join(", ");
         let will = all.iter().map(|c| next(c)).collect::<Vec<_>>().join(", ");

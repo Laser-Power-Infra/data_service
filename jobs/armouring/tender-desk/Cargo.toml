@@ -1,0 +1,14 @@
+[package]
+name = "armouring-tender-desk"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+job_base.workspace = true
+armouring_common.workspace = true
+anyhow.workspace = true
+regex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+indexmap = "2" # JavaScript's Map: a key set again keeps its first place

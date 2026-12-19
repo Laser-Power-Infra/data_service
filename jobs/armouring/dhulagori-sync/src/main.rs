@@ -1,5 +1,6 @@
 //! Pulls ERP and Grid production into the app's database. Kharagpur rows are dropped before they are stored.
 //! Rewritten from armouring-dashboard scripts/dhulagori-sync.ts (lib/dhulagori/sync.ts, plant.ts, source.ts).
+//! Checked against armouring commit 1bc8bba: none of these files changed since the rewrite.
 
 use std::{
     collections::{HashMap, HashSet},

@@ -1,15 +1,15 @@
 //! Every attachment already in Smartsheet, annexed to its docket in the app: one row per attachment in `attachment`
 //! (source 'smartsheet'), matched by the row's Smartsheet id. Files stay in Smartsheet. Safe to repeat.
-//! Rewritten from lib/tender/smartsheet-attachments.ts (syncSmartsheetAttachments, listSheet).
+//! Rewritten from lib/tender/smartsheet-attachments.ts (syncSmartsheetAttachments, listSheet), at 1bc8bba.
 
 use std::collections::{HashMap, HashSet};
 
 use anyhow::Result;
-use job_base::{js, json, Db, Value};
+use job_base::{db::whole_numbers, js, json, Db, Value};
 use serde::Serialize;
 use serde_json::Map;
 
-use crate::smartsheet::{either, smartsheets, ss_get, string, token, upsert};
+use crate::smartsheet::{either, smartsheets, ss_get, string, token};
 
 #[derive(Serialize, Default)]
 #[serde(rename_all = "camelCase")]
@@ -82,9 +82,36 @@ fn row_id(a: &Value, comment_row: &HashMap<String, Value>) -> Option<String> {
     id.filter(|v| !v.is_null()).map(js::text)
 }
 
-/// A list of texts as Postgres reads an array: `= ANY($2)`.
-fn pg_array(items: &[String]) -> String {
-    format!("{{{}}}", items.iter().map(|s| format!("\"{}\"", s.replace('\\', "\\\\").replace('"', "\\\""))).collect::<Vec<_>>().join(","))
+/// A list as Postgres reads an array (`= ANY($2)`, `unnest($1::text[])`): null is NULL, anything else its text, quoted.
+fn pg_array(items: &[Value]) -> String {
+    let quote = |s: String| format!("\"{}\"", s.replace('\\', "\\\\").replace('"', "\\\""));
+    format!("{{{}}}", items.iter().map(|v| match whole_numbers(v) { Value::Null => "NULL".into(), Value::String(s) => quote(s), o => quote(o.to_string()) }).collect::<Vec<_>>().join(","))
+}
+
+/// The upsert of a sheet's attachments, 1000 rows a statement, each parameter one column of them (lib/tender/smartsheet-attachments.ts).
+const UPSERT: &str = "INSERT INTO attachment (id, docket_no, item_id, kind, filename, storage_path, bytes, source, smartsheet_attachment_id, uploaded_by, uploaded_at)
+         SELECT nextval('attachment_id_seq'), t.docket_no, t.item_id, t.kind, t.filename, t.path, t.bytes, 'smartsheet', t.ss_id, t.by, coalesce(t.at, now())
+         FROM unnest($1::text[], $2::bigint[], $3::text[], $4::text[], $5::text[], $6::bigint[], $7::bigint[], $8::text[], $9::timestamptz[])
+           AS t(docket_no, item_id, kind, filename, path, bytes, ss_id, by, at)
+         ON CONFLICT (smartsheet_attachment_id) WHERE smartsheet_attachment_id IS NOT NULL
+         DO UPDATE SET docket_no = EXCLUDED.docket_no, item_id = EXCLUDED.item_id, kind = EXCLUDED.kind, filename = EXCLUDED.filename, storage_path = EXCLUDED.storage_path, bytes = EXCLUDED.bytes
+         RETURNING (xmax = 0) AS inserted";
+
+/// The parameters of each statement: one row per attachment id, where the id first stood, with its last values (a
+/// JavaScript Map: a list page can repeat an id, and one upsert may touch a row once), then 1000 rows a statement,
+/// turned into columns.
+fn statements(rows: Vec<(String, Vec<Value>)>) -> Vec<Vec<Value>> {
+    let (mut put, mut at): (Vec<Vec<Value>>, HashMap<String, usize>) = (Vec::new(), HashMap::new());
+    for (id, row) in rows {
+        match at.get(&id) {
+            Some(&i) => put[i] = row,
+            None => {
+                at.insert(id, put.len());
+                put.push(row);
+            }
+        }
+    }
+    put.chunks(1000).map(|part| (0..9).map(|c| Value::Array(part.iter().map(|r| r[c].clone()).collect())).collect()).collect()
 }
 
 /// The values stored for one attachment, in the INSERT's order.
@@ -122,11 +149,12 @@ pub async fn sync_attachments(db: &Db, dry: bool) -> Result<AttachResult> {
         let found = if row_ids.is_empty() {
             Vec::new()
         } else if cfg.kind == "sales_enquiry" {
-            db.rows("SELECT smartsheet_row_id::text AS row_id, docket_no, NULL::bigint AS item_id FROM enquiry WHERE source_sheet_id::text = $1 AND smartsheet_row_id::text = ANY($2)", &[json!(cfg.sheet_id), json!(pg_array(&row_ids))]).await?
+            db.rows("SELECT smartsheet_row_id::text AS row_id, docket_no, NULL::bigint AS item_id FROM enquiry WHERE source_sheet_id::text = $1 AND smartsheet_row_id::text = ANY($2)", &[json!(cfg.sheet_id), json!(pg_array(&row_ids.iter().map(|s| json!(s)).collect::<Vec<_>>()))]).await?
         } else {
-            db.rows("SELECT smartsheet_row_id::text AS row_id, docket_no, id AS item_id FROM enquiry_item WHERE source_sheet_id::text = $1 AND smartsheet_row_id::text = ANY($2)", &[json!(cfg.sheet_id), json!(pg_array(&row_ids))]).await?
+            db.rows("SELECT smartsheet_row_id::text AS row_id, docket_no, id AS item_id FROM enquiry_item WHERE source_sheet_id::text = $1 AND smartsheet_row_id::text = ANY($2)", &[json!(cfg.sheet_id), json!(pg_array(&row_ids.iter().map(|s| json!(s)).collect::<Vec<_>>()))]).await?
         };
         let by_row: HashMap<String, &Value> = found.iter().map(|r| (js::text(&r["row_id"]), r)).collect();
+        let mut put = Vec::new();
         for (a, id) in rows {
             let Some(hit) = id.and_then(|id| by_row.get(&id)).filter(|h| h["docket_no"].as_str().is_some_and(|d| !d.is_empty())) else {
                 res.no_docket += 1;
@@ -136,17 +164,15 @@ pub async fn sync_attachments(db: &Db, dry: bool) -> Result<AttachResult> {
                 res.annexed += 1;
                 continue;
             }
-            let (inserted, _) = upsert(
-                db,
-                "INSERT INTO attachment (id, docket_no, item_id, kind, filename, storage_path, bytes, source, smartsheet_attachment_id, uploaded_by, uploaded_at)
-         VALUES (nextval('attachment_id_seq'), $1, $2::bigint, $3, $4, $5, $6, 'smartsheet', $7::bigint, $8, coalesce($9::timestamptz, now()))
-         ON CONFLICT (smartsheet_attachment_id) WHERE smartsheet_attachment_id IS NOT NULL
-         DO UPDATE SET docket_no = EXCLUDED.docket_no, item_id = EXCLUDED.item_id, kind = EXCLUDED.kind, filename = EXCLUDED.filename, storage_path = EXCLUDED.storage_path, bytes = EXCLUDED.bytes
-         RETURNING (xmax = 0) AS inserted",
-                &insert_params(&hit["docket_no"], &hit["item_id"], a, &cfg.sheet_id),
-            )
-            .await?;
-            *(if inserted > 0 { &mut res.annexed } else { &mut res.updated }) += 1;
+            put.push((string(a.get("id")), insert_params(&hit["docket_no"], &hit["item_id"], a, &cfg.sheet_id)));
+        }
+        for params in statements(put) {
+            let len = params[0].as_array().map_or(0, Vec::len) as u64;
+            let line = json!({ "op": "sql", "sql": UPSERT.split_whitespace().collect::<Vec<_>>().join(" "), "params": params.iter().map(whole_numbers).collect::<Vec<_>>() });
+            // the count of the rows it inserted; every other row it touched was updated
+            let inserted = db.exec_as(line, &format!("WITH w AS ({UPSERT}) SELECT FROM w WHERE w.inserted"), &params.iter().map(|c| json!(pg_array(c.as_array().unwrap()))).collect::<Vec<_>>()).await?;
+            res.annexed += inserted;
+            res.updated += len - inserted;
         }
     }
     if res.no_docket > 0 {
@@ -173,12 +199,57 @@ mod tests {
         ids.iter().flatten().for_each(|id| if !unique.contains(id) { unique.push(id.clone()) });
         // what the old code asked the database for
         assert_eq!(json!(unique), g["rowIds"]);
-        assert_eq!(pg_array(&["12".into(), "a\"b".into()]), r#"{"12","a\"b"}"#);
+        assert_eq!(pg_array(&[json!("12"), json!("a\"b")]), r#"{"12","a\"b"}"#);
         // and what it stored for each attachment whose row has a docket, in the list's order
         let by_row: HashMap<String, &Value> = g["dbRows"].as_array().unwrap().iter().map(|r| (js::text(&r["row_id"]), r)).collect();
         let stored: Vec<Value> = all.iter().zip(&ids).filter_map(|(a, id)| by_row.get(id.as_ref()?).filter(|h| !h["docket_no"].as_str().unwrap_or("").is_empty()).map(|hit| json!(insert_params(&hit["docket_no"], &hit["item_id"], a, g["sheetId"].as_str().unwrap())))).collect();
         assert_eq!(stored.len(), 4);
         assert_eq!(whole_numbers(&json!(stored)), whole_numbers(&g["inserts"]));
         assert_eq!(json!(all.len() - stored.len()), g["result"]["noDocket"]);
+    }
+
+    /// A real run: the old code (1bc8bba) upserts a sheet's attachments 1000 rows a statement, one row per attachment id.
+    #[test]
+    fn a_real_run_upserts_1000_rows_a_statement_one_per_id() {
+        let g = &GOLDEN["attachments"];
+        let b = &g["batch"];
+        assert_eq!(UPSERT, b["statements"][0]["sql"].as_str().unwrap());
+        // the fixture with its first attachment listed again later: one row for it, where it first stood, with the later values
+        let mut comment_row = HashMap::new();
+        comment_rows(&g["discussions"], &mut comment_row);
+        let by_row: HashMap<String, &Value> = g["dbRows"].as_array().unwrap().iter().map(|r| (js::text(&r["row_id"]), r)).collect();
+        let sheet = g["sheetId"].as_str().unwrap();
+        let put = |list: Vec<Value>, by_row: &HashMap<String, &Value>, sheet: &str| -> Vec<(String, Vec<Value>)> {
+            list.into_iter()
+                .map(slim)
+                .filter_map(|a| {
+                    let hit = by_row.get(&row_id(&a, &comment_row)?).filter(|h| h["docket_no"].as_str().is_some_and(|d| !d.is_empty()))?;
+                    Some((string(a.get("id")), insert_params(&hit["docket_no"], &hit["item_id"], &a, sheet)))
+                })
+                .collect()
+        };
+        let mut list = g["list"].as_array().unwrap().clone();
+        list.push(b["extra"].clone());
+        let got = statements(put(list, &by_row, sheet));
+        assert_eq!(got.len(), 1);
+        assert_eq!(whole_numbers(&json!(got[0])), whole_numbers(&b["statements"][0]["params"]));
+
+        // 1, 1000 and 1001 different ids, each sheet with its first id listed again at the end: 1, 1000, then 1000 + 1 rows
+        let hit = json!({ "row_id": "1001", "docket_no": "ENQ-1", "item_id": 7 });
+        let by_row: HashMap<String, &Value> = HashMap::from([("1001".to_string(), &hit)]);
+        let make = |n: u64| (0..n).map(|i| json!({ "id": 20000 + i, "name": format!("n{i}"), "attachmentType": "FILE", "parentType": "ROW", "parentId": 1001 })).chain([json!({ "id": 20000, "name": "again", "attachmentType": "FILE", "parentType": "ROW", "parentId": 1001 })]).collect::<Vec<_>>();
+        let got: Vec<Value> = [(1, "5621905471000452"), (1000, "5887687107235716"), (1001, "7785205806092164")]
+            .into_iter()
+            .flat_map(|(n, sheet)| statements(put(make(n), &by_row, sheet)))
+            .map(|cols| {
+                let n = cols[0].as_array().unwrap().len();
+                let row = |i: usize| cols.iter().map(|c| c[i].clone()).collect::<Vec<_>>();
+                json!({ "len": n, "first": row(0), "last": row(n - 1), "sameSql": true })
+            })
+            .collect();
+        assert_eq!(whole_numbers(&json!(got)), whole_numbers(&g["sizes"]["statements"]));
+
+        // what Postgres is sent for each column
+        assert_eq!(pg_array(&[json!("a\"b"), Value::Null, json!(1536.0), json!("x\\y"), json!(7)]), r#"{"a\"b",NULL,"1536","x\\y","7"}"#);
     }
 }

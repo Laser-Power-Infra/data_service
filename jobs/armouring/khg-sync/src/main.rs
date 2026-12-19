@@ -1,6 +1,10 @@
 //! The Capital Goods Vendor Master and the KHG subject trackers (Google Sheets, read only) -> schema khg, the MD's KHG
 //! website database. Nothing is written to a sheet and nothing is sent.
-//! Rewritten from armouring-dashboard scripts/khg-sync.ts (lib/khg/parse.ts, lib/khg/sync.ts, lib/khg/trackers.ts).
+//! Rewritten from armouring-dashboard scripts/khg-sync.ts (lib/khg/parse.ts, lib/khg/sync.ts, lib/khg/trackers.ts),
+//! at armouring commit 1bc8bba: the sheets read are the website's copies (CG sheet and trackers, new ids). Every tab
+//! of the CG sheet that is not "App – …" nor in NON_VENDOR_TABS is a vendor category, the copies' "Dashboard – …"
+//! tabs (Change Log, Journal) included, as the old code does.
+//! Cannot match (rule 9): the wording of a Google or database error, which goes to stderr; the exit code matches.
 //!
 //! Arguments, as the old script: `--trackers-only` skips the vendor master; `--from <dir>` loads a tracker the service
 //! account cannot read from <dir>/<sheetId>.json ([{tab, rows}], a read of the sheet made by a person who can open it).

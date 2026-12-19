@@ -7797,7 +7797,213 @@
     null,
     null
    ]
-  ]
+  ],
+  "batch": {
+   "extra": {
+    "id": 9001,
+    "name": "spec v2.pdf",
+    "attachmentType": "FILE",
+    "parentType": "ROW",
+    "parentId": 1001,
+    "sizeInKb": 1.5,
+    "createdAt": "2026-12-02T10:00:00Z",
+    "createdBy": {
+     "name": "B"
+    }
+   },
+   "statements": [
+    {
+     "sql": "INSERT INTO attachment (id, docket_no, item_id, kind, filename, storage_path, bytes, source, smartsheet_attachment_id, uploaded_by, uploaded_at)\n         SELECT nextval('attachment_id_seq'), t.docket_no, t.item_id, t.kind, t.filename, t.path, t.bytes, 'smartsheet', t.ss_id, t.by, coalesce(t.at, now())\n         FROM unnest($1::text[], $2::bigint[], $3::text[], $4::text[], $5::text[], $6::bigint[], $7::bigint[], $8::text[], $9::timestamptz[])\n           AS t(docket_no, item_id, kind, filename, path, bytes, ss_id, by, at)\n         ON CONFLICT (smartsheet_attachment_id) WHERE smartsheet_attachment_id IS NOT NULL\n         DO UPDATE SET docket_no = EXCLUDED.docket_no, item_id = EXCLUDED.item_id, kind = EXCLUDED.kind, filename = EXCLUDED.filename, storage_path = EXCLUDED.storage_path, bytes = EXCLUDED.bytes\n         RETURNING (xmax = 0) AS inserted",
+     "params": [
+      [
+       "ENQ-1001-26",
+       "ENQ-1001-26",
+       "ENQ-1002-26",
+       "ENQ-1001-26"
+      ],
+      [
+       null,
+       null,
+       null,
+       55
+      ],
+      [
+       "FILE",
+       "GOOGLE_DRIVE",
+       "FILE (comment)",
+       "LINK"
+      ],
+      [
+       "spec v2.pdf",
+       "Drive link",
+       "in comment.docx",
+       "link no url"
+      ],
+      [
+       "smartsheet:5621905471000452:9001",
+       "https://drive.google.com/x",
+       "smartsheet:5621905471000452:9003",
+       "smartsheet:5621905471000452:9004"
+      ],
+      [
+       1536,
+       null,
+       512,
+       null
+      ],
+      [
+       "9001",
+       "9002",
+       "9003",
+       "9004"
+      ],
+      [
+       "B",
+       "Only Name",
+       null,
+       null
+      ],
+      [
+       "2026-12-02T10:00:00Z",
+       null,
+       null,
+       null
+      ]
+     ]
+    }
+   ],
+   "result": {
+    "sheets": 1,
+    "listed": 10,
+    "annexed": 2,
+    "updated": 2,
+    "noDocket": 5,
+    "notes": [
+     "SALES ENQUIRY ITEM LIST ERP 11: Smartsheet 404 on /sheets/5887687107235716/attachments?pageSize=1000&page=1: Not Found",
+     "SALES ENQUIRY ITEM LIST ERP 10: Smartsheet 404 on /sheets/7785205806092164/attachments?pageSize=1000&page=1: Not Found",
+     "SALES ENQUIRY ITEM LIST ERP 9: Smartsheet 404 on /sheets/1388756490735492/attachments?pageSize=1000&page=1: Not Found",
+     "5 attachments are on rows not yet in the app (the next Smartsheet import brings those rows)"
+    ]
+   }
+  },
+  "sizes": {
+   "result": {
+    "sheets": 3,
+    "listed": 2005,
+    "annexed": 1002,
+    "updated": 1000,
+    "noDocket": 0,
+    "notes": [
+     "SALES ENQUIRY ITEM LIST ERP 9: Smartsheet 404 on /sheets/1388756490735492/attachments?pageSize=1000&page=1: Not Found"
+    ]
+   },
+   "statements": [
+    {
+     "len": 1,
+     "first": [
+      "ENQ-1",
+      7,
+      "FILE",
+      "again",
+      "smartsheet:5621905471000452:20000",
+      null,
+      "20000",
+      null,
+      null
+     ],
+     "last": [
+      "ENQ-1",
+      7,
+      "FILE",
+      "again",
+      "smartsheet:5621905471000452:20000",
+      null,
+      "20000",
+      null,
+      null
+     ],
+     "sameSql": true
+    },
+    {
+     "len": 1000,
+     "first": [
+      "ENQ-1",
+      7,
+      "FILE",
+      "again",
+      "smartsheet:5887687107235716:20000",
+      null,
+      "20000",
+      null,
+      null
+     ],
+     "last": [
+      "ENQ-1",
+      7,
+      "FILE",
+      "n999",
+      "smartsheet:5887687107235716:20999",
+      null,
+      "20999",
+      null,
+      null
+     ],
+     "sameSql": true
+    },
+    {
+     "len": 1000,
+     "first": [
+      "ENQ-1",
+      7,
+      "FILE",
+      "again",
+      "smartsheet:7785205806092164:20000",
+      null,
+      "20000",
+      null,
+      null
+     ],
+     "last": [
+      "ENQ-1",
+      7,
+      "FILE",
+      "n999",
+      "smartsheet:7785205806092164:20999",
+      null,
+      "20999",
+      null,
+      null
+     ],
+     "sameSql": true
+    },
+    {
+     "len": 1,
+     "first": [
+      "ENQ-1",
+      7,
+      "FILE",
+      "n1000",
+      "smartsheet:7785205806092164:21000",
+      null,
+      "21000",
+      null,
+      null
+     ],
+     "last": [
+      "ENQ-1",
+      7,
+      "FILE",
+      "n1000",
+      "smartsheet:7785205806092164:21000",
+      null,
+      "21000",
+      null,
+      null
+     ],
+     "sameSql": true
+    }
+   ]
+  }
  },
  "mailMatch": {
   "normSubject": [

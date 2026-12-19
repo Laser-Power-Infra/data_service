@@ -1,6 +1,6 @@
 {
   "version": "pp-cards-v3",
-  "date": "2026-12-15",
+  "date": "2026-12-18",
   "note_for_devs": "Poly Park (Dhulagori) machines in the Kharagpur card rule format (lib/cards/v5/rules.ts), for the Poly Park card issue made from the HT plan (lib/dhulagori/cards.ts). Rates from the MD's HT rules (prisma/data/polypark_ht_rules.json). Names, shifts and men not given yet: to confirm.",
   "sections": [
     {
@@ -56,7 +56,8 @@
       "seq": 5,
       "section": "Laying",
       "groups": [
-        "Laying"
+        "Laying",
+        "Rewinding"
       ],
       "cardNo": 7,
       "fileKey": "Laying",
@@ -179,6 +180,42 @@
     },
     {
       "seq": 12,
+      "machine": "Extruder 24",
+      "group": "Extruder",
+      "section": "Insulation & Sheath",
+      "shift": "to confirm",
+      "feedFromIfNoJobs": [],
+      "inspection": "Insulation"
+    },
+    {
+      "seq": 13,
+      "machine": "Extruder 40",
+      "group": "Extruder",
+      "section": "Insulation & Sheath",
+      "shift": "to confirm",
+      "feedFromIfNoJobs": [],
+      "inspection": "Insulation"
+    },
+    {
+      "seq": 14,
+      "machine": "Extruder 23",
+      "group": "Extruder",
+      "section": "Insulation & Sheath",
+      "shift": "to confirm",
+      "feedFromIfNoJobs": [],
+      "inspection": "Insulation"
+    },
+    {
+      "seq": 15,
+      "machine": "Extruder 41",
+      "group": "Extruder",
+      "section": "Insulation & Sheath",
+      "shift": "to confirm",
+      "feedFromIfNoJobs": [],
+      "inspection": "Insulation"
+    },
+    {
+      "seq": 16,
       "machine": "CCV Line",
       "group": "Sioplas",
       "section": "Sioplas",
@@ -187,7 +224,7 @@
       "inspection": "Sioplas (HT insulation)"
     },
     {
-      "seq": 13,
+      "seq": 17,
       "machine": "Sioplass-01",
       "group": "Sioplas",
       "section": "Sioplas",
@@ -196,7 +233,7 @@
       "inspection": "Sioplas (HT insulation)"
     },
     {
-      "seq": 14,
+      "seq": 18,
       "machine": "Sioplass Line 2",
       "group": "Sioplas",
       "section": "Sioplas",
@@ -205,7 +242,16 @@
       "inspection": "Sioplas (HT insulation)"
     },
     {
-      "seq": 15,
+      "seq": 19,
+      "machine": "Boiler 2",
+      "group": "Sioplas",
+      "section": "Sioplas",
+      "shift": "to confirm",
+      "feedFromIfNoJobs": [],
+      "inspection": "Curing"
+    },
+    {
+      "seq": 20,
       "machine": "Taping No-1",
       "group": "Taping",
       "section": "Taping",
@@ -214,7 +260,7 @@
       "inspection": null
     },
     {
-      "seq": 16,
+      "seq": 21,
       "machine": "Taping No-2",
       "group": "Taping",
       "section": "Taping",
@@ -223,7 +269,7 @@
       "inspection": null
     },
     {
-      "seq": 17,
+      "seq": 22,
       "machine": "Taping No-3",
       "group": "Taping",
       "section": "Taping",
@@ -232,7 +278,7 @@
       "inspection": null
     },
     {
-      "seq": 18,
+      "seq": 23,
       "machine": "DT-3",
       "group": "Laying",
       "section": "Laying",
@@ -241,7 +287,7 @@
       "inspection": "Laying"
     },
     {
-      "seq": 19,
+      "seq": 24,
       "machine": "DT-4",
       "group": "Laying",
       "section": "Laying",
@@ -250,7 +296,70 @@
       "inspection": "Laying"
     },
     {
-      "seq": 20,
+      "seq": 25,
+      "machine": "Skip 1600",
+      "group": "Laying",
+      "section": "Laying",
+      "shift": "to confirm",
+      "feedFromIfNoJobs": [],
+      "inspection": "Laying"
+    },
+    {
+      "seq": 26,
+      "machine": "DT-7",
+      "group": "Laying",
+      "section": "Laying",
+      "shift": "to confirm",
+      "feedFromIfNoJobs": [],
+      "inspection": "Laying"
+    },
+    {
+      "seq": 27,
+      "machine": "Rewinding 24",
+      "group": "Rewinding",
+      "section": "Laying",
+      "shift": "to confirm",
+      "feedFromIfNoJobs": [],
+      "inspection": "Rewinding"
+    },
+    {
+      "seq": 28,
+      "machine": "Rewinding 15",
+      "group": "Rewinding",
+      "section": "Laying",
+      "shift": "to confirm",
+      "feedFromIfNoJobs": [],
+      "inspection": "Rewinding"
+    },
+    {
+      "seq": 29,
+      "machine": "Rewinding 17",
+      "group": "Rewinding",
+      "section": "Laying",
+      "shift": "to confirm",
+      "feedFromIfNoJobs": [],
+      "inspection": "Rewinding"
+    },
+    {
+      "seq": 30,
+      "machine": "Rewinding 2",
+      "group": "Rewinding",
+      "section": "Laying",
+      "shift": "to confirm",
+      "feedFromIfNoJobs": [],
+      "inspection": "Rewinding"
+    },
+    {
+      "seq": 31,
+      "machine": "Rewinding 20",
+      "group": "Rewinding",
+      "section": "Laying",
+      "shift": "to confirm",
+      "feedFromIfNoJobs": [],
+      "inspection": "Rewinding"
+    },
+    {
+      "seq": 32,
       "machine": "Armouring No-1",
       "group": "Armouring",
       "section": "Armouring",
@@ -259,7 +368,7 @@
       "inspection": "Armouring"
     },
     {
-      "seq": 21,
+      "seq": 33,
       "machine": "Armouring No-4",
       "group": "Armouring",
       "section": "Armouring",
@@ -268,7 +377,7 @@
       "inspection": "Armouring"
     },
     {
-      "seq": 22,
+      "seq": 34,
       "machine": "Armouring No-6",
       "group": "Armouring",
       "section": "Armouring",
@@ -277,7 +386,7 @@
       "inspection": "Armouring"
     },
     {
-      "seq": 23,
+      "seq": 35,
       "machine": "Multistrand 6",
       "group": "Armouring",
       "section": "Armouring",
@@ -530,6 +639,13 @@
       "seq": 2,
       "condition": "11 kV, 185 sq mm and below",
       "value": "15",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "Sioplass-01",
+      "seq": 3,
+      "condition": "33 kV, 185 sq mm (E6, insulation HOD Prasenjit Patra)",
+      "value": "8",
       "unit": "core km/day"
     },
     {
@@ -797,6 +913,146 @@
       "condition": "Strip armouring",
       "value": "15",
       "unit": "cable km/day"
+    },
+    {
+      "machine": "Skip 6",
+      "seq": 7,
+      "condition": "Covered conductor, 7 strands, plain aluminium or alloy only (P5)",
+      "value": "50",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "Extruder 60",
+      "seq": 3,
+      "condition": "LT insulation above 150 sq mm (P6)",
+      "value": "40",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "Extruder 60",
+      "seq": 4,
+      "condition": "Outer sheath, single core above 185 sq mm, aluminium wire armour (P10)",
+      "value": "10",
+      "unit": "cable km/day"
+    },
+    {
+      "machine": "Extruder 24",
+      "seq": 1,
+      "condition": "LT insulation up to 150 sq mm (P6)",
+      "value": "20",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "Extruder 24",
+      "seq": 2,
+      "condition": "Small AB insulation (P6)",
+      "value": "20",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "Extruder 40",
+      "seq": 1,
+      "condition": "Small AB insulation (P6)",
+      "value": "25",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "Extruder 23",
+      "seq": 1,
+      "condition": "Small AB insulation (P6)",
+      "value": "25",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "Extruder 41",
+      "seq": 1,
+      "condition": "Small AB insulation (P6)",
+      "value": "25",
+      "unit": "core km/day"
+    },
+    {
+      "machine": "Boiler 2",
+      "seq": 1,
+      "condition": "Covered conductor curing (P6)",
+      "value": "20",
+      "unit": "km/day"
+    },
+    {
+      "machine": "Skip 1600",
+      "seq": 1,
+      "condition": "Small AB laying, up to 5 cores up to 120 sq mm (P6)",
+      "value": "25",
+      "unit": "cable km/day"
+    },
+    {
+      "machine": "DT-7",
+      "seq": 1,
+      "condition": "Small AB laying, above 5 cores up to 95 sq mm (P6)",
+      "value": "36",
+      "unit": "cable km/day"
+    },
+    {
+      "machine": "Rewinding 24",
+      "seq": 1,
+      "condition": "Covered conductor rewinding (P6)",
+      "value": "25",
+      "unit": "km/day"
+    },
+    {
+      "machine": "Rewinding 15",
+      "seq": 1,
+      "condition": "AB rewinding (P6)",
+      "value": "15",
+      "unit": "km/day"
+    },
+    {
+      "machine": "Rewinding 17",
+      "seq": 1,
+      "condition": "AB rewinding (P6)",
+      "value": "15",
+      "unit": "km/day"
+    },
+    {
+      "machine": "Rewinding 2",
+      "seq": 1,
+      "condition": "AB rewinding (P6)",
+      "value": "15",
+      "unit": "km/day"
+    },
+    {
+      "machine": "Rewinding 20",
+      "seq": 1,
+      "condition": "AB rewinding (P6)",
+      "value": "15",
+      "unit": "km/day"
+    },
+    {
+      "machine": "DT-3",
+      "seq": 3,
+      "condition": "AB cable laying (P16)",
+      "value": "15",
+      "unit": "cable km/day"
+    },
+    {
+      "machine": "Extruder 60",
+      "seq": 5,
+      "condition": "LT outer sheath (P17)",
+      "value": "8",
+      "unit": "cable km/day"
+    },
+    {
+      "machine": "Extruder 59",
+      "seq": 5,
+      "condition": "LT outer sheath (P17)",
+      "value": "8",
+      "unit": "cable km/day"
+    },
+    {
+      "machine": "Extruder 36",
+      "seq": 5,
+      "condition": "LT outer sheath (P17)",
+      "value": "8",
+      "unit": "cable km/day"
     }
   ],
   "loadStatus": [
@@ -902,19 +1158,15 @@
     },
     {
       "code": "Q5",
-      "label": "Wire / strip count to confirm (B5)"
+      "label": "Fill the Strip-Wire Count table – wire / strip count (B5)"
     },
     {
       "code": "B6",
-      "label": "Aluminium armour size from IS (B6)"
+      "label": "Fill the Strip-Wire Count table – aluminium armour size (P13)"
     },
     {
       "code": "E2",
       "label": "Kharagpur core only through the HOD rule (E2)"
-    },
-    {
-      "code": "K6",
-      "label": "K6 – LT / AB rules parked by the MD"
     },
     {
       "code": "A5",
@@ -930,88 +1182,8 @@
     {
       "seq": 1,
       "machine": "–",
-      "orderRef": "K2",
-      "field": "E5e: change time on Sioplass-01 and Sioplass Line 2 (CCV given as 10–12 hours).",
-      "valueUsed": "to confirm",
-      "who": "MD"
-    },
-    {
-      "seq": 2,
-      "machine": "–",
-      "orderRef": "K3",
-      "field": "E5f: \"armouring needs first\" – currently taken as lot order of the sheet.",
-      "valueUsed": "to confirm",
-      "who": "MD"
-    },
-    {
-      "seq": 3,
-      "machine": "–",
-      "orderRef": "K4",
-      "field": "H3: how to recognise pressure inner sheath (not in BOM).",
-      "valueUsed": "to confirm",
-      "who": "MD"
-    },
-    {
-      "seq": 4,
-      "machine": "–",
       "orderRef": "K5",
-      "field": "Kharagpur core arrival dates at Poly Park.",
-      "valueUsed": "to confirm",
-      "who": "MD"
-    },
-    {
-      "seq": 5,
-      "machine": "–",
-      "orderRef": "K6",
-      "field": "LT / AB / covered conductor: routing now given (M, N, O, MD 16-Dec-26). Still to give: rates (km/day) for every LT / AB / covered machine, incl. Skip 6 for 7-strand covered conductor; the planner does not plan these products yet.",
-      "valueUsed": "to confirm",
-      "who": "MD"
-    },
-    {
-      "seq": 6,
-      "machine": "–",
-      "orderRef": "K7",
-      "field": "Covered conductor: 2nd machine when Skip 6 is busy (Jayanta's question).",
-      "valueUsed": "to confirm",
-      "who": "MD"
-    },
-    {
-      "seq": 7,
-      "machine": "–",
-      "orderRef": "K8",
-      "field": "\"Skip 3 / Skip 4\" in Jayanta's LT and AB lists: are these Skip (12+7)-3 and Skip (12+7)-4?",
-      "valueUsed": "to confirm",
-      "who": "MD"
-    },
-    {
-      "seq": 8,
-      "machine": "–",
-      "orderRef": "K9",
-      "field": "LT multi-core: inner sheath and laying machines not given (Jayanta's question: follow HT – inner Ext 59 / 60 / 36, laying DT-3 up to 300, DT-4 above?).",
-      "valueUsed": "to confirm",
-      "who": "MD"
-    },
-    {
-      "seq": 9,
-      "machine": "–",
-      "orderRef": "K10",
-      "field": "LT conductor with 8 to 11 strands: not covered (Skip 3 / Skip 4?).",
-      "valueUsed": "to confirm",
-      "who": "MD"
-    },
-    {
-      "seq": 10,
-      "machine": "–",
-      "orderRef": "K11",
-      "field": "Small AB, up to 5 cores but above 120 sq mm: which machine (DT-7 or DT-3)?",
-      "valueUsed": "to confirm",
-      "who": "MD"
-    },
-    {
-      "seq": 11,
-      "machine": "–",
-      "orderRef": "K12",
-      "field": "HT AB: is the outer sheath before or after rewinding? \"Drum 2000 size\" = drum flange 2000 mm?",
+      "field": "Kharagpur core arrival: 5 days after take-up in the running Kharagpur plan (P4, MD 17-Dec-26); the MD gives the plan number at card time – the app's link to the Kharagpur plan is still to be built, so Kharagpur core is still taken as available (J4).",
       "valueUsed": "to confirm",
       "who": "MD"
     }

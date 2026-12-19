@@ -6,6 +6,8 @@
 //! settings.ts, flange.ts; apiTable of lib/cards/clone.ts, addDays of lib/cards/calendar.ts, plantToday of lib/club/load.ts.
 //! Left out, because nothing this job writes or prints comes from it: the board's sheet stock, missing drums,
 //! plan-backed marks and stock time (data.ts), and the production check (production.ts).
+//! Checked against armouring commit 1bc8bba: none of the functions above changed. clone.ts, club/* and dhulagori/*
+//! did change, but only in code this job does not call.
 
 use std::{collections::HashMap, future::Future, sync::LazyLock, time::Duration};
 

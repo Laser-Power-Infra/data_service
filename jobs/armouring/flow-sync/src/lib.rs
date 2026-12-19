@@ -3,6 +3,9 @@
 //! Rewritten from armouring-dashboard scripts/flow-sync.ts with lib/flow/store.ts, lib/flow/types.ts and
 //! lib/flow/sources/* (the files lib/plants.ts and lib/access/usage.ts it imports are not on this job's path).
 //! Not rewritten: nothing on the path is left out. No Smartsheet, mail sending or AI call runs in the old script.
+//! Checked against armouring commit 1bc8bba: only lib/mail/gmail.ts changed (To, Cc and an `every` option on readMail),
+//! none of which this job reads or uses.
+//! Cannot match (rule 9): the seconds each source took, in its OK line; the rest of that line matches.
 
 use std::time::Instant;
 

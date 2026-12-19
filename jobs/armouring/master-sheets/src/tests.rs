@@ -80,3 +80,12 @@ async fn sync_a_fixture_into_a_database() {
     })
     .await
 }
+
+#[test]
+fn switched_off_as_the_connectors_page_keeps_it() {
+    assert!(is_off(&json!(["cards", "master-sheets"]), "master-sheets"));
+    assert!(!is_off(&json!(["master-sheets-x", "order-chain"]), "master-sheets"));
+    assert!(!is_off(&json!("master-sheets"), "master-sheets") && !is_off(&Value::Null, "master-sheets"));
+    let reply: Value = serde_json::from_str(SWITCHED_OFF).unwrap();
+    assert_eq!(reply, json!({ "ok": true, "success": true, "skipped": "Master sheets is switched off on the Connectors page" }));
+}

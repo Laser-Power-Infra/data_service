@@ -18,12 +18,12 @@ type Row = Vec<String>;
 
 /// The tracker sheets, in the order the old script reads them.
 pub const TRACKER: [(&str, &str); 6] = [
-    ("expansion", "1Z4slaGeYNXHO0glHS5lZZvkIzJuZLKemWgB5myIfvPo"),
-    ("building", "1fH7tO6RNUlNsraVkMd5z3sPUEh-LzeY8e6n9QQYLDN8"),
-    ("extruder", "1RJXMlI7NsO7Out5jFXDyEMMPJdDrGHeXm0ETG6DIkPI"),
-    ("landfill", "1U_iSHSeLGB8F7cBdZ1k80p_9jenkPCBv91ea55My64o"),
-    ("wall", "1NgEAbIgtXvXDNQ4e_A6eegPMLV5Ryb3gT8ZscOz8FoQ"),
-    ("cages", "1gdGL6EyRxwMEH_vsffEFro1eByzE4yZP82EWYyXzI34"),
+    ("expansion", "14Z7OlHB8lFNSLZ7G2kxRwZWnU4UVGUuzPI5Jq7aNQNc"),
+    ("building", "1Sceal6xrvf5iAxWeMABHtQE-148lOqaXclgKABVIYnQ"),
+    ("extruder", "1e6Ujd9VEtYZe2bL2g5vk6uVlg3N98HppHhPc9_7fBE0"),
+    ("landfill", "1yH8hWjz0Ivtwo5aZDVc19tX5PWJOQvIhJQAjHAI76bk"),
+    ("wall", "144DJTyNPOiCu9c0owxf8amMTQAgtkSdFybHtj_ByMec"),
+    ("cages", "1jYCjXSt4IK0Fl7y_MZLNZVOTp1kvZFQx18VZNzizRHo"),
 ];
 
 fn sheet(name: &str) -> &'static str {

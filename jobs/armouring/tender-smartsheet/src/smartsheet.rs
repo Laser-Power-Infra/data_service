@@ -743,6 +743,10 @@ pub async fn sync_smartsheet(db: &Db, dry: bool) -> SmartsheetRun {
         Err(e) => out.enquiry_error = Some(error_text(&e)),
     }
     if out.enquiry.is_some() && !dry {
+        // each party's numbers and emails, for all its enquiries; a failure is printed and leaves the run as it is
+        if let Err(e) = armouring_common::party_contacts::refresh(db).await {
+            say!("[PartyContacts]", error_text(&e));
+        }
         match crate::reconcile::reconcile(db).await {
             Ok(paired) if !paired.is_empty() => say!("[MailIngest] paired with Smartsheet dockets:", json!({ "paired": paired }).to_string()),
             Ok(_) => {}

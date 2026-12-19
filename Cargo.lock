@@ -193,6 +193,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "armouring-tender-desk"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "armouring_common",
+ "indexmap",
+ "job_base",
+ "regex",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
 name = "armouring-tender-smartsheet"
 version = "0.1.0"
 dependencies = [

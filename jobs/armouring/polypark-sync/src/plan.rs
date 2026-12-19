@@ -1,5 +1,5 @@
 //! The Poly Park HT plan: lib/dhulagori/ht-plan.ts (`htInputFromClone`, `storeHtInput`, `planHt`) and the reads of
-//! lib/dhulagori/ht-load.ts (`loadHtPlan`) with `ppCounts` / `plantToday` of lib/club/load.ts.
+//! lib/dhulagori/ht-load.ts (`loadHtPlan`) with `ppCounts` / `ppSizes` / `plantToday` of lib/club/load.ts.
 //! Left out: the Kharagpur transfer challans (`planHt`'s `transfers`): loadHtPlan never passes them (J4).
 
 use std::collections::{HashMap, HashSet};
@@ -13,6 +13,7 @@ use crate::{
     club::{L4_MC, PP_SERIES},
     lots::Meta,
     rules::{self, hold, hold_text, Armour, Hold, Item, Product, Route, Stage, HT_RULES, HT_STAGES},
+    rules::Stage::*,
     sfg::{line_key, row_stage, Clone},
     util::{add_days, cmp16, group_by, mn, mx, opt, r3, re, rei, sha256_hex, text, truthy, unique, J},
 };
@@ -120,8 +121,15 @@ pub fn ht_input_from_clone(c: &Clone) -> Result<HtInput> {
         }
         // one line per stage, in the order the stages first came, with the SFG codes it has taken
         let mut lines: Vec<(HtLine, HashSet<String>)> = Vec::new();
+        // P15 (MD 17-Dec-26): tapes of a CONDUCTING TAPE stage laid on the insulated core go into the taping job's BOM.
+        let mut core_tapes: Vec<String> = Vec::new();
+        let mats_of = |r: &Value| -> Vec<String> { bom.get(&text(&r["SFG_BOM"])).into_iter().flatten().map(|b| text(&b["RM_NAME"])).filter(|m| !m.is_empty()).collect() };
         for r in &rs {
-            let Some(stage) = Stage::from_name(&row_stage(r)) else { continue };
+            let raw = row_stage(r);
+            if CONDUCT_TAPE.is_match(&raw) && CORE_WORD.is_match(&text(&r["SFG_NAME"])) {
+                core_tapes.extend(mats_of(r));
+            }
+            let Some(stage) = Stage::of_sfg(&raw) else { continue };
             let net = crate::util::num(&r["SFG_NET_ORD_QTY"]);
             let mut done = c.done_of(r)?;
             if net > 0.0 && net - done < LEFTOVER * net {
@@ -133,7 +141,7 @@ pub fn ht_input_from_clone(c: &Clone) -> Result<HtInput> {
                 Some(h) => Some(h),
                 None => c.parts(&k)?.iter().map(|s| text(&s["hod"])).find(|h| !h.is_empty()),
             };
-            let mats: Vec<String> = bom.get(&text(&r["SFG_BOM"])).into_iter().flatten().map(|b| text(&b["RM_NAME"])).filter(|m| !m.is_empty()).collect();
+            let mats = mats_of(r);
             match lines.iter_mut().find(|l| l.0.stage == stage) {
                 None => lines.push((HtLine { stage, item: text(&r["SFG_NAME"]), net, done, unit: opt(&r["SFG_UM"]).unwrap_or_else(|| "KM".into()), bom: mats, hod }, HashSet::from([code]))),
                 Some((l, codes)) => {
@@ -148,7 +156,17 @@ pub fn ht_input_from_clone(c: &Clone) -> Result<HtInput> {
                 }
             }
         }
+        if let Some((tap, _)) = lines.iter_mut().find(|l| l.0.stage == Taping).filter(|_| !core_tapes.is_empty()) {
+            tap.bom = unique(tap.bom.iter().cloned().chain(core_tapes));
+        }
         let r = rs[0];
+        // O4 (MD 16-Dec-26): covered conductor is cured on Boiler 2 between insulation and rewinding. SFG has no curing
+        // line, so the curing step is the insulation quantity; what is rewound (finish done) has been cured.
+        let finish_done = lines.iter().find(|l| l.0.stage == Finish).map(|l| l.0.done).unwrap_or(0.0);
+        if let Some(ins) = lines.iter().find(|l| l.0.stage == Insulation).map(|l| l.0.clone()).filter(|_| rules::product_of(&text(&r["FG_LEVEL_4_NAME"]), &text(&r["FG_ITEM_NAME"])) == Some(Product::Covered)) {
+            let line = HtLine { stage: Curing, item: format!("Curing · {}", ins.item), net: ins.net, done: mn(ins.done, finish_done), unit: ins.unit, bom: Vec::new(), hod: ins.hod };
+            lines.push((line, HashSet::from(["CURING".to_string()])));
+        }
         orders.push(HtOrderIn {
             prod_order,
             mc_no: opt(&r["MC_NO"]),
@@ -223,6 +241,8 @@ pub struct OrderView {
     pub kv: Option<f64>,
     pub sqmm: Option<f64>,
     pub armour: Option<String>,
+    /// The order's FINISH route: its first machine and its rule (the cards name a finish line by them).
+    pub finish: Option<(Option<String>, String)>,
 }
 
 /// An order of a planned lot that is not planned at all.
@@ -271,7 +291,10 @@ struct O {
     armour_material: Option<String>,
     arm_key: Option<String>,
     group: Option<String>,
+    /// General / IS conductor from the conductor name in SFG (P13 picks the Normal or IS armour size by it).
+    grade: Option<&'static str>,
     kgp_core: bool,
+    finish: Option<(Option<String>, String)>,
     st: HashMap<Stage, St>,
     chain: Vec<Stage>,
 }
@@ -285,6 +308,10 @@ static LASER: LazyLock<Regex> = LazyLock::new(|| rei("LASER POWER"));
 static ALUMIN_ROD: LazyLock<Regex> = LazyLock::new(|| rei("ALUMIN.*ROD"));
 static STRIP_WIRE: LazyLock<Regex> = LazyLock::new(|| rei("STRIP|WIRE"));
 static ROD: LazyLock<Regex> = LazyLock::new(|| rei("ROD"));
+static CONDUCT_TAPE: LazyLock<Regex> = LazyLock::new(|| rei("CONDUCT.*TAPE"));
+static CORE_WORD: LazyLock<Regex> = LazyLock::new(|| rei(r"\bCORE\b"));
+/// P12 (MD 17-Dec-26): the stage order of HT AB cable, outer sheath before laying (and rewinding).
+const AB_HT_ORDER: [Stage; 8] = [Conductor, Insulation, Curing, Taping, Inner, Armouring, Finish, Laying];
 
 /// B8: the project of a Laser Power & Infra row is the text in brackets of its "Party Ref No.".
 fn project_of(r: Option<&str>) -> Option<String> {
@@ -358,7 +385,8 @@ impl Planner {
         let stock = pv.done - (x.done + x.planned);
         let last = pv.made.iter().rev().find(|m| m.from <= self.d);
         match last {
-            Some(l) if !(q <= stock + EPS) => {
+            // `!(q <= stock + EPS)`: true for NaN too, as in JavaScript
+            Some(l) if !matches!(q.partial_cmp(&(stock + EPS)), Some(std::cmp::Ordering::Less | std::cmp::Ordering::Equal)) => {
                 if stock > EPS {
                     format!("{} · stock + {} · {}", prev.label(), l.machine, l.day)
                 } else {
@@ -401,9 +429,10 @@ impl Planner {
     }
 }
 
-/// `planHt`: the plan. `counts` = the wire / strip count per cable name (B5). Orders are taken from the lots ticked
+/// `planHt`: the plan. `counts` = the wire / strip count per cable name (B5), `sizes` = the Normal / IS aluminium armour
+/// size per cable name (P13), both in the order JavaScript walks them. Orders are taken from the lots ticked
 /// "Approved by MD" only (A5).
-pub fn plan_ht(input: &HtInput, lots: &[PlanLot], orders: &[Meta], counts: &Value, d0: &str) -> HtPlan {
+pub fn plan_ht(input: &HtInput, lots: &[PlanLot], orders: &[Meta], counts: &[(String, Value)], sizes: &[(String, Value)], d0: &str) -> HtPlan {
     let days = 120;
     let lots: HashMap<&str, &PlanLot> = lots.iter().filter(|l| l.approved_by_md).map(|l| (l.lot_no.as_str(), l)).collect();
     let mut by_no: HashMap<String, HtOrderIn> = input.orders.iter().map(|o| (o.prod_order.clone(), o.clone())).collect();
@@ -444,7 +473,7 @@ pub fn plan_ht(input: &HtInput, lots: &[PlanLot], orders: &[Meta], counts: &Valu
     let not_planned: Vec<NotPlanned> = metas
         .iter()
         .filter_map(|m| match by_no.get(&m.prod_order) {
-            None => Some(NotPlanned { prod_order: m.prod_order.clone(), lot_no: m.lot_no.clone(), code: "K6".into() }),
+            None => Some(NotPlanned { prod_order: m.prod_order.clone(), lot_no: m.lot_no.clone(), code: "Q2".into() }),
             Some(o) if !o.approved => Some(NotPlanned { prod_order: m.prod_order.clone(), lot_no: m.lot_no.clone(), code: "A1".into() }),
             Some(_) => None,
         })
@@ -457,12 +486,21 @@ pub fn plan_ht(input: &HtInput, lots: &[PlanLot], orders: &[Meta], counts: &Valu
         let arm_bom: &[String] = lines.get(&Stage::Armouring).map(|l| l.bom.as_slice()).unwrap_or(&[]);
         // B7: "Aluminium Wire Rod" = aluminium wire armour (no size); aluminium strip; steel wire / strip with size as written.
         let material = arm_bom.iter().find(|b| STRIP_WIRE.is_match(b) && !ROD.is_match(b)).or_else(|| arm_bom.iter().find(|b| ALUMIN_ROD.is_match(b))).cloned();
-        let armour = match &material {
+        let parsed = match &material {
             Some(m) if ALUMIN_ROD.is_match(m) => Some(Armour { kind: "wire", aluminium: true, size: None }),
             m => rules::parse_armour(m.as_deref()),
         };
         let cable = inp.cable.as_deref();
-        let cores = rules::cores_of(cable.unwrap_or(""));
+        // P13 (MD 17-Dec-26): aluminium armour size from the Strip-Wire Count table, Normal or IS size by the conductor in SFG.
+        let grade = rules::grade_of(lines.get(&Conductor).map(|l| l.item.as_str()));
+        let table_size = parsed.as_ref().filter(|a| a.aluminium && a.size.as_deref().is_none_or(str::is_empty)).and_then(|_| rules::armour_size_of(sizes, cable, grade)).filter(|z| !z.is_empty());
+        let armour = match (parsed, table_size) {
+            (Some(a), Some(size)) => Some(Armour { size: Some(size), ..a }),
+            (a, _) => a,
+        };
+        let category = inp.category.as_deref().unwrap_or("HT POWER CABLE");
+        // Covered conductor is single core; its item name says no "CORE" (MD rules O, 16-Dec-26).
+        let cores = rules::cores_of(cable.unwrap_or("")).or_else(|| (rules::product_of(category, cable.unwrap_or("")) == Some(Product::Covered)).then_some(1.0));
         let item = Item {
             cable: inp.cable.clone(),
             kv: rules::kv_of(cable.unwrap_or("")),
@@ -473,15 +511,19 @@ pub fn plan_ht(input: &HtInput, lots: &[PlanLot], orders: &[Meta], counts: &Valu
             count: rules::count_of(counts, cable),
             party: inp.party.clone(),
             project: project_of(inp.party_ref.as_deref()),
+            ins_hod: lines.get(&Insulation).and_then(|l| l.hod.clone()),
         };
         // C7, M, N, O: covered conductor, LT and AB cable have their own routing; HT power cable as before.
-        let product = rules::product_of(inp.category.as_deref().unwrap_or("HT POWER CABLE"), cable.unwrap_or("")).unwrap_or(Product::Ht);
+        let product = rules::product_of(category, cable.unwrap_or("")).unwrap_or(Product::Ht);
         // E2: a Kharagpur HOD up to core = conductor and insulation are not planned here.
         let hod = if product == Product::Ht { [Stage::Conductor, Stage::Insulation].iter().find_map(|s| lines.get(s).and_then(|l| l.hod.as_deref()).filter(|h| rules::kgp_hod(Some(h)))) } else { None };
         let stages: Vec<Stage> = inp.lines.iter().map(|l| l.stage).filter(|s| !(hod.is_some() && matches!(s, Stage::Conductor | Stage::Insulation))).collect();
         let cond_item = lines.get(&Stage::Conductor).map(|l| l.item.as_str());
         let routes = if product == Product::Ht { rules::ht_routes(&item, &stages) } else { rules::other_routes(product, &item, &stages, cond_item) };
-        let chain: Vec<Stage> = HT_STAGES.into_iter().filter(|s| routes.iter().any(|r| r.stage == *s)).collect();
+        // P12 (MD 17-Dec-26): HT AB cable: core, taping, outer sheath, then laying and rewinding.
+        let order = if product == Product::AbHt { AB_HT_ORDER } else { HT_STAGES };
+        let chain: Vec<Stage> = order.into_iter().filter(|s| routes.iter().any(|r| r.stage == *s)).collect();
+        let finish = routes.iter().find(|r| r.stage == Finish).map(|r| (r.choices.first().map(|c| c.machine.clone()), r.rule.clone()));
         // J3: core km <-> cable km by the order's own net quantities.
         let cable_net = [Stage::Finish, Stage::Armouring, Stage::Inner, Stage::Laying].iter().map(|s| lines.get(s).map(|l| l.net).unwrap_or(0.0)).find(|n| *n > 0.0).unwrap_or(0.0);
         let mut st = HashMap::new();
@@ -504,7 +546,9 @@ pub fn plan_ht(input: &HtInput, lots: &[PlanLot], orders: &[Meta], counts: &Valu
             armour_material: material,
             arm_key: None,
             group,
+            grade,
             kgp_core: hod.is_some(),
+            finish,
             st,
             chain,
         });
@@ -516,7 +560,7 @@ pub fn plan_ht(input: &HtInput, lots: &[PlanLot], orders: &[Meta], counts: &Valu
         .map(|o| {
             let inp = &by_no[&o.prod_order];
             let c = inp.cable.as_deref().unwrap_or("");
-            OrderView { prod_order: o.prod_order.clone(), kv: rules::kv_of(c), sqmm: rules::sqmm_of(c), armour: o.arm_key.clone().or_else(|| o.armour_material.clone()) }
+            OrderView { prod_order: o.prod_order.clone(), kv: rules::kv_of(c), sqmm: rules::sqmm_of(c), armour: o.arm_key.clone().or_else(|| o.armour_material.clone()), finish: o.finish.clone() }
         })
         .collect();
 
@@ -534,12 +578,11 @@ pub fn plan_ht(input: &HtInput, lots: &[PlanLot], orders: &[Meta], counts: &Valu
             if let Some(h) = &x.route.hold {
                 set.push((hold_key(&o.prod_order, s), h.clone()));
             } else if s == Stage::Armouring && o.arm_key.is_none() {
-                // B1 / I2: lots and the size campaign go by armour size; aluminium armour size comes from the IS (B6).
-                let h = if o.armour.as_ref().is_some_and(|a| a.aluminium) {
-                    let is = rules::is_of_item(&by_no[&o.prod_order].cable.clone().unwrap_or_default()).unwrap_or("not mapped from the item name");
-                    hold("B6", &format!("IS of the item (B6a): {is}. BOM: {}.", o.armour_material.as_deref().unwrap_or("–")))
-                } else {
-                    hold("Q3", "Armour size not in the armouring BOM.")
+                // B1 / I2: lots and the size campaign go by armour size; aluminium armour size from the Strip-Wire Count table (P13).
+                let h = match (o.armour.as_ref().is_some_and(|a| a.aluminium), o.grade) {
+                    (false, _) => hold("Q3", "Armour size not in the armouring BOM."),
+                    (true, Some(g)) => hold("B6", &format!("Item: {} – {} size needed.", by_no[&o.prod_order].cable.as_deref().unwrap_or("–"), if g == "IS" { "IS" } else { "Normal" })),
+                    (true, None) => hold("Q3", "General / IS not in the conductor name, so the Normal or IS armour size cannot be picked (P13)."),
                 };
                 set.push((hold_key(&o.prod_order, s), h));
             }
@@ -549,7 +592,6 @@ pub fn plan_ht(input: &HtInput, lots: &[PlanLot], orders: &[Meta], counts: &Valu
 
     let long_lines: Vec<String> = HT_RULES["insulation"]["longRun"]["lines"].as_array().into_iter().flatten().map(js::text).collect();
     let change_days = js::number(&HT_RULES["insulation"]["longRun"]["changeDays"]);
-    let change_to_confirm: Vec<String> = HT_RULES["insulation"]["longRun"]["changeToConfirm"].as_array().into_iter().flatten().map(js::text).collect();
     // H4: an inner <-> outer sheath change on an extruder (about 6 hours) as a share of the machine day.
     let sheath_change = js::number(&HT_RULES["sheathLimits"]["changeHours"]) / js::number(&HT_RULES["sheathLimits"]["dayHours"]);
     let mut mode: HashMap<String, Stage> = HashMap::new(); // H4: what each extruder is running now
@@ -608,8 +650,9 @@ pub fn plan_ht(input: &HtInput, lots: &[PlanLot], orders: &[Meta], counts: &Valu
             }
         }
 
-        // E5: each long-run line keeps its run group while that group has ready core; then the next group with ready core,
-        // the same kV first (E5a), then lot order (E5f, K3), with a change of half a day (E5e). Never idle waiting (E5g).
+        // E5: each long-run line keeps its run group while that group has ready core; then the next group with ready core:
+        // a ready item similar to the running one (same kV, conductor size and type) first (P2), then the same kV (E5a), then
+        // lot order (P2), with a change of half a day (E5e, P1). Never idle waiting (E5g).
         for line in &long_lines {
             let mine: Vec<usize> = all
                 .iter()
@@ -624,13 +667,14 @@ pub fn plan_ht(input: &HtInput, lots: &[PlanLot], orders: &[Meta], counts: &Valu
                 continue;
             }
             let kv = cur.as_ref().map(|c| c.split(" · ").next().unwrap_or("").to_string()).filter(|k| !k.is_empty());
-            let next = mine.iter().copied().find(|&o| kv.as_ref().is_some_and(|kv| pl.os[o].group.as_deref().unwrap_or("").starts_with(&format!("{kv} ·")))).or_else(|| mine.first().copied());
+            let similar = cur.as_ref().map(|c| c.split(" · ").take(2).collect::<Vec<_>>().join(" · ")).filter(|k| !k.is_empty());
+            let starts = |o: usize, head: &Option<String>| head.as_ref().is_some_and(|h| pl.os[o].group.as_deref().unwrap_or("").starts_with(&format!("{h} ·")));
+            let next = mine.iter().copied().find(|&o| starts(o, &similar)).or_else(|| mine.iter().copied().find(|&o| starts(o, &kv))).or_else(|| mine.first().copied());
             let Some(next) = next else { continue };
             let next_group = pl.os[next].group.clone().unwrap_or_default();
             if let Some(cur) = &cur {
-                let label = if change_to_confirm.contains(line) { "Run change ½ day (E5e) · change time to confirm (K2)" } else { "Run change ½ day (E5e)" };
                 let share = mn(change_days, pl.cap(line));
-                pl.fixed(line, share, format!("{cur} → {next_group}"), label.to_string(), Stage::Insulation, "–");
+                pl.fixed(line, share, format!("{cur} → {next_group}"), "Run change ½ day (E5e)".to_string(), Stage::Insulation, "–");
             }
             run_group.insert(line.clone(), next_group);
         }
@@ -735,8 +779,11 @@ pub async fn load_ht_plan(db: &Db) -> Result<Option<(HtPlan, HtInput)>> {
     let Some(inp) = crate::setting(db, PP_HT_INPUT).await? else { return Ok(None) };
     let app_lots = db.rows(&format!("select lot_no, run_order, approved_by_md from {}", db.t("kgp_lots")), &[]).await?;
     let app_orders = db.rows(&format!("select prod_order, lot_no, run_order_in_lot from {}", db.t("kgp_orders")), &[]).await?;
-    let counts = crate::setting(db, PP_COUNTS).await?.filter(|v| !v.is_null()).unwrap_or_else(|| json!({}));
+    let app_counts = crate::setting(db, PP_COUNTS).await?.unwrap_or_default();
     let sheet = crate::setting(db, crate::lots::PP_HT_LOTS).await?.unwrap_or_default();
+    // P13: the app's Strip-Wire Count, and over it the lot sheet's Strip-Wire Count table; sizes from that table.
+    let counts = rules::spread(rules::jsonb_entries(&app_counts), rules::jsonb_entries(&sheet["stripWire"]["counts"]));
+    let sizes = rules::jsonb_entries(&sheet["stripWire"]["sizes"]);
     let from_sheet = truthy(&sheet["readAt"]);
     let (lot_rows, order_rows): (&[Value], &[Value]) = if from_sheet { (sheet["lots"].as_array().map(Vec::as_slice).unwrap_or(&[]), sheet["orders"].as_array().map(Vec::as_slice).unwrap_or(&[])) } else { (&app_lots, &app_orders) };
     let lots: Vec<PlanLot> = lot_rows
@@ -752,7 +799,7 @@ pub async fn load_ht_plan(db: &Db) -> Result<Option<(HtPlan, HtInput)>> {
         order_rows.iter().map(|o| Meta { prod_order: js::text(&o["prod_order"]), lot_no: o["lot_no"].as_str().map(str::to_owned), run_order_in_lot: o["run_order_in_lot"].as_f64(), part: None, part_km: None }).collect()
     };
     let input = HtInput::from_value(&inp);
-    let plan = plan_ht(&input, &lots, &orders, &counts, &js::today_ist());
+    let plan = plan_ht(&input, &lots, &orders, &counts, &sizes, &js::today_ist());
     Ok(Some((plan, input)))
 }
 

@@ -17,8 +17,10 @@ use crate::{
     snake,
 };
 
-/// Kharagpur orders; P126Y is Poly Park.
+/// Kharagpur orders: the P726Y series, or (CR-B-04) any order with HOD Mukesh / Kamlesh on an SFG line (`kgp_hod`).
 const KGP_SERIES: &str = "P726Y";
+/// lib/club/polypark.ts PP_RULESET: a settings row only a Poly Park dashboard has.
+const PP_RULESET: &str = "ruleset:Poly Park Club & Run";
 
 /// SFG stage -> the balance field it fills -> its name in "pending from". In process order.
 const BAL_FIELDS: [(&str, &str, &str); 6] = [
@@ -68,7 +70,7 @@ fn sfg_balances(lines: &[Line]) -> HashMap<&str, Bal> {
         let Some(f) = BAL_FIELDS.iter().position(|b| b.0 == l.stage) else { continue };
         let fg = l.fg_type.as_deref().unwrap_or("");
         // HT orders: only conductor and insulation are made at Kharagpur; the rest is Poly Park's.
-        if !(l.balance > 0.0) || (fg.get(..2).is_some_and(|p| p.eq_ignore_ascii_case("HT")) && f > 1) {
+        if l.balance.is_nan() || l.balance <= 0.0 || (fg.get(..2).is_some_and(|p| p.eq_ignore_ascii_case("HT")) && f > 1) {
             continue;
         }
         let size = SQMM.captures(&l.sfg_item).map_or_else(|| format!("#{i}"), |m| m[1].to_string());
@@ -109,7 +111,8 @@ struct OrderUpdate {
     to_confirm: Vec<(&'static str, f64)>,
 }
 
-/// New balances for each order. A big jump keeps our figure and parks the SFG one in toConfirm for the MD.
+/// New balances for each order. A big jump from a figure we had keeps ours and parks the SFG one in toConfirm for the
+/// MD; a field with no figure yet (null, a new order) takes SFG's.
 fn refresh_orders(orders: &[J], lines: &[Line]) -> Vec<OrderUpdate> {
     let sfg = sfg_balances(lines);
     orders
@@ -119,9 +122,9 @@ fn refresh_orders(orders: &[J], lines: &[Line]) -> Vec<OrderUpdate> {
             let s = sfg.get(prod_order.as_str()).copied().unwrap_or([0.0; 6]);
             let (mut data, mut to_confirm, mut pending_from) = (Vec::new(), Vec::new(), "Done");
             for (i, (_, f, name)) in BAL_FIELDS.iter().enumerate().rev() {
-                let ours = o.get(f).as_f64().unwrap_or(0.0);
-                let jump = big_jump(ours, s[i]);
-                if (if jump { ours } else { s[i] }) > 0.0 {
+                let ours = o.get(f).as_f64();
+                let jump = ours.is_some_and(|x| big_jump(x, s[i]));
+                if (if jump { ours.unwrap_or(0.0) } else { s[i] }) > 0.0 {
                     pending_from = name; // the first stage with something left: the loop runs from the last stage back
                 }
                 if jump { &mut to_confirm } else { &mut data }.insert(0, (*f, s[i]));
@@ -141,6 +144,14 @@ fn parse_fg_item(item: &str) -> (Option<f64>, Option<f64>, Option<String>) {
 
 fn is_yes(approved: &str) -> bool {
     approved.eq_ignore_ascii_case("yes")
+}
+
+/// refreshClub's new orders: (newOrders, the unapproved ones). Kharagpur's = the P726Y series, or with `by_hod` (no Poly
+/// Park ruleset row) also an order with a Kharagpur HOD (isKgpOrder, CR-B-04). Never ABJ Syndicates (CR-B-07).
+fn new_orders<'a>(sfg: &'a [SfgOrder], known: &HashSet<String>, by_hod: bool) -> (Vec<&'a SfgOrder>, Vec<&'a SfgOrder>) {
+    let fresh = sfg.iter().filter(|o| (o.prod_order.starts_with(KGP_SERIES) || (by_hod && o.kgp_hod)) && !known.contains(&o.prod_order));
+    let added = fresh.clone().filter(|o| is_yes(o.approved) && !o.party.as_deref().unwrap_or("").to_ascii_uppercase().contains("ABJ")).collect();
+    (added, fresh.filter(|o| !is_yes(o.approved)).collect())
 }
 
 /// Calculated lot columns, and Closed once an approved lot sent to the plant has nothing left: (lot no, data).
@@ -180,9 +191,9 @@ pub async fn refresh_club(db: &Db, lines: &[Line], sfg: &[SfgOrder]) -> Result<(
     let removed = db.rows(&format!("select key from {} where tbl = 'order' and field = 'removed'", db.t("club_changes")), &[]).await?;
     let mut known: HashSet<String> = prod_orders(db).await?.into_iter().collect();
     known.extend(removed.iter().filter_map(|c| c["key"].as_str().map(str::to_owned)));
-    let fresh_kgp = |o: &&SfgOrder| o.prod_order.starts_with(KGP_SERIES) && !known.contains(&o.prod_order);
-    // Never ABJ Syndicates.
-    let added: Vec<&SfgOrder> = sfg.iter().filter(fresh_kgp).filter(|o| is_yes(o.approved) && !o.party.as_deref().unwrap_or("").to_ascii_uppercase().contains("ABJ")).collect();
+    // The HOD rule is Kharagpur's (CR-B-04); a Poly Park dashboard keeps the series alone.
+    let kgp = db.one(&format!("select key from {} where key = $1", db.t("settings")), &[json!(PP_RULESET)]).await?.is_none();
+    let (added, fresh_unapproved) = new_orders(sfg, &known, kgp);
     let date = |o: &SfgOrder| match &o.order_date {
         Day::None => Value::Null,
         Day::On(d) => json!(d),
@@ -190,7 +201,7 @@ pub async fn refresh_club(db: &Db, lines: &[Line], sfg: &[SfgOrder]) -> Result<(
     };
 
     let mut unapproved = Vec::new();
-    for o in sfg.iter().filter(fresh_kgp).filter(|o| !is_yes(o.approved)) {
+    for o in fresh_unapproved {
         let day = match &o.order_date {
             Day::None => Value::Null,
             Day::On(d) => json!(d[..10]),
@@ -296,6 +307,22 @@ mod tests {
         let got: Vec<Value> = lot_totals(&lots, &orders).into_iter().map(|(lot, data)| whole_numbers(&json!([lot, data]))).collect();
         let want: Vec<Value> = golden.get("lots").items().iter().map(|l| whole_numbers(&l.to_value())).collect();
         assert_eq!(got, want);
+    }
+
+    #[test]
+    fn new_orders_follow_the_old_code() {
+        let t = crate::sfg::tests::fixture_tables();
+        let golden = J::parse(include_str!("../tests/a/club.golden.json")).unwrap();
+        let J::Arr(orders) = J::parse(include_str!("../tests/a/orders.json")).unwrap() else { panic!() };
+        // as before the sync added P126Y-0020, as tests/golden.mjs has it
+        let known: HashSet<String> = orders.iter().map(|o| o.get("prodOrder").text()).filter(|o| o != "P126Y-0020").collect();
+        for (kind, by_hod) in [("kgp", true), ("pp", false)] {
+            let (added, unapproved) = new_orders(&t.sfg_orders, &known, by_hod);
+            let ids = |v: Vec<&SfgOrder>| v.iter().map(|o| o.prod_order.clone()).collect::<Vec<_>>();
+            let want = |k: &str| golden.get("newOrders").get(kind).get(k).items().iter().map(J::text).collect::<Vec<_>>();
+            assert_eq!(ids(added), want("added"), "{kind}");
+            assert_eq!(ids(unapproved), want("unapproved"), "{kind}");
+        }
     }
 
     /// A column added to kgp_lots or kgp_orders changes what the old code stores in a snapshot: this crate must follow.

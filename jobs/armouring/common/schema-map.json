@@ -727,5 +727,225 @@
    "id": "autoincrement"
   },
   "updatedAt": []
+ },
+ "activity_logs": {
+  "gen": {
+   "id": "uuid"
+  },
+  "updatedAt": []
+ },
+ "Tender": {
+  "gen": {
+   "id": "uuid"
+  },
+  "updatedAt": [
+   "updatedAt"
+  ]
+ },
+ "files": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": [
+   "updatedAt"
+  ]
+ },
+ "column_mappings": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": [
+   "updatedAt"
+  ]
+ },
+ "column_groups": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": [
+   "updatedAt"
+  ]
+ },
+ "column_indices": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": [
+   "updatedAt"
+  ]
+ },
+ "ExlusionKeywords": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": [
+   "updatedAt"
+  ]
+ },
+ "associations": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": [
+   "updatedAt"
+  ]
+ },
+ "tender_associations": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": [
+   "updatedAt"
+  ]
+ },
+ "reportings": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": [
+   "updatedAt"
+  ]
+ },
+ "tender_status_table": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": [
+   "updatedAt"
+  ]
+ },
+ "evaluations": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": [
+   "updatedAt"
+  ]
+ },
+ "ai_feedback": {
+  "gen": {
+   "id": "uuid"
+  },
+  "updatedAt": [
+   "updatedAt"
+  ]
+ },
+ "utility_mappings": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": [
+   "updatedAt"
+  ]
+ },
+ "CostingSheetDetails": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": [
+   "updatedAt"
+  ]
+ },
+ "tender_files": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": [
+   "updatedAt"
+  ]
+ },
+ "supply_docs": {
+  "gen": {
+   "id": "uuid"
+  },
+  "updatedAt": [
+   "updatedAt"
+  ]
+ },
+ "Items": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": [
+   "updatedAt"
+  ]
+ },
+ "tender_merged": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": [
+   "updatedAt"
+  ]
+ },
+ "EmdDetailsBG": {
+  "gen": {},
+  "updatedAt": [
+   "updatedAt"
+  ]
+ },
+ "emd_details_cash": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": [
+   "updatedAt"
+  ]
+ },
+ "emd_merged": {
+  "gen": {
+   "id": "cuid"
+  },
+  "updatedAt": [
+   "updatedAt"
+  ]
+ },
+ "Bom": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": [
+   "updatedAt"
+  ]
+ },
+ "type_tests": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": [
+   "updatedAt"
+  ]
+ },
+ "sop_responsibilities": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": [
+   "updatedAt"
+  ]
+ },
+ "sop_daily_logs": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": [
+   "updatedAt"
+  ]
+ },
+ "Railways": {
+  "gen": {
+   "id": "autoincrement"
+  },
+  "updatedAt": [
+   "updatedAt"
+  ]
+ },
+ "saved_filters": {
+  "gen": {
+   "id": "uuid"
+  },
+  "updatedAt": [
+   "updatedAt"
+  ]
  }
 }

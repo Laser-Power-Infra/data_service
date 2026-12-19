@@ -10,5 +10,6 @@
 {"prodOrder":"P726Y-0012","lotNo":"L3","pendingFrom":"Done","conductorBalCoreKm":0,"insulationBalCoreKm":0,"layingBalKm":0,"innerBalKm":0,"armouringBalKm":0,"finishBalKm":0},
 {"prodOrder":"P726Y-0014","lotNo":"L5","pendingFrom":"Done","conductorBalCoreKm":0,"insulationBalCoreKm":0,"layingBalKm":0,"innerBalKm":0,"armouringBalKm":0,"finishBalKm":0},
 {"prodOrder":"P726Y-0016","lotNo":"L6","pendingFrom":"Done","conductorBalCoreKm":0,"insulationBalCoreKm":0,"layingBalKm":0,"innerBalKm":0,"armouringBalKm":0,"finishBalKm":0},
-{"prodOrder":"P726Y-0013","lotNo":"L8","pendingFrom":"Done","conductorBalCoreKm":100,"insulationBalCoreKm":0.1,"layingBalKm":0.2,"innerBalKm":0,"armouringBalKm":0,"finishBalKm":0}
+{"prodOrder":"P726Y-0013","lotNo":"L8","pendingFrom":"Done","conductorBalCoreKm":100,"insulationBalCoreKm":0.1,"layingBalKm":0.2,"innerBalKm":0,"armouringBalKm":0,"finishBalKm":0},
+{"prodOrder":"P126Y-0020","lotNo":null,"pendingFrom":null,"conductorBalCoreKm":null,"insulationBalCoreKm":null,"layingBalKm":null,"innerBalKm":null,"armouringBalKm":null,"finishBalKm":null,"toConfirm":null}
 ]

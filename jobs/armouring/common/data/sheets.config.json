@@ -331,6 +331,16 @@
       ]
     },
     {
+      "key": "SC_MC_IC",
+      "spreadsheetId": "1LbYulC-3u7QVBUjS6IjXnL6cBxugef71X2jnOztHgso",
+      "_note": "SC / MC / IC REPORT, given 17 Dec 2026: three ERP reports, one a tab; how they join is in lib/tables/defs-contract.ts. 0 stands for blank in text and date columns.",
+      "tabs": [
+        { "name": "SC REPORT", "headerRow": 1, "_note": "checked live 17 Dec 2026 (687 lines): one row per Contract Number + Item Code" },
+        { "name": "MC REPORT", "headerRow": 1, "_note": "checked live 17 Dec 2026 (747 lines): one row per Manufacturing Clearance No + Item Code; several production orders, offers or DIs stand in one cell with commas" },
+        { "name": "IC REPORT", "headerRow": 1, "_note": "checked live 17 Dec 2026 (7,439 lines since Apr 2023): one row per Insp Offer No + Sales Order No (the MC) + Item Code" }
+      ]
+    },
+    {
       "key": "CAR_MAINTENANCE",
       "spreadsheetId": "1OkTg5Mse9FVCvFyWR45GPiM1ujqrY-TdNqAOzajD9oM",
       "_note": "CAR MAINTENANCE SHEET, shared 10 Dec 2026. Every tab but AKSHAY MEHERA BILL (a title row, no data) is synced and shown under Asset > Car maintenance (ASSET and ADMIN only); Sheet4 is shown merged into OLD SERVICE RECORD. Full Car List also feeds table car; the other tabs are read from sheet_snapshot. allColumns: the tab has data in columns with no header, kept as col_N.",

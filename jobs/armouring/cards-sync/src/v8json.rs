@@ -164,7 +164,7 @@ impl P<'_> {
                         self.at += 1;
                     }
                     // past Latin-1 (or the end) V8 has no word for it but the plain unexpected token
-                    c if c.map_or(true, |c| c > 0xff) => return Err(self.unexpected(tok(c))),
+                    c if c.is_none_or(|c| c > 0xff) => return Err(self.unexpected(tok(c))),
                     _ => return Err(self.fail("Bad escaped character")),
                 },
                 Some(_) => return Err(self.fail("Bad control character in string literal")),

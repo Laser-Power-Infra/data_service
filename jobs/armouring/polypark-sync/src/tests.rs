@@ -3,7 +3,7 @@
 
 use std::collections::HashMap;
 
-use job_base::{db::whole_numbers, json, Value};
+use job_base::{db::whole_numbers, js, json, Value};
 
 use crate::{
     cards, club,
@@ -28,7 +28,7 @@ fn item_of(v: &Value) -> Item {
         aluminium: a["aluminium"].as_bool().unwrap(),
         size: opt_str(&a["size"]),
     });
-    Item { cable: opt_str(&v["cable"]), kv: v["kv"].as_f64(), sqmm: v["sqmm"].as_f64(), cores: v["cores"].as_f64(), bom, armour, count: v["count"].as_f64(), party: opt_str(&v["party"]), project: opt_str(&v["project"]) }
+    Item { cable: opt_str(&v["cable"]), kv: v["kv"].as_f64(), sqmm: v["sqmm"].as_f64(), cores: v["cores"].as_f64(), bom, armour, count: v["count"].as_f64(), party: opt_str(&v["party"]), project: opt_str(&v["project"]), ins_hod: opt_str(&v["insHod"]) }
 }
 
 fn routes_json(routes: &[rules::Route]) -> Value {
@@ -39,6 +39,7 @@ fn routes_json(routes: &[rules::Route]) -> Value {
                 json!({
                     "stage": r.stage.name(),
                     "classes": r.classes,
+                    "rule": r.rule,
                     "choices": r.choices.iter().map(|c| json!({ "machine": c.machine, "rate": c.rate, "why": c.why })).collect::<Vec<_>>(),
                     "hold": r.hold.as_ref().map(|h| json!({ "code": h.code, "text": h.text })),
                 })
@@ -84,6 +85,38 @@ fn products_and_strands_are_read_as_the_old_code_reads_them() {
     }
     for s in g["strands"].as_array().unwrap() {
         assert_eq!(rules::strands_in_name(s[0].as_str()), s[1].as_f64(), "{s}");
+    }
+}
+
+/// `Object.entries` of a JavaScript object, as the generator wrote them (serde_json sorts an object's keys).
+fn entries(v: &Value) -> Vec<(String, Value)> {
+    v.as_array().unwrap().iter().map(|e| (e[0].as_str().unwrap().to_owned(), e[1].clone())).collect()
+}
+
+#[test]
+fn ab_cores_grades_sizes_and_the_strip_wire_tab_are_read_as_the_old_code_reads_them() {
+    let g = golden(include_str!("../golden.json"));
+    for c in g["abCores"].as_array().unwrap() {
+        assert_eq!(rules::ab_cores_of(c[0].as_str()), (c[1].as_f64(), c[2].as_f64()), "{c}");
+    }
+    for c in g["grades"].as_array().unwrap() {
+        assert_eq!(rules::grade_of(c[0].as_str()), c[1].as_str(), "{c}");
+    }
+    let sizes = entries(&g["armourSizes"]["entries"]);
+    for c in g["armourSizes"]["cases"].as_array().unwrap() {
+        assert_eq!(rules::armour_size_of(&sizes, c[0].as_str(), c[1].as_str()).as_deref(), c[2].as_str(), "{c}");
+    }
+    let counts = entries(&g["counts"]["entries"]);
+    for c in g["counts"]["cases"].as_array().unwrap() {
+        // a count stored as text ("12") is the number wherever the old code uses it
+        assert_eq!(rules::count_of(&counts, c[0].as_str()), (!c[1].is_null()).then(|| js::number(&c[1])), "{c}");
+    }
+    for c in g["sizeTexts"].as_array().unwrap() {
+        assert_eq!(crate::lots::size_text(Some(&c[0])).as_deref(), c[1].as_str(), "{c}");
+    }
+    for c in g["stripWire"].as_array().unwrap() {
+        let rows: Vec<Vec<Value>> = c["rows"].as_array().unwrap().iter().map(|r| r.as_array().unwrap().clone()).collect();
+        assert_eq!(whole_numbers(&crate::lots::parse_strip_wire(&rows)), c["out"], "{}", c["rows"]);
     }
 }
 
@@ -142,7 +175,7 @@ fn a_whole_poly_park_read_gives_the_old_tables_plan_and_card_issue() {
 
     let lots: Vec<PlanLot> = g["sheet"]["lots"].as_array().unwrap().iter().map(|l| PlanLot { lot_no: l["lotNo"].as_str().unwrap().into(), run_order: l["runOrder"].as_f64().unwrap(), approved_by_md: l["approvedByMd"].as_bool().unwrap() }).collect();
     let metas: Vec<_> = g["sheet"]["orders"].as_array().unwrap().iter().map(crate::lots::Meta::from_sheet).collect();
-    let plan = plan_ht(&input, &lots, &metas, &g["counts"], "2026-12-17");
+    let plan = plan_ht(&input, &lots, &metas, &entries(&g["countEntries"]), &entries(&g["sizeEntries"]), "2026-12-17");
     let rows: Vec<Value> = plan.rows.iter().map(|r| json!({ "day": r.day, "machine": r.machine, "stage": r.stage.name(), "prodOrder": r.prod_order, "lotNo": r.lot_no, "party": r.party, "cable": r.cable, "qty": r.qty, "share": r.share, "feed": r.feed, "labels": r.labels })).collect();
     let old_rows: Vec<Value> = g["plan"]["rows"].as_array().unwrap().iter().map(|r| json!({ "day": r["day"], "machine": r["machine"], "stage": r["stage"], "prodOrder": r["prodOrder"], "lotNo": r["lotNo"], "party": r["party"], "cable": r["cable"], "qty": r["qty"], "share": r["share"], "feed": r["feed"], "labels": r["labels"] })).collect();
     assert_eq!(whole_numbers(&Value::Array(rows)), Value::Array(old_rows));

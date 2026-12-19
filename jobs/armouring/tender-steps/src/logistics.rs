@@ -219,7 +219,7 @@ fn book_by(truck_needed: &str, off: &HashSet<String>) -> Result<String> {
     workday_on_or_before(add_days(truck_needed, -1)?, off)
 }
 
-fn by_key<'a>(rows: &'a [Value], key: impl Fn(&Value) -> String) -> HashMap<String, &'a Value> {
+fn by_key(rows: &[Value], key: impl Fn(&Value) -> String) -> HashMap<String, &Value> {
     rows.iter().map(|r| (key(r), r)).collect()
 }
 

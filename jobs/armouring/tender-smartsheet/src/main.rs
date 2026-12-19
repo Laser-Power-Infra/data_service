@@ -5,10 +5,16 @@
 //! `--dry` (or DRY_RUN=1) is the old scripts' own dry run: Smartsheet and our tables are read, the counts of what
 //! would change are printed, nothing is written.
 //!
-//! Rewritten from armouring-dashboard scripts/tender-sync.ts, lib/tender/sync/daily.ts (the "smartsheet" step),
-//! lib/tender/sync/smartsheet.ts, lib/tender/sql.ts, lib/tender/smartsheet-attachments.ts,
-//! entries/smartsheet-attachments.ts, and the parts of lib/tender/mail-ingest.ts, mail-match.ts and item-propose.ts
-//! that pair mail-made dockets with Smartsheet's after a refresh.
+//! Rewritten from armouring-dashboard (at 1bc8bba) scripts/tender-sync.ts, lib/tender/sync/daily.ts (the "smartsheet"
+//! step), lib/tender/sync/smartsheet.ts, lib/tender/sql.ts, lib/tender/smartsheet-attachments.ts,
+//! entries/smartsheet-attachments.ts, lib/tender/party-contacts.ts, lib/tables/utility.ts and lib/tables/person-name.ts
+//! (the party contacts refresh after a real refresh: armouring_common::party_contacts), and the parts of
+//! lib/tender/mail-ingest.ts, mail-match.ts and item-propose.ts that pair mail-made dockets with Smartsheet's after a refresh.
+//! syncSmartsheet's `changed` mode (only the rows modified since the last run) is not ported: this job never asks for it.
+//!
+//! Cannot match (README, rule 9): a database error's wording. Prisma wrapped it in its own text; `error_text` puts that
+//! back for the errors seen so far, any other prints the database's message alone ("[SmartsheetSync] ...",
+//! "[PartyContacts] ...", "[TenderDaily] Attachments failed: ..."). A fetch that cannot be made says "fetch failed" as Node's did.
 //!
 //! NOT rewritten (README, rule 8): after a real refresh the old step also drafted the costing of pending dockets
 //! (processPending), ran the automatic costing batch (autoCostBatch), compared AI costings with the costing team's

@@ -9,7 +9,7 @@ RUN npm test && npm run build
 
 FROM rust:1-bookworm AS build
 WORKDIR /src
-COPY Cargo.toml Cargo.lock* ./
+COPY Cargo.toml Cargo.lock* build.rs ./
 COPY src ./src
 COPY migrations ./migrations
 COPY jobs ./jobs

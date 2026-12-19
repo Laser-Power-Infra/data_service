@@ -134,7 +134,7 @@ fn sheet_num(v: &Value) -> Option<f64> {
     }
     let s = text(v).replace(',', "");
     let n = js::to_number(&s);
-    (s != "" && s != "-" && n.is_finite()).then_some(n)
+    (!s.is_empty() && s != "-" && n.is_finite()).then_some(n)
 }
 
 /// sources.ts `parseSources`, its `men` part: every S4 row by its name in column A (a name read twice keeps its first

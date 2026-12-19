@@ -1,7 +1,10 @@
 //! The "Power BI Master Data" Google Sheet's CONT EX 2 tabs, copied as they are into master_sheet_rows / master_sheet_tabs.
-//! Rewritten from armouring-dashboard entries/master-sheets.ts (lib/master/sync.ts, tabs.ts, flow/sources/util.ts `isoDay`,
-//! sheets/client.ts `batchGet`). tabs.json is lib/master/tabs.ts MASTER_TABS (key, tab, columns) made by running it in Node.
+//! Rewritten from armouring-dashboard app/api/jobs/master-sheets/route.ts as entries/master-sheets.ts runs it outside the
+//! web app (lib/connectors.ts `switchedOff`, lib/master/sync.ts, tabs.ts, flow/sources/util.ts `isoDay`, sheets/client.ts
+//! `batchGet`). tabs.json is lib/master/tabs.ts MASTER_TABS (key, tab, columns) made by running it in Node.
 //! Not here: lib/master/contacts.ts, which this entry does not call.
+//! Checked against armouring commit 1bc8bba: the route gained the Connectors page's On / Off switch (ported below, with
+//! entries/master-sheets.ts); none of the lib files changed since the rewrite.
 
 use anyhow::{anyhow, bail, Result};
 use job_base::{js, json, say, Db, Value};
@@ -157,10 +160,24 @@ async fn sync(db: &Db, all: &[Vec<Vec<Value>>]) -> Result<Vec<Value>> {
     Ok(out)
 }
 
+/// The route's reply when the job is switched off on the Connectors page (lib/connectors.ts `switchedOff`).
+const SWITCHED_OFF: &str = "{\n  \"ok\": true,\n  \"success\": true,\n  \"skipped\": \"Master sheets is switched off on the Connectors page\"\n}";
+
+/// `offConnectors().includes(key)`: settings.connectors_off holds the keys switched off.
+fn is_off(connectors_off: &Value, key: &str) -> bool {
+    // shortcut: string items only (String() of a nested array could also match); setConnector writes strings only.
+    connectors_off.as_array().is_some_and(|keys| keys.iter().any(|k| k.as_str() == Some(key)))
+}
+
 #[tokio::main]
 async fn main() {
     job_base::run(async {
         let db = armouring_common::db().await?;
+        let off = db.one(&format!("select value from {} where key = $1", db.t("settings")), &[json!("connectors_off")]).await?;
+        if is_off(&off.map_or(Value::Null, |r| r["value"].clone()), "master-sheets") {
+            say!(SWITCHED_OFF);
+            return Ok(true);
+        }
         let tabs = sync(&db, &read_sheet().await?).await?;
         let ok = tabs.iter().all(|t| t["ok"] == json!(true));
         say!(serde_json::to_string_pretty(&json!({ "ok": ok, "tabs": tabs }))?);

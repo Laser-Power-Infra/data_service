@@ -13,7 +13,7 @@
   },
   {
     "name": "armouring-cards-sync",
-    "about": "KGP card sources (SFG Data API + sheets) into the cards tables. Was ofelia 07:45, 11:45, 16:45.",
+    "about": "KGP card sources (SFG Data API + sheets) into the cards tables: the sync half of ofelia's armouring-cards-sync (07:45, 11:45, 16:45), which calls the app's route; that route also runs runClub, not ported, so ofelia stays on it.",
     "cwd": "/app",
     "cmd": [
       "armouring-cards-sync",
@@ -197,6 +197,39 @@
       "armouring-delivery-sheet-sync"
     ],
     "timeout_secs": 900,
+    "env_file": "/secrets/armouring/armouring.env"
+  },
+  {
+    "name": "armouring-ted-sync-dockets",
+    "about": "Tender desk: blank docket numbers on tender_merged from the sales enquiry Smartsheet. Was ofelia ted-sync-dockets (calls TED), hourly at :00.",
+    "cwd": "/app",
+    "cmd": [
+      "armouring-tender-desk",
+      "dockets"
+    ],
+    "timeout_secs": 600,
+    "env_file": "/secrets/armouring/armouring.env"
+  },
+  {
+    "name": "armouring-ted-sync-quotation",
+    "about": "Tender desk: blank quotation numbers on tender_merged from the sales enquiry Smartsheet. Was ofelia ted-sync-quotation (calls TED), hourly at :25.",
+    "cwd": "/app",
+    "cmd": [
+      "armouring-tender-desk",
+      "quotation"
+    ],
+    "timeout_secs": 600,
+    "env_file": "/secrets/armouring/armouring.env"
+  },
+  {
+    "name": "armouring-ted-sync-costing-smartsheet",
+    "about": "Tender desk: CostingSheetDetails from the sales enquiry item list Smartsheet. Was ofelia ted-sync-costing-smartsheet (calls TED), hourly at :05.",
+    "cwd": "/app",
+    "cmd": [
+      "armouring-tender-desk",
+      "costing-smartsheet"
+    ],
+    "timeout_secs": 600,
     "env_file": "/secrets/armouring/armouring.env"
   }
 ]

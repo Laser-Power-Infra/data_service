@@ -1493,6 +1493,21 @@ model SaleBillLine {
   @@map("sale_bill_lines")
 }
 
+/// A dispatch intimation mailed to the client for an invoice (lib/sales/dispatch-notice.ts): one row per invoice, so
+/// an invoice is noticed once. status: sent | failed (failed rows are tried again on the next run).
+model DispatchNotice {
+  billNo    String   @id @map("bill_no")
+  noticeKey String   @map("notice_key") // PO (else contract) | invoice day
+  sentTo    String   @map("sent_to")
+  status    String // CHECK: sent | failed
+  messageId String?  @map("message_id")
+  error     String?
+  at        DateTime @default(now()) @db.Timestamptz
+
+  @@index([noticeKey])
+  @@map("dispatch_notice")
+}
+
 /// The BOM fixed at MC stage for each contract item: a non-chain (MRP) BOM, with its drum and packing length, from the
 /// RAW MATERIAL REQUIREMENT sheet through the SFG Data API (load_bom_data). Only contracts this app holds; a sync replaces it.
 model McBom {
@@ -1991,6 +2006,30 @@ model MasterContact {
   matchStatus  String? @map("match_status") // Confirmed, Likely, Verify (check before messaging)
 
   @@map("master_contact")
+}
+
+/// Each way a party is written on an enquiry -> its key (lib/tender/party-contacts.ts), so one party's names share its contacts.
+model PartyName {
+  partyName String @id @map("party_name")
+  partyKey  String @map("party_key")
+
+  @@index([partyKey])
+  @@map("party_name")
+}
+
+/// One number or email of a party (lib/tender/party-contacts.ts): the enquiry list shows it on all the party's enquiries.
+model PartyContact {
+  partyKey String    @map("party_key")
+  kind     String // CHECK: PHONE | EMAIL
+  norm     String // a number's last ten digits, the email in lower case
+  value    String // as shown
+  label    String? // the person, when known
+  source   String // CHECK: enquiry | whatsapp
+  isActive Boolean   @default(true) @map("is_active") // false: switched off, the refresh never brings it back
+  lastSeen DateTime? @map("last_seen") @db.Date
+
+  @@id([partyKey, kind, norm])
+  @@map("party_contact")
 }
 
 /// The usage log (lib/access/usage.ts): sign-ins, page views and changes – who, when, which screen, what, old and new value.
@@ -2655,6 +2694,7 @@ model EnquiryFollowup {
   test             Boolean   @default(false)
   no_response_count Int      @default(0)
   resend_after     DateTime?
+  call_back_at     DateTime? // asked again at this hour (a reply named it); cleared by a reply naming no new time
 
   @@index([state, person])
   @@map("enquiry_followup")
@@ -3946,6 +3986,7 @@ model FdContact {
   transporterId Int     @map("transporter_id")
   name          String  @default("")
   mobile        String  @unique // 10 digits
+  email         String  @default("") // user, 18-Dec-26
   active        Boolean @default(true)
 
   transporter FdTransporter @relation(fields: [transporterId], references: [id])
@@ -3990,7 +4031,11 @@ model FdLoad {
   party            String   @default("")
   loading          String
   unloading        String
-  unloadingAddress String   @default("") @map("unloading_address") // has the consignee's phone: a transporter sees it only after winning
+  unloadingAddress String   @default("") @map("unloading_address") // with the contact; invited transporters see it (user, 17-Dec-26)
+  loadingAddress   String   @default("") @map("loading_address")
+  urgency          String   @default("")
+  drumSize         String   @default("") @map("drum_size")
+  weightPerDrum    String   @default("") @map("weight_per_drum") // kg, as the sheet has it
   item             String   @default("")
   truckType        String   @map("truck_type")
   trucksNeeded     Int      @map("trucks_needed")
@@ -4054,6 +4099,8 @@ model FdBid {
   createdAt     DateTime  @map("created_at") @db.Timestamptz(3)
   voidedAt      DateTime? @map("voided_at") @db.Timestamptz(3)
   voidReason    String    @default("") @map("void_reason")
+  remark        String    @default("") // the transporter's own words
+  enteredBy     String    @default("") @map("entered_by") // who at Laser wrote this rate; empty = the transporter
 
   auction     FdAuction     @relation(fields: [auctionId], references: [id])
   transporter FdTransporter @relation(fields: [transporterId], references: [id])
@@ -4122,4 +4169,873 @@ model FdAudit {
   @@index([reqNo])
   @@index([createdAt])
   @@map("fd_audit")
+}
+
+/// What the AI read in a type test report (lib/tender/standard/type-test-read.ts): date(s) of test and special construction, with the
+/// report's own words and page. file: the report's web link, or its path under the office server's "Updated TTR" folder.
+model TypeTestDetail {
+  file                String    @id
+  testFrom            DateTime? @map("test_from") @db.Date
+  testTo              DateTime? @map("test_to") @db.Date // CHECK: from <= to, both or neither
+  testDateWords       String?   @map("test_date_words")
+  testDatePage        Int?      @map("test_date_page")
+  specialConstruction String?   @map("special_construction") // null: read, none named
+  specialWords        String?   @map("special_words")
+  specialPage         Int?      @map("special_page")
+  model               String
+  readAt              DateTime  @default(now()) @map("read_at") @db.Timestamptz(3)
+
+  @@map("type_test_detail")
+}
+
+// ── Tender executive dashboard (Stage 0 Marketing, tender desk) ─────────────────────────────────────────
+// Ported as-is from Laser-Power-Infra/tender-executive-dashboard prisma/schema.prisma (user, 18-Dec-26), same table names, schema public.
+// Not ported: its users / oauth tables (our users prevail), credentials (Links and Password: never read), and SmartsheetTender,
+// SupplyHistory, performance_certificates (already here). Its userId columns keep the old ids as text, no FK to our users.
+
+model ActivityLog {
+  id          String   @id @default(uuid())
+  userId      String?
+  userName    String?
+  userEmail   String?
+  referenceNo String?
+  action      String // "CREATE" | "UPDATE" | "DELETE"
+  tableName   String // e.g. "Tender", "GemTender", "ColumnMapping"
+  recordId    String? // ID of the affected record
+  details     String? // JSON — what changed / description
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+  @@map("activity_logs")
+}
+
+model Tender {
+  id           String   @id @default(uuid())
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  slNo         Int
+  docketNo     String
+  tenderFor    String
+  typeOfTender String
+
+  tenderNoNitNo            String    @unique @map("Tender No / NIT No with Date")
+  nameOfWorkDescription    String?   @map("Name of Work / Item Description")
+  totalQuantityMeter       Float?    @map("Total Quantity in Meter")
+  nameOfTheClient          String    @map("Name of the Client")
+  lastDateOfSubmission     DateTime? @map("Last Date of Submission")
+  tenderOpeningDate        DateTime? @map("Tender Opening Date")
+  costOfTenderFeeRs        Float?    @map("Cost of Tender / Tender Fee (In Rs)")
+  emdAmountRs              Float?    @map("EMD Amount (In Rs)")
+  estimatedCostRs          Float?    @map("Estimated Cost (In Rs)")
+  bidValidityDays          Int?      @map("Bid Validity (in Days)")
+  contractPeriodDays       Int?      @map("Contract Period in Days")
+  managementDecision       String    @map("Management Decision")
+  participated             Boolean   @map("Participated")
+  tenderPrepareBy          String    @map("Tender Prepare By")
+  currentStatus            String    @map("Current Status")
+  tenderSubmittedDate      DateTime? @map("Tender Submitted Date")
+  reverseAuctionApplicable Boolean?  @map("Reverse Auction Applicable")
+  reverseAuctionDate       DateTime? @map("Reverse Auction Date")
+  emdPaymentMode           String?   @map("EMD Payment Through BG / NEFT")
+  bgNoUtrNo                String?   @map("BG No / UTR No")
+  emdValidity              DateTime? @map("EMD Validity")
+  loiPoNoAndDate           String?   @map("LOI / PO No & Date")
+  remarks                  String?   @map("Remarks")
+  bidValidityExpired       Boolean   @map("Bid Validity Expired")
+  diffPercentFromL1        Float?    @map("Diff % from L1")
+  diffPercentFromL2        Float?    @map("Diff % from L2")
+  reason                   String?   @map("Reason")
+  finalRemarks             String?   @map("Final Remarks")
+  attachmentUrl            String?   @map("attachmentUrl")
+  tenderUpdateStatus       String    @default("OPEN") // TenderUpdateStatus: OPEN | CLOSED (CHECK in the migration)
+  nextAction               String? // NextAction: UPDATE_FROM_AB_LETTER | BG_REFUND_LETTER_TO_BE_SENT | FOLLOW_UP_FOR_FINANCIAL_STATUS | REVERSE_AUCTION_PENDING | COUNTER_OFFER_YES | COUNTER_OFFER_NO | BID_VALIDITY_NOT_ACCEPTED (CHECK in the migration)
+  diffL1ManuallyEdited     Boolean   @default(false)
+  diffL2ManuallyEdited     Boolean   @default(false)
+
+  cva          String?
+  quotationNo  String?
+  rawMaterials String?
+}
+
+model File {
+  id         Int     @id @default(autoincrement())
+  fileName   String
+  filePath   String?
+  fileType   String?
+  fileSize   Int?
+  uploadedBy String?
+  status     String?
+
+  totalCount    Int? @default(0)
+  excludedCount Int? @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // gemTenders       GemTender[]
+  // nonGemTenders    NonGemTender[]
+  tenderMergedList TenderMerged[]
+
+  @@map("files")
+}
+
+model ColumnMapping {
+  id          Int      @id @default(autoincrement())
+  excelHeader String
+  dbField     String
+  displayName String?
+  status      String   @default("active")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([excelHeader, dbField])
+  @@index([dbField])
+  @@map("column_mappings")
+}
+
+model ColumnGroup {
+  id        Int      @id @default(autoincrement())
+  label     String
+  separator String   @default(" @ ")
+  fields    String
+  status    String   @default("active")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("column_groups")
+}
+
+model ColumnIndex {
+  id           Int      @id @default(autoincrement())
+  columnName   String
+  displayOrder Int
+  displayName  String?
+  visible      Boolean  @default(true)
+  width        Int?
+  frozen       Boolean  @default(false)
+  status       String   @default("active")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([columnName])
+  @@map("column_indices")
+}
+
+model ExlusionKeywords {
+  id Int @id @default(autoincrement())
+
+  category String  @unique
+  keywords String? @default("cable")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Association {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenderAssociations TenderAssociation[]
+
+  @@map("associations")
+}
+
+model TenderAssociation {
+  id Int @id @default(autoincrement())
+
+  // gemTenderId Int?
+  // gemTender   GemTender? @relation(fields: [gemTenderId], references: [id], onDelete: Cascade)
+
+  // nonGemTenderId Int?
+  // nonGemTender   NonGemTender? @relation(fields: [nonGemTenderId], references: [id], onDelete: Cascade)
+
+  tenderMergedId Int?
+  tenderMerged   TenderMerged? @relation(fields: [tenderMergedId], references: [id], onDelete: Cascade)
+
+  associationId Int
+  association   Association @relation(fields: [associationId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // @@unique([gemTenderId, associationId])
+  // @@unique([nonGemTenderId, associationId])
+  @@unique([tenderMergedId, associationId])
+  // @@index([gemTenderId])
+  // @@index([nonGemTenderId])
+  @@index([tenderMergedId])
+  @@index([associationId])
+  @@map("tender_associations")
+}
+
+model Reporting {
+  id Int @id @default(autoincrement())
+  // gemTenderId Int?
+  // gemTender   GemTender? @relation(fields: [gemTenderId], references: [id], onDelete: Cascade)
+
+  tenderMergedId Int?
+  tenderMerged   TenderMerged? @relation(fields: [tenderMergedId], references: [id], onDelete: Cascade)
+
+  officer  String
+  address  String?
+  quantity String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // @@index([gemTenderId])
+  @@index([tenderMergedId])
+  @@map("reportings")
+}
+
+model TenderStatusTable {
+  id              Int      @id @default(autoincrement())
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  state           String?
+  website         String?
+  type            String   @default("GEM")
+  userId          String?
+  password        String?
+  mobileNo        String?
+  profilePassword String?
+  dscName         String?
+  dscPassword     String?
+
+  // gemTenders       GemTender[]    @relation("GemTenderStatus")
+  // nonGemTenders    NonGemTender[] @relation("NonGemTenderStatus")
+  tenderMergedList TenderMerged[]
+
+  @@map("tender_status_table")
+}
+
+model Evaluation {
+  id Int @id @default(autoincrement())
+  // gemTenderId Int?
+  // gemTender   GemTender? @relation(fields: [gemTenderId], references: [id], onDelete: Cascade)
+
+  tenderMergedId Int?
+  tenderMerged   TenderMerged? @relation(fields: [tenderMergedId], references: [id], onDelete: Cascade)
+
+  sellerName  String
+  offeredItem String?
+  totalPrice  String?
+  rank        String?
+  status      String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // @@index([gemTenderId])
+  @@index([tenderMergedId])
+  @@map("evaluations")
+}
+
+model AiFeedback {
+  id             String   @id @default(uuid())
+  tenderId       Int
+  tenderType     String
+  briefText      String
+  originalAi     String
+  correctedAi    String
+  feedbackReason String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([tenderId, tenderType])
+  @@map("ai_feedback")
+}
+
+model UtilityMapping {
+  id           Int      @id @default(autoincrement())
+  organization String
+  website      String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // gemTenders       GemTender[]
+  // nonGemTenders    NonGemTender[]
+  tenderMergedList TenderMerged[]
+
+  @@map("utility_mappings")
+}
+
+model CostingSheetDetails {
+  id Int @id @default(autoincrement())
+
+  itemCode            String
+  itemSchedule        String?
+  proposedErpItemName String?
+  proposedErpQuantity String?
+  priceOfFullQuantity String?
+  cva                 String?
+  location            String?
+  bomType             String?
+  bomCode             String?
+
+  // Item-wise ranking; read instead of tender_merged's when itemWiseRankEnabled is set.
+  ourRank                String?
+  ourValue               String?
+  nameOfRank1            String?
+  valueOfRank1           String?
+  differenceBetweenRank1 String?
+  nameOfRank2            String?
+  valueOfRank2           String?
+  differenceBetweenRank2 String?
+
+  tenderMergedId Int?
+  TenderMerged   TenderMerged? @relation(fields: [tenderMergedId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model TenderFile {
+  id        Int      @id @default(autoincrement())
+  name      String
+  extension String
+  url       String
+  source    String
+  tags      String[] @default([])
+
+  // null = never sent for parsing | PENDING | COMPLETED | FAILED (docs/tender-lifecycle.md)
+  parseStatus String?
+  parseResult Json?
+  parseError  String?
+
+  tenderMergedId Int?
+  tenderMerged   TenderMerged? @relation(fields: [tenderMergedId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([tenderMergedId])
+  @@map("tender_files")
+}
+
+model SupplyDoc {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  saleBillNumber String
+  fileName       String
+  extension      String
+  filePath       String // raw absolute network path, encrypted at response time
+  fileSize       Int?
+  lastModified   DateTime?
+
+  @@index([saleBillNumber])
+  @@map("supply_docs")
+}
+
+model Items {
+  id           Int      @id @default(autoincrement())
+  itemcode     String   @unique
+  itemName     String
+  itemSchedule String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model TenderMerged {
+  id         Int    @id @default(autoincrement())
+  tenderType String // TenderType: GEM | NON_GEM (CHECK in the migration)
+  originalId Int?
+
+  referenceNo       String    @unique
+  tenderBrief       String?
+  deadline          DateTime?
+  /// The deadline the latest extension replaced.
+  previousDeadline  DateTime?
+  location          String?
+  organization      String?
+  documentFees      String?
+  emd               String?   @default("0")
+  msmeExemption     String?
+  startupExemption  String?
+  quantity          String?
+  checklist         String?
+  t247Id            String?
+  scrapedDate       String?
+  source            String?
+  assignedTo        String?
+  markedStatus      String?
+  sheetStatus       String?
+  ready             String?
+  searchKey         String?
+  downloadLink      String?
+  currency          String?
+  excludedCategory  String?
+  aiRelevanceValid  Boolean?
+  aiRelevanceReason String?
+  tenderFileUrl     String?
+  docketNo          String?
+  attachmentUrl     String?
+  remarks           String?
+  app               String    @default("NOT_DECIDED") // Decision: YES | NO | NOT_DECIDED (CHECK in the migration)
+  aps               String    @default("NOT_DECIDED") // Decision: YES | NO | NOT_DECIDED (CHECK in the migration)
+  apm               String    @default("NOT_DECIDED") // Decision: YES | NO | NOT_DECIDED (CHECK in the migration)
+  catalogueDone     String    @default("NOT_DECIDED") // Decision: YES | NO | NOT_DECIDED (CHECK in the migration)
+  state             String?
+  statusCategory    String? // StatusCategory: AOC | FINANCIAL | TECHNICAL (CHECK in the migration)
+  website           String?
+  locationCount     Int?
+  size              String?
+  category          String?
+  subCategory       String?
+
+  slNo               Int?
+  tenderFor          String?
+  tenderOpeningDate  DateTime?
+  bidValidityDays    Int?
+  contractPeriodDays Int?
+  participated       Boolean?
+  currentStatus      String?   @default("NOT EVALUATED")
+
+  reverseAuctionApplicable       Boolean?
+  reverseAuctionDate             DateTime?
+  reverseAuctionStartDate        DateTime?
+  reverseAuctionEndDate          DateTime?
+  reverseAuctionAutomationStatus String?
+  expectedRaDate                 String?
+
+  emdPaymentMode       String?
+  bgNoUtrNo            String?
+  bgDate               String?
+  bgExpiryDate         String?
+  claimDate            String?
+  bgStatus             String?
+  emdValidity          DateTime?
+  loiPoNoAndDate       String?
+  bidValidityExpired   Boolean?
+  price                String? // PriceType: FIRM | VARIABLE (CHECK in the migration)
+  diffPercentFromL1    Float?
+  diffPercentFromL2    Float?
+  reason               String?
+  reasonForNotAPM      String?
+  finalRemarks         String?
+  tenderUpdateStatus   String? // TenderUpdateStatus: OPEN | CLOSED (CHECK in the migration)
+  nextAction           String? // NextAction: UPDATE_FROM_AB_LETTER | BG_REFUND_LETTER_TO_BE_SENT | FOLLOW_UP_FOR_FINANCIAL_STATUS | REVERSE_AUCTION_PENDING | COUNTER_OFFER_YES | COUNTER_OFFER_NO | BID_VALIDITY_NOT_ACCEPTED (CHECK in the migration)
+  diffL1ManuallyEdited Boolean?
+  diffL2ManuallyEdited Boolean?
+  cva                  String?
+  quotationNo          String?
+  rawMaterials         String?
+
+  value                                   String? @default("0")
+  bidOpeningDateTime                      String?
+  bidOfferValidity                        String?
+  ministryStateName                       String?
+  departmentName                          String?
+  officeName                              String?
+  minimumAverageAnnualTurnover            String?
+  yearsOfPastExperience                   String?
+  oemAverageTurnover                      String?
+  contractPeriod                          String?
+  financialDocumentPriceBreakupRequired   String?
+  similarCategory                         String?
+  pastExperienceSimilarServicesRequired   String?
+  documentRequiredFromSeller              String?
+  pastPerformance                         String?
+  bidToRaEnabled                          String?
+  raQualificationRule                     String?
+  boqTitle                                String?
+  boqSummary                              String?
+  bidDetails                              String?
+  comprehensiveMaintenanceChargesRequired String?
+  typeOfBid                               String?
+  technicalClarificationTimeAllowed       String?
+  inspectionRequired                      String?
+  inspectionAgency                        String?
+  /// @deprecated Merged into value (migration 20261021150000). Kept for history; do not read or write.
+  estimatedBidValue                       String?
+  evaluationMethod                        String?
+  advisoryBank                            String?
+  ePbgPercentage                          String?
+  ePbgDurationMonths                      String?
+  msePurchasePreference                   String?
+  miiPurchasePreference                   String?
+  consigneesReportingOfficer              String?
+  mediationClause                         String?
+  arbitrationClause                       String?
+  itemCategory                            String?
+  totalQuantity                           String?
+  bidStatus                               String?
+
+  differenceBetweenRank1 String?
+  nameOfRank1            String?
+  valueOfRank1           String?
+  differenceBetweenRank2 String?
+  nameOfRank2            String?
+  valueOfRank2           String?
+  evaluationTableData    String?
+  parseStatus            String?
+  parseError             String?
+  resultAutomationStatus String?
+  resultAutomationError  String?
+  notificationStatus     String?
+  beneficiaryBankDetails String?
+  issuingBank            String?
+
+  ourRank  String?
+  ourValue String?
+
+  // Ranks are kept per costing item instead of on the tender.
+  itemWiseRankEnabled Boolean @default(false)
+
+  proposedErpItemName String?
+  proposedErpQuantity String?
+  erpPartyName        String?
+  contractNo          String?
+  tmNo                String?
+  typetest            String?
+
+  competitors String?
+  agentReport String?
+
+  // TENDER_LIFECYCLE_STATUS (lib/tender-lifecycle.ts); null = NEW, nothing published yet.
+  lifecycleStatus    String?
+  lifecycleUpdatedAt DateTime?
+  lifecycleError     String?
+
+  applicableIndex String?
+  publishedDate   DateTime?
+
+  baseDate             DateTime?
+  buyerDetails         String?
+  divisionOrDepartment String?
+
+  fileId Int
+  file   File @relation(fields: [fileId], references: [id], onDelete: Cascade)
+
+  tenderStatusId Int?
+  tenderStatus   TenderStatusTable? @relation(fields: [tenderStatusId], references: [id], onDelete: SetNull)
+
+  utilityMappingId Int?
+  utilityMapping   UtilityMapping? @relation(fields: [utilityMappingId], references: [id])
+
+  // extraFields         TenderExtraField[]
+  tenderAssociations  TenderAssociation[]
+  reportings          Reporting[]
+  evaluations         Evaluation[]
+  tenderFiles         TenderFile[]
+  CostingSheetDetails CostingSheetDetails[]
+  emdMergeds          EmdMerged[]           @relation("EmdMergedToTenderMerged")
+
+  /// Set when a user asks to delete this tender. The row is hidden from the UI until a developer
+  /// confirms (permanent delete) or rejects (these three go back to null).
+  deleteRequestedAt   DateTime?
+  /// User.id of the requester; no FK so removing a user never blocks or cascades here.
+  deleteRequestedById String?
+  deleteReason        String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([fileId])
+  @@index([tenderStatusId])
+  @@index([utilityMappingId])
+  @@index([lifecycleStatus])
+  @@map("tender_merged")
+}
+
+model EmdDetailsBG {
+  id                 String    @id @db.VarChar(100)
+  trantype           String?
+  bankName           String?
+  partyCode          String?
+  partyName          String?
+  staffName          String?
+  bgNo               String?
+  bgDate             String?
+  bgAmtLocal         String?
+  bgAmtFc            String?
+  expiryDate         String?
+  claimDate          String?
+  remark             String?
+  status             String?
+  remarks            String?
+  contactNo          String?
+  contactEmailId     String?
+  address            String?
+  tenderNo1          String?
+  tenderNo           String?
+  tenderNo2          String?
+  match              String?
+  bgMatch            String?
+  statusPriceAssDone String?
+  tmNo               String?
+  docketNo           String?
+  lastEmailSent      String?
+  emailDraft         String?   @db.Text
+  lastEmailSentAt    DateTime?
+  reason             String?   @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model EmdDetailsCash {
+  id        Int      @id @default(autoincrement())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  customerName                     String?
+  issueDt                          DateTime?
+  emdAmt                           String?
+  permanent                        String?
+  tenderNo                         String?
+  chDdNo                           String?
+  acHolder                         String?
+  statusAsPerSujibDaAndOther       String?
+  canBeRefunded                    String?
+  tmNo                             String?
+  rank                             String?
+  poIssueStatus                    String?
+  aocAwardOfContractStatus         String?
+  refundableOrNot                  String?
+  statusRefundedPending            String?
+  expectedRefundDateOrRefundedDate DateTime?
+  statusOfTender                   String?
+  conditionsForRefund              String?
+  remarks                          String?
+  certificateByParty               String?
+  certificateByUtility             String?
+  emailDraft                       String?   @db.Text
+  lastEmailSentAt                  DateTime?
+  reason                           String?   @db.Text
+  contactEmailId                   String?
+
+  // @@index([tenderNo])
+  // @@index([tmNo])
+  @@index([customerName])
+  @@map("emd_details_cash")
+}
+
+model EmdMerged {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  emdType   String? // EmdType: CASH | BG (CHECK in the migration)
+
+  // Shared / Match (18 logical -> 21 physical incl. synonyms)
+  tenderNo                         String?
+  tmNo                             String?
+  remarks                          String?
+  contactEmailId                   String?
+  emailDraft                       String?   @db.Text
+  lastEmailSent                    String?
+  lastEmailSentAt                  DateTime?
+  reason                           String?   @db.Text
+  contactNo                        String?
+  address                          String?
+  docketNo                         String?
+  bgNo                             String?
+  customerName                     String? // partyName / customerName
+  emdAmt                           String?
+  bgAmtLocal                       String?
+  bgAmtFc                          String?
+  issueDt                          DateTime?
+  bgDate                           String?
+  expectedRefundDateOrRefundedDate DateTime?
+  expiryDate                       String?
+  claimDate                        String?
+
+  // BG only (8)
+  trantype           String?
+  bankName           String?
+  partyCode          String?
+  staffName          String?
+  status             String?
+  match              String?
+  bgMatch            String?
+  statusPriceAssDone String?
+
+  // Cash only (14)
+  permanent                  String?
+  chDdNo                     String?
+  acHolder                   String?
+  statusAsPerSujibDaAndOther String?
+  canBeRefunded              String?
+  rank                       String?
+  poIssueStatus              String?
+  aocAwardOfContractStatus   String?
+  refundableOrNot            String?
+  statusRefundedPending      String?
+  statusOfTender             String?
+  conditionsForRefund        String?
+  certificateByParty         String?
+  certificateByUtility       String?
+
+  // M:N with TenderMerged via implicit join table, populated by docketNo matching
+  tenderMergeds TenderMerged[] @relation("EmdMergedToTenderMerged")
+
+  @@index([docketNo])
+  @@index([tenderNo])
+  @@index([tmNo])
+  @@index([customerName])
+  @@index([emdType])
+  @@index([bgNo])
+  @@map("emd_merged")
+}
+
+model Bom {
+  id                        Int      @id @default(autoincrement())
+  itemCode                  String
+  itemScheduleName          String
+  itemName                  String?
+  sheetTotalDiff            String?
+  bomType                   String?
+  bomId                     String
+  // option2                   String?
+  option2Diff               String?
+  ccvSioplas                String?
+  ccvSioplasDiff            String?
+  cuTape                    String?
+  cuTapePlusMinus           String?
+  cuTapeDiff                String?
+  alCu                      String?
+  alCuPlusMinus             String?
+  alCuDiff                  String?
+  alloy                     String?
+  alloyPlusMinus            String?
+  alloyDiff                 String?
+  armour                    String?
+  armourPlusMinus           String?
+  armourDiff                String?
+  semicon                   String?
+  semiconPlusMinus          String?
+  semiconDiff               String?
+  insulation                String?
+  insulationPlusMinus       String?
+  insulationDiff            String?
+  pvcInner                  String?
+  pvcInnerPlusMinus         String?
+  pvcInnerDiff              String?
+  pvcOuter                  String?
+  pvcOuterPlusMinus         String?
+  pvcOuterDiff              String?
+  pvcOuterInnerDiff         String?
+  filler                    String?
+  fillerPlusMinus           String?
+  fillerDiff                String?
+  polyt                     String?
+  polytPlusMinus            String?
+  polytDiff                 String?
+  rubberCottonTape          String?
+  rubberCottonTapePlusMinus String?
+  rubberCottonTapeDiff      String?
+  spclConstruction          String?
+  spclConstructionPlusMinus String?
+  spclConstructionDiff      String?
+  finalOutput               String?
+  createdAt                 DateTime @default(now())
+  updatedAt                 DateTime @updatedAt
+
+  @@unique([itemCode, bomId])
+  @@index([itemName])
+}
+
+model TypeTest {
+  id                 Int       @id @default(autoincrement())
+  itemCode           String
+  testCertificateNo  String
+  testCertificateUrl String?   @db.Text
+  lab                String? // TypeTestLab: CPRI | ERDA | NABL (CHECK in the migration)
+  issuedAt           DateTime?
+  expiredAt          DateTime?
+  validity           String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([itemCode, testCertificateNo])
+  @@index([itemCode])
+  @@index([testCertificateNo])
+  @@map("type_tests")
+}
+
+model SopResponsibility {
+  id              Int           @id @default(autoincrement())
+  columnName      String
+  description     String?       @db.Text
+  allocatedTo     String?
+  email           String?
+  dailyLog        String?       @db.Text
+  date            DateTime?     @db.Date
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  logs            SopDailyLog[]
+  source          String?
+  doneFromWhere   String?
+  isManual        Boolean       @default(false)
+  dailyLogEnabled Boolean       @default(true)
+  dateEnabled     Boolean       @default(true)
+
+  @@index([source])
+  @@index([columnName])
+  @@index([date])
+  @@map("sop_responsibilities")
+}
+
+model SopDailyLog {
+  id                  Int               @id @default(autoincrement())
+  sopResponsibilityId Int
+  sopResponsibility   SopResponsibility @relation(fields: [sopResponsibilityId], references: [id], onDelete: Cascade)
+  date                DateTime          @db.Date // IST day 00:00
+  isChecked           Boolean           @default(false)
+  checkedBy           String? // session.user.email
+  checkedAt           DateTime?
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+
+  @@unique([sopResponsibilityId, date])
+  @@index([date])
+  @@index([sopResponsibilityId])
+  @@map("sop_daily_logs")
+}
+
+model Railways {
+  id        Int      @id @default(autoincrement())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  financialYear          String?
+  railway                String?
+  tenderNo               String?
+  erpTenderNo            String?
+  qtnNo                  String?
+  dueDate                DateTime?
+  erpItemSchedule        String?
+  erpCode                String?
+  item                   String?
+  qtyInKms               Float?
+  participated           String?
+  reverseAuction         String?
+  bidOpened              String?
+  reverseAuctionDone     String?
+  comparativeAvailable   String?
+  raAnnounced            String?
+  raAnnouncedOnDate      DateTime?
+  expectedContractStatus String?
+
+  @@index([tenderNo])
+}
+
+/// A table's column filters saved as a formula (see components/v2/data-table/filter-formula.ts).
+model SavedFilter {
+  id        String   @id @default(uuid())
+  page      String // pathname of the table's page, e.g. "/v2/tenders"
+  name      String
+  formula   String
+  userId    String? // null = global, offered to every user
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([page, userId])
+  @@map("saved_filters")
 }

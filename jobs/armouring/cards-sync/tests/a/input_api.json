@@ -10,5 +10,8 @@
 {"line_id":"P126Y-0005||MC5||B1||S100","prod_done":"40","done":"1"},
 {"line_id":"P726Y-0007||MC7||B1||S150","prod_done":"5.96","done":"","hod":"x"},
 {"line_id":"P726Y-0013||13||B11||1300","prod_done":"0.1","done":"","hod":"mukesh"},
-{"line_id":null,"prod_done":"3"}
+{"line_id":null,"prod_done":"3"},
+{"line_id":"P126Y-0020||MC20||B20||S401","prod_done":"1","done":"","hod":"Mukesh Kumar"},
+{"line_id":"P126Y-0022||MC22||B22||S420","prod_done":"1","done":"","hod":"RAJU"},
+{"line_id":"P126Y-0023||MC23||B23||S430","prod_done":"","done":"","hod":"MUKESH"}
 ]

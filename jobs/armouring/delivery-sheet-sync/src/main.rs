@@ -1,6 +1,7 @@
 //! The transporter delivery Google Sheet -> deliveries: every one of its 39 columns, by position.
 //! Updates the delivery each sheet row already has (matched on invoice, LR, item, drums, date): never inserts.
 //! Rewritten from armouring-dashboard scripts/sync-delivery-sheet.ts (lib/logistics/delivery-sheet.ts, delivery-import.ts).
+//! Checked against armouring commit 1bc8bba: none of these files changed since the rewrite.
 
 use std::{collections::HashMap, sync::LazyLock};
 

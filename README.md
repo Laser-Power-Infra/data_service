@@ -2,7 +2,9 @@
 
 One place that runs the data sync jobs of our apps and keeps a record of every run.
 The jobs move here from the apps rewritten in Rust. armouring-dashboard's are all here; its old Node scripts were
-removed on 2026-12-18 (they remain in commit `4ced5b3` and in armouring-dashboard itself).
+removed on 2026-12-18 (they remain in commit `4ced5b3` and in armouring-dashboard itself). On 2026-12-19 the jobs
+caught up with armouring commit `1bc8bba`, and its tender desk's three Smartsheet syncs came in as
+`armouring-ted-sync-dockets`, `-quotation` and `-costing-smartsheet` (one binary, `armouring-tender-desk <step>`).
 
 - **Runner** (`src/`): a small Rust server. It starts a job, enforces its time limit, refuses a second run of the same
   job, and records each run (status, exit code, duration, the end of its output).
@@ -207,7 +209,8 @@ Tables and columns are named as the database names them. Who writes the report:
 - **Rust jobs** get it from `jobs/base`: every write goes through `Db`, which records it and skips it in a dry run;
   `say!` prints and records.
 - **Node + Prisma scripts** (the old side, while an app is being migrated) got it from the hook `jobs/node-dry/`,
-  removed with armouring's scripts: bring it back from commit `4ced5b3` for the next app. Note its known gap first:
+  removed with armouring's scripts: bring it back from commit `4ced5b3` for the next app (for armouring,
+  `sh jobs/armouring/parity/up.sh` does, see below). Note its known gap first:
   a write passed as `$executeRaw(Prisma.sql…)` is not caught.
 - A job whose own `--dry` flag guards something else (a mail, a paid API call) lists that flag under `dry_args` in
   jobs.json.
@@ -250,6 +253,16 @@ fall inside the run, and the placeholder ids (`dry-1`) a dry run gives rows it d
 `tests/parity/fixtures.json`. Run a job against it in dry mode; to compare two reports, use
 `data_service compare old.jsonl new.jsonl`. This is how `dhulagori-sync` was first validated.
 
+### Dry-running armouring's Node code beside the Rust jobs
+
+`sh jobs/armouring/parity/up.sh [armouring commit]` builds this checkout's image and a runner on `127.0.0.1:18090` where
+job `X` is armouring-dashboard's Node code at that commit (default `1bc8bba`, the one the Rust jobs follow; from a clone
+beside this repo) and
+`X-rs` the Rust job, with the real secrets. Every script is off in its own run log, so it does dry runs only:
+`POST /jobs/X/run?dry=1&wait=1`, the same for `X-rs`, then `GET /compare/X` (header `x-api-key: parity-key`). The
+routes armouring runs inside Next.js have an entry each in `jobs/armouring/parity/entries/`. Run each pair back to
+back, and leave about two minutes between the Google-heavy ones (its per-minute quota).
+
 ## Layout
 
 ```
@@ -262,6 +275,7 @@ jobs/base/                      shared by every Rust job: Db, the report, JavaSc
 jobs/armouring/                 armouring-dashboard's jobs, one crate per job (cards-sync/, flow-sync/, ...)
   common/                         shared by them: its database, the SFG Data API, its Google account,
                                   schema.prisma + schema-map.json (its tables), data/ (tender sheet configs)
+  parity/                         the Node side of its dry-run comparisons (not shipped)
 tests/parity/                   the no-secrets test bed
 secrets/<app>/                  env files, one folder per app (only the .env.example is in git)
 ```

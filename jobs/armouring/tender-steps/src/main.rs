@@ -10,11 +10,14 @@
 //! run: the step takes its normal path and every write goes to the report instead of the database (what the Prisma hook did
 //! for the old script). Give `--dry` to the rewrite when the old script is run with it, and not when it is not.
 //!
-//! Rewritten from scripts/tender-sync.ts, lib/tender/sync/daily.ts (runTenderDaily, as one step runs it), gsheets.ts,
-//! typed-tables.ts, supply-history.ts, logistics.ts, laser-db.ts, costing.ts, lib/tender/logistics.ts, logistics-data.ts,
-//! sql.ts and sheets.config.json. costing.ts reads two Google Sheets and updates one column: nothing here opens an xlsx file
-//! (lib/tender/costing/team-sheet.ts is not on its path) or calls an AI. After a single step the old daily job runs no
-//! allocation, no recost, no GTP sync and none of the pending-docket work: those belong to the smartsheet step.
+//! Rewritten from armouring-dashboard at commit 1bc8bba: scripts/tender-sync.ts, lib/tender/sync/daily.ts (runTenderDaily,
+//! as one step runs it), gsheets.ts, typed-tables.ts, supply-history.ts, logistics.ts, laser-db.ts, costing.ts,
+//! lib/tender/logistics.ts, logistics-data.ts, sql.ts, lib/dhulagori/source.ts (readTable) and sheets.config.json. costing.ts reads two Google Sheets and
+//! updates one column: nothing here opens an xlsx file (lib/tender/costing/team-sheet.ts is not on its path) or calls
+//! an AI. After a single step the old daily job runs no allocation, no recost, no GTP sync and none of the pending-docket
+//! work: those belong to the smartsheet step.
+//! Cannot match (rule 9): the wording of a Google or database error, and the elapsed time ("Run finished in Xs" and the
+//! printed durationMs); stored data, the other lines and the exit code match.
 
 mod costing;
 #[cfg(test)]

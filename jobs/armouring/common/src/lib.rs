@@ -3,6 +3,7 @@
 
 use anyhow::{anyhow, bail, Result};
 use job_base::{google::Google, js, Db, Value};
+pub mod party_contacts;
 
 /// Columns Prisma fills by itself, per table (made by vendor.sh from prisma/schema.prisma).
 pub const SCHEMA_MAP: &str = include_str!("../schema-map.json");

@@ -25,7 +25,7 @@ fn col(g: Option<&Grid>, name: &str) -> Option<usize> {
 }
 
 /// `r[i]`: None when the row ends before it (or the column is not in the tab).
-fn at<'a>(r: &'a Row, i: impl Into<Option<usize>>) -> Option<&'a str> {
+fn at(r: &Row, i: impl Into<Option<usize>>) -> Option<&str> {
     i.into().and_then(|i| r.get(i)).map(String::as_str)
 }
 

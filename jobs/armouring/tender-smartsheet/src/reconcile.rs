@@ -109,7 +109,7 @@ impl<'a> Index<'a> {
     fn party_of(&self, email: &str) -> Option<&str> {
         let list = self.by_email.get(email).or_else(|| self.by_domain.get(own_domain(email)))?;
         let mut ranked: Vec<&(String, u32)> = list.iter().collect();
-        ranked.sort_by(|a, b| b.1.cmp(&a.1));
+        ranked.sort_by_key(|a| std::cmp::Reverse(a.1));
         let total: u32 = ranked.iter().map(|r| r.1).sum();
         (ranked.len() == 1 || ranked[0].1 as f64 / total as f64 >= 0.8).then_some(ranked[0].0.as_str())
     }
@@ -279,7 +279,7 @@ async fn compare_with_smartsheet(db: &Db, app_docket: &Value) -> Result<()> {
                      AND upper(regexp_replace(coalesce(x.party_item_name, ''), '[^A-Za-z0-9]', '', 'g')) = upper(regexp_replace(coalesce(i.party_item_name, ''), '[^A-Za-z0-9]', '', 'g'))
                      ORDER BY x.id LIMIT 1) s ON true
      WHERE i.docket_no = $1 AND i.deleted_at IS NULL AND e.master = 'dashboard'",
-            &[app_docket.clone()],
+            std::slice::from_ref(app_docket),
         )
         .await?;
     for r in rows {

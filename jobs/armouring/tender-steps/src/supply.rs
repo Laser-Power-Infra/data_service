@@ -120,7 +120,7 @@ pub async fn run(dst: &Db, dry_run: bool) -> Result<Obj> {
     .await;
     if let Err(e) = &done {
         if !dry_run {
-            let _ = dst.exec("INSERT INTO sync_log(job,started_at,finished_at,ok,message) VALUES ($1,$2,now(),false,$3)", &[json!(SUPPLY_JOB), json!(started), json!(slice16(&errmsg(&e), 500))]).await;
+            let _ = dst.exec("INSERT INTO sync_log(job,started_at,finished_at,ok,message) VALUES ($1,$2,now(),false,$3)", &[json!(SUPPLY_JOB), json!(started), json!(slice16(&errmsg(e), 500))]).await;
         }
     }
     done

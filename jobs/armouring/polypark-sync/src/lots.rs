@@ -1,5 +1,5 @@
-//! The Club & Run working sheet's lots and Kharagpur's core transfers, both read from Google Sheets (read only):
-//! lib/dhulagori/lot-sheet.ts, order-parts.ts (`orderParts`, `splitOrders` for lot totals), kgp-transfers.ts, and
+//! The Club & Run working sheet's lots and its Strip-Wire Count tab, and Kharagpur's core transfers, all read from
+//! Google Sheets (read only): lib/dhulagori/lot-sheet.ts, order-parts.ts (`orderParts`, `splitOrders` for lot totals), kgp-transfers.ts, and
 //! `lotTotals` of lib/club/club.ts.
 
 use std::{
@@ -30,6 +30,12 @@ static PART: LazyLock<Regex> = LazyLock::new(|| rei(r"\s*\(part\s*(\d+)\)\s*$"))
 static KM_HEAD: LazyLock<Regex> = LazyLock::new(|| rei("armouring balance"));
 static APP_LOT: LazyLock<Regex> = LazyLock::new(|| re(r"^PL-\d+$"));
 static CORE_INSULATED: LazyLock<Regex> = LazyLock::new(|| rei("CORE INSULATED"));
+static ITEM_HEAD: LazyLock<Regex> = LazyLock::new(|| rei("^item$"));
+static COUNT_HEAD: LazyLock<Regex> = LazyLock::new(|| rei(r"no\.?\s*of\s*(strips|wires)|count"));
+static SIZE_HEAD: LazyLock<Regex> = LazyLock::new(|| rei("size"));
+static NORMAL_HEAD: LazyLock<Regex> = LazyLock::new(|| rei("normal|general"));
+static IS_HEAD: LazyLock<Regex> = LazyLock::new(|| re(r"\bIS\b"));
+static SIZE_TEXT: LazyLock<Regex> = LazyLock::new(|| re(r"(\d+(?:\.\d+)?)(?:\s*(?:[*xX]|×)\s*(\d+(?:\.\d+)?))?"));
 
 fn sheet() -> &'static Value {
     &HT_RULES["lotSheet"]
@@ -76,6 +82,42 @@ impl Meta {
     pub fn lot(&self) -> Option<&str> {
         self.lot_no.as_deref().filter(|l| !l.is_empty())
     }
+}
+
+/// sizeText: "2.50 mm" -> "2.5"; "4 x 0.80" -> "4×0.8"; blank or no figure -> None.
+pub fn size_text(v: Option<&Value>) -> Option<String> {
+    let c = v.map(cell).unwrap_or_default();
+    let m = SIZE_TEXT.captures(&c)?;
+    Some([m.get(1), m.get(2)].into_iter().flatten().map(|g| js::num_str(js::to_number(g.as_str()))).collect::<Vec<_>>().join("×"))
+}
+
+/// parseStripWire (P13, MD 17-Dec-26): the Strip-Wire Count tab, columns found by their header: the item ("Item"), the
+/// count ("No. of strips / wires ..."), the Normal size and the IS size. Returns the stored { counts, sizes }.
+pub fn parse_strip_wire(rows: &[Vec<Value>]) -> Value {
+    let (mut counts, mut sizes) = (serde_json::Map::new(), serde_json::Map::new());
+    if let Some(hi) = rows.iter().position(|r| r.iter().any(|v| ITEM_HEAD.is_match(&cell(v)))) {
+        let head: Vec<String> = rows[hi].iter().map(cell).collect();
+        let col = |f: &dyn Fn(&str) -> bool| head.iter().position(|h| f(h));
+        let item = col(&|h| ITEM_HEAD.is_match(h)).unwrap_or(0);
+        let count = col(&|h| COUNT_HEAD.is_match(h) && !SIZE_HEAD.is_match(h));
+        let normal = col(&|h| SIZE_HEAD.is_match(h) && NORMAL_HEAD.is_match(h));
+        let is = col(&|h| SIZE_HEAD.is_match(h) && IS_HEAD.is_match(h));
+        for r in &rows[hi + 1..] {
+            let name = at(r, item);
+            if name.is_empty() {
+                continue;
+            }
+            let n = count.map(|c| js::to_number(&at(r, c))).unwrap_or(f64::NAN);
+            if n.is_finite() && n.trunc() == n && n > 0.0 && !counts.contains_key(&name) {
+                counts.insert(name.clone(), json!(n));
+            }
+            let (normal, is) = (normal.and_then(|c| size_text(r.get(c))), is.and_then(|c| size_text(r.get(c))));
+            if (normal.is_some() || is.is_some()) && !sizes.contains_key(&name) {
+                sizes.insert(name, json!({ "normal": normal, "is": is }));
+            }
+        }
+    }
+    json!({ "counts": counts, "sizes": sizes })
 }
 
 /// parseLotSheet: the lots and their orders from the two tabs, by cell value, not by header. Returns the stored
@@ -152,14 +194,22 @@ fn count(v: &Value) -> usize {
 pub async fn sync_lot_sheet(db: &Db, series: &str) -> Result<Value> {
     let now = js::now_iso();
     let prev = crate::setting(db, PP_HT_LOTS).await?.unwrap_or_default();
-    let (lots_tab, orders_tab, id) = (js::text(&sheet()["lotsTab"]), js::text(&sheet()["ordersTab"]), js::text(&sheet()["id"]));
-    let value = match batch_get(&id, &[&format!("'{lots_tab}'!A1:Z500"), &format!("'{orders_tab}'!A1:Z3000")]).await {
+    let (lots_tab, orders_tab, sw_tab, id) = (js::text(&sheet()["lotsTab"]), js::text(&sheet()["ordersTab"]), js::text(&sheet()["stripWireTab"]), js::text(&sheet()["id"]));
+    // A missing Strip-Wire Count tab fails the whole read, as in the old code: the lots read last stay.
+    let value = match batch_get(&id, &[&format!("'{lots_tab}'!A1:Z500"), &format!("'{orders_tab}'!A1:Z3000"), &format!("'{sw_tab}'!A1:Z500")]).await {
         Ok(tabs) => {
             let none = Vec::new();
             let (lots, orders, skipped) = parse_lot_sheet(tabs.first().unwrap_or(&none), tabs.get(1).unwrap_or(&none), series);
-            json!({ "readAt": now, "lots": lots, "orders": orders, "skipped": skipped, "lastError": null, "lastTry": now })
+            json!({ "readAt": now, "lots": lots, "orders": orders, "skipped": skipped, "lastError": null, "lastTry": now, "stripWire": parse_strip_wire(tabs.get(2).unwrap_or(&none)) })
         }
-        Err(e) => json!({ "readAt": prev["readAt"], "lots": list(&prev["lots"]), "orders": list(&prev["orders"]), "skipped": list(&prev["skipped"]), "lastError": message(&e), "lastTry": now }),
+        Err(e) => {
+            let mut v = json!({ "readAt": prev["readAt"], "lots": list(&prev["lots"]), "orders": list(&prev["orders"]), "skipped": list(&prev["skipped"]), "lastError": message(&e), "lastTry": now });
+            // `stripWire: prev?.stripWire`: left out when the last read had none
+            if let Some(sw) = prev.get("stripWire") {
+                v["stripWire"] = sw.clone();
+            }
+            v
+        }
     };
     let description = format!("Poly Park lots read from the Club & Run working sheet (A5, read only): {}", js::text(&sheet()["title"]));
     db.upsert("settings", json!({ "key": PP_HT_LOTS }), json!({ "key": PP_HT_LOTS, "value": value, "description": description, "updated_by": "sync" }), json!({ "value": value, "updated_by": "sync" })).await?;
@@ -320,10 +370,9 @@ fn text_date(s: &str) -> Option<String> {
         (c[3].parse().ok()?, month(&c[1])?, c[2].parse().ok()?)
     } else if let Some(c) = ISO.captures(s) {
         (c[1].parse().ok()?, c[2].parse().ok()?, c[3].parse().ok()?)
-    } else if let Some(c) = MONTH_FIRST.captures(s) {
-        (c[3].parse().ok()?, c[1].parse().ok()?, c[2].parse().ok()?)
     } else {
-        return None;
+        let c = MONTH_FIRST.captures(s)?;
+        (c[3].parse().ok()?, c[1].parse().ok()?, c[2].parse().ok()?)
     };
     // a day past the month's end runs into the next month, as in V8
     crate::util::day_iso(&format!("{y:04}-{m:02}-{d:02}")).map(|t| t[..10].to_string())

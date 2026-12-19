@@ -1,12 +1,12 @@
 {
   "ruleset": "Poly Park HT cable rules",
-  "version": 10,
-  "date": "2026-12-16",
+  "version": 13,
+  "date": "2026-12-18",
   "approvedBy": "Deepak Goel (MD)",
   "plant": "Poly Park (Dhulagarh)",
   "series": "P126Y",
   "source": "docs/polypark_ht_planning_rules_12-Dec-26.md",
-  "note": "Rules of the MD, version of 12-Dec-2026, section H revised by the MD on 14-Dec-2026 with Jayanta Ghosh's Extruder 59/60/36 routing list; v7 = the MD's corrections of 14-Dec-2026 (L13–L19): no Sioplas 3 / 4 (KGP) choice in the Poly Park plan (K1 answered), no curing day before taping, taping rates only on the allowed machines, Armouring No-6 / Multistrand 6 at 15, only MD-approved lots, Ext 36 rates. Section K is to confirm: shown, never applied as final logic. v8 = the MD's corrections of 15-Dec-2026 (L20, L21): order 1037 planned part by part in its own lots as on the lot sheet (B9); Kharagpur core taken as available (J4) – the transfer-challan feed, a developer's rule, is not used.",
+  "note": "Rules of the MD, version of 12-Dec-2026, section H revised by the MD on 14-Dec-2026 with Jayanta Ghosh's Extruder 59/60/36 routing list; v7 = the MD's corrections of 14-Dec-2026 (L13–L19): no Sioplas 3 / 4 (KGP) choice in the Poly Park plan (K1 answered), no curing day before taping, taping rates only on the allowed machines, Armouring No-6 / Multistrand 6 at 15, only MD-approved lots, Ext 36 rates. Section K is to confirm: shown, never applied as final logic. v8 = the MD's corrections of 15-Dec-2026 (L20, L21): order 1037 planned part by part in its own lots as on the lot sheet (B9); Kharagpur core taken as available (J4) – the transfer-challan feed, a developer's rule, is not used. v11 = the MD's answers of 17-Dec-2026 on the Poly Park summary card's ACTION REQUIRED list (section P; K2–K4, K6–K12 answered, K5 partly). v12 (MD 18-Dec-26): DT-3 rate for AB laying 15 km/day (P16, K13 closed); LT outer sheath 8 km/day on its M6 machines (P17). v13 (MD 18-Dec-26): the SFG insulation HOD decides the Poly Park insulation line of an HT order (E6): Prasenjit Patra = Cyplus 1 (Sioplass-01), Krishna = CCV Line; Sioplass-01 33 kV 185 sq mm at 8 core km/day.",
   "text": {
     "A": {
       "title": "Scope and sources",
@@ -205,11 +205,15 @@
         ],
         [
           "E4",
-          "Rates, core km per day: CCV 33 kV 6; CCV 11 kV 400 sq mm 8; Sioplass-01 above 185 sq mm 12, 185 and below 15; Sioplass Line 2 covered 20."
+          "Rates, core km per day: CCV 33 kV 6; CCV 11 kV 400 sq mm 8; Sioplass-01 above 185 sq mm 12, 185 and below 15; Sioplass Line 2 covered 20; Sioplass-01 33 kV 185 sq mm 8 (E6, MD 18-Dec-26)."
         ],
         [
           "E5",
           "Long-run rule for CCV Line, Sioplass-01, Sioplass Line 2 (MD, 12-Dec-26). NOT for Sioplas 3 / 4 at Kharagpur (Kharagpur rules there). a. Running kV takes a long run: no back and forth between 33 and 11 kV. b. Run group = kV + full conductor name in BOM (size, IS / GENERAL) + taping over conductor yes/no. IS / General from the conductor name: \"GENERAL\" = normal, \"IS\" = IS. c. A loaded run group runs in full; all ready core of that group is finished before anything else. An order is not split into two runs when its conductor is ready. d. No run is broken for another job; a job that cannot be fitted waits. e. Every change on the line (size, IS↔General, taping↔no taping) = 10 to 12 hours (planned as 0.5 day). No fixed order among them. f. Next run group after a run = the one armouring needs first. g. Line never stands idle waiting for conductor still to come: load another ready group; it also takes a full run."
+        ],
+        [
+          "E6",
+          "Insulation line by the SFG insulation HOD (MD 18-Dec-26). Prasenjit Patra's machines are Cyplus 1 (= Sioplass-01) and Cyplus 2 (= Sioplass Line 2); Cyplus 1 runs HT only. HT power cable with insulation HOD Prasenjit Patra → Sioplass-01; with insulation HOD Krishna (SFG: Krishna Kant Yogendra Yadav) → CCV Line. For these two HODs the HOD decides the line whatever the size and kV; E3 / E4 give only the rate. Covered conductor with HOD Prasenjit Patra → Sioplass Line 2 (Cyplus 2), as E3. Any other HOD, or no HOD: E3 and the product rules as before; Kharagpur HOD: E2. Rate: Sioplass-01, 33 kV 185 sq mm, 8 core km/day (orders 761, 762, 817)."
         ]
       ]
     },
@@ -513,52 +517,85 @@
           "Rewinding (finish) → Rewinding 24."
         ]
       ]
+    },
+    "P": {
+      "title": "MD answers of 17-Dec-26 on the Poly Park summary card (17-Dec-26 Rev 3) – MD approved, 17-Dec-26",
+      "rules": [
+        [
+          "P1",
+          "K2: the run change on Sioplass-01 and Sioplass Line 2 takes 10–12 hours, as on CCV – the half day of E5e stands."
+        ],
+        [
+          "P2",
+          "K3: next insulation run on a long-run line = a ready item similar to the running one (same kV, same conductor size and type) first; else the lot that started first on the sheet (lot order). Same kV first (E5a) stays between the two."
+        ],
+        [
+          "P3",
+          "K4: no pressure inner sheath: every inner sheath is run as normal inner sheath (H5)."
+        ],
+        [
+          "P4",
+          "K5: Kharagpur core reaches Poly Park 5 days after it comes off the take-up in the running Kharagpur production plan. When a card is made, the MD is asked which Kharagpur plan number is running, and core is planned from there (link to the Kharagpur plan still to be built; till then J4)."
+        ],
+        [
+          "P5",
+          "K7: covered conductor (7 strands, plain or alloy only) is made on Skip 6 only; no second machine."
+        ],
+        [
+          "P6",
+          "K6 rates, km per day: Skip 6 covered conductor 50; Extruder 24 insulation (LT up to 150 sq mm and small AB) 20; Extruder 40, 23, 41 small AB insulation 25 each; Extruder 60 LT insulation above 150 sq mm 40; Boiler 2 covered conductor curing 20; Skip 1600 small AB laying 25; DT-7 small AB laying 36; Rewinding 15, 17, 2, 20 15 each; Rewinding 24 covered conductor 25."
+        ],
+        [
+          "P7",
+          "K8: \"Skip 3 / Skip 4\" in M2 and N1 = Skip (12+7)-3 and Skip (12+7)-4 (19 strands, 65 core km/day each)."
+        ],
+        [
+          "P8",
+          "K9: LT multi-core inner sheath and laying follow the HT rules: inner sheath H5 (Extruder 60 / 59 / 36 by size), laying DT-3 up to 300 sq mm, DT-4 above, at the HT 11 kV laying rates."
+        ],
+        [
+          "P9",
+          "K10 dropped: there are no LT items of 8 to 11 strands."
+        ],
+        [
+          "P10",
+          "Single core above 185 sq mm with aluminium wire armour (e.g. 789, 975, 1026): outer sheath on Extruder 60, 10 km/day (H6-8)."
+        ],
+        [
+          "P11",
+          "K11: small AB up to 5 cores above 120 sq mm is laid on DT-3 (then Rewinding 2 / 20 by final drum)."
+        ],
+        [
+          "P12",
+          "K12: HT AB order of stages: core (conductor, insulation) → taping → outer sheath → laying → rewinding (Rewinding 2 up to drum 2000, Rewinding 20 above; drum size from the RAW MATERIALS REQUIREMENT sheet)."
+        ],
+        [
+          "P13",
+          "B6 / B5: wire or strip count AND wire / strip size of aluminium armour come from the Strip-Wire Count table of the lot sheet (\"Strip-Wire Count (MD to fill)\"): count, Normal size, IS size. Normal or IS is read from the order's conductor name in SFG (BOM). An order not in the table, or without the size it needs, is not planned and not put in a lot: \"fill the Strip-Wire Count table\" (also when making Club & Run). The IS construction tables are not used."
+        ],
+        [
+          "P14",
+          "Strands not in the SFG name (AB, covered conductor) are taken from the standard: up to 50 sq mm 7, up to 150 sq mm 19, up to 300 sq mm 37, above 300 sq mm 61 (IS 8130, as A7)."
+        ],
+        [
+          "P15",
+          "A CONDUCTING TAPE stage on the insulated core (SFG name \"CORE …\", e.g. semi-conductive water-swellable tape) is put on together with the taping-stage tapes on one taping machine, in one pass (MD 17-Dec-26, order 592). Its tapes are read with the taping BOM for F3: copper + water-swellable → Taping No-1 / No-3, never No-2. C12 (with the conductor) stays for conducting tape on the conductor."
+        ],
+        [
+          "P16",
+          "K13 (MD 18-Dec-26): AB cable laying on DT-3 (small AB above 5 cores above 95 sq mm, up to 5 cores above 120 sq mm, and HT AB) – 15 km/day."
+        ],
+        [
+          "P17",
+          "LT outer sheath (MD 18-Dec-26): 8 km/day on the M6 machine (Extruder 60 / 59 / 36), in place of the HT outer sheath rates."
+        ]
+      ]
     }
   },
   "toConfirm": [
     [
-      "K2",
-      "E5e: change time on Sioplass-01 and Sioplass Line 2 (CCV given as 10–12 hours)."
-    ],
-    [
-      "K3",
-      "E5f: \"armouring needs first\" – currently taken as lot order of the sheet."
-    ],
-    [
-      "K4",
-      "H3: how to recognise pressure inner sheath (not in BOM)."
-    ],
-    [
       "K5",
-      "Kharagpur core arrival dates at Poly Park."
-    ],
-    [
-      "K6",
-      "LT / AB / covered conductor: routing now given (M, N, O, MD 16-Dec-26). Still to give: rates (km/day) for every LT / AB / covered machine, incl. Skip 6 for 7-strand covered conductor; the planner does not plan these products yet."
-    ],
-    [
-      "K7",
-      "Covered conductor: 2nd machine when Skip 6 is busy (Jayanta's question)."
-    ],
-    [
-      "K8",
-      "\"Skip 3 / Skip 4\" in Jayanta's LT and AB lists: are these Skip (12+7)-3 and Skip (12+7)-4?"
-    ],
-    [
-      "K9",
-      "LT multi-core: inner sheath and laying machines not given (Jayanta's question: follow HT – inner Ext 59 / 60 / 36, laying DT-3 up to 300, DT-4 above?)."
-    ],
-    [
-      "K10",
-      "LT conductor with 8 to 11 strands: not covered (Skip 3 / Skip 4?)."
-    ],
-    [
-      "K11",
-      "Small AB, up to 5 cores but above 120 sq mm: which machine (DT-7 or DT-3)?"
-    ],
-    [
-      "K12",
-      "HT AB: is the outer sheath before or after rewinding? \"Drum 2000 size\" = drum flange 2000 mm?"
+      "Kharagpur core arrival: 5 days after take-up in the running Kharagpur plan (P4, MD 17-Dec-26); the MD gives the plan number at card time – the app's link to the Kharagpur plan is still to be built, so Kharagpur core is still taken as available (J4)."
     ]
   ],
   "conductor": {
@@ -1016,6 +1053,11 @@
         "MST-6",
         "S37",
         15
+      ],
+      [
+        "Skip 6",
+        "COVERED_S7_PLAIN",
+        50
       ]
     ],
     "rateOver": {
@@ -1040,7 +1082,8 @@
       "KV11_LE185": "11 kV, 185 sq mm and below",
       "COVERED": "Covered conductor",
       "KV33": "33 kV",
-      "KV11": "11 kV"
+      "KV11": "11 kV",
+      "KV33_185": "33 kV, 185 sq mm"
     },
     "choice": [
       {
@@ -1129,6 +1172,11 @@
         "Sioplass Line 2",
         "COVERED",
         20
+      ],
+      [
+        "Sioplass-01",
+        "KV33_185",
+        8
       ]
     ],
     "longRun": {
@@ -1138,11 +1186,22 @@
         "Sioplass Line 2"
       ],
       "changeDays": 0.5,
-      "changeToConfirm": [
-        "Sioplass-01",
-        "Sioplass Line 2"
-      ]
-    }
+      "changeToConfirm": []
+    },
+    "hodLine": [
+      {
+        "code": "E6",
+        "hod": "PRASENJIT",
+        "name": "Prasenjit Patra",
+        "machine": "Sioplass-01"
+      },
+      {
+        "code": "E6",
+        "hod": "KRISHNA",
+        "name": "Krishna (Krishna Kant Yogendra Yadav)",
+        "machine": "CCV Line"
+      }
+    ]
   },
   "taping": {
     "classes": {
@@ -1452,7 +1511,8 @@
       "KV33_3C": "33 kV 3 core",
       "TATA_1C": "TATA Power single core",
       "TO36": "Up to 185 sq mm that Ext 60 and Ext 59 cannot run (H3)",
-      "LASER_36": "Laser Power & Infra – UHBVN RDSS Haryana or NTPC project (H8)"
+      "LASER_36": "Laser Power & Infra – UHBVN RDSS Haryana or NTPC project (H8)",
+      "AL_WIRE_1C_GT185": "Single core above 185 sq mm, aluminium wire armoured (P10, MD 17-Dec-26)"
     },
     "choice": [
       {
@@ -1497,7 +1557,8 @@
         ],
         "over": [
           "H6-1",
-          "H6-2"
+          "H6-2",
+          "H6-8"
         ]
       },
       {
@@ -1523,7 +1584,8 @@
         ],
         "over": [
           "H6-1",
-          "H6-2"
+          "H6-2",
+          "H6-8"
         ]
       },
       {
@@ -1554,7 +1616,21 @@
           "H6-4",
           "H6-5",
           "H6-6",
-          "H6-7"
+          "H6-7",
+          "H6-8"
+        ]
+      },
+      {
+        "code": "H6-8",
+        "classes": [
+          "AL_WIRE_1C_GT185"
+        ],
+        "machines": [
+          "Extruder 60"
+        ],
+        "over": [
+          "H6-1",
+          "H6-2"
         ]
       }
     ],
@@ -1588,6 +1664,11 @@
         "Extruder 36",
         "TO36",
         4
+      ],
+      [
+        "Extruder 60",
+        "AL_WIRE_1C_GT185",
+        10
       ]
     ]
   },
@@ -1659,7 +1740,8 @@
     "title": "Poly Park Production Lots – Club & Run Together (Draft, KGP rules)",
     "lotsTab": "Lots (Armour-wise)",
     "ordersTab": "Lot Orders (Armour-wise)",
-    "approvedColumn": "K"
+    "approvedColumn": "K",
+    "stripWireTab": "Strip-Wire Count (MD to fill)"
   },
   "curing": {
     "note": "Kharagpur core: taken as available (J4, MD 15-Dec-26); the developer's challan / curing wait is not used. Poly Park core has no curing day before taping (MD, 14-Dec-26).",
@@ -1672,5 +1754,113 @@
       "truckDrums": null,
       "transitSameDay": true
     }
+  },
+  "other": {
+    "note": "Rates of the LT / AB / covered conductor machines given by the MD on 17-Dec-26 (P6), km per day.",
+    "classes": {
+      "LT_INS_LE150": "LT insulation up to 150 sq mm",
+      "LT_INS_GT150": "LT insulation above 150 sq mm",
+      "AB_INS": "Small AB insulation",
+      "COVERED_CURING": "Covered conductor curing",
+      "COVERED_REWIND": "Covered conductor rewinding (finish)",
+      "AB_LAY_SMALL": "Small AB laying, up to 5 cores up to 120 sq mm (laid and rewound)",
+      "AB_LAY_GT5_LE95": "Small AB laying, above 5 cores up to 95 sq mm",
+      "AB_REWIND": "AB cable rewinding after laying",
+      "AB_LAY_DT3": "AB cable laying on DT-3 (N3 / P11 / N4)",
+      "LT_OUTER": "LT outer sheath (M6 machines)"
+    },
+    "choice": [],
+    "rates": [
+      [
+        "Extruder 24",
+        "LT_INS_LE150",
+        20
+      ],
+      [
+        "Extruder 24",
+        "AB_INS",
+        20
+      ],
+      [
+        "Extruder 40",
+        "AB_INS",
+        25
+      ],
+      [
+        "Extruder 23",
+        "AB_INS",
+        25
+      ],
+      [
+        "Extruder 41",
+        "AB_INS",
+        25
+      ],
+      [
+        "Extruder 60",
+        "LT_INS_GT150",
+        40
+      ],
+      [
+        "Boiler 2",
+        "COVERED_CURING",
+        20
+      ],
+      [
+        "Rewinding 24",
+        "COVERED_REWIND",
+        25
+      ],
+      [
+        "Skip 1600",
+        "AB_LAY_SMALL",
+        25
+      ],
+      [
+        "DT-7",
+        "AB_LAY_GT5_LE95",
+        36
+      ],
+      [
+        "Rewinding 15",
+        "AB_REWIND",
+        15
+      ],
+      [
+        "Rewinding 17",
+        "AB_REWIND",
+        15
+      ],
+      [
+        "Rewinding 2",
+        "AB_REWIND",
+        15
+      ],
+      [
+        "Rewinding 20",
+        "AB_REWIND",
+        15
+      ],
+      [
+        "DT-3",
+        "AB_LAY_DT3",
+        15
+      ],
+      [
+        "Extruder 60",
+        "LT_OUTER",
+        8
+      ],
+      [
+        "Extruder 59",
+        "LT_OUTER",
+        8
+      ],
+      [
+        "Extruder 36",
+        "LT_OUTER",
+        8
+      ]
+    ]
   }
 }
