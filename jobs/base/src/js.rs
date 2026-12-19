@@ -113,8 +113,15 @@ pub fn parse_int(s: &str) -> f64 {
 }
 
 /// `Math.round(x)`: a half goes up, also below zero (-2.5 is -2). Rust's `round` sends it away from zero.
+/// Taken from the floor, as V8 does: `x + 0.5` would itself round (0.49999999999999994 -> 1, odd numbers above 2^52 -> +1).
+/// A zero comes back as +0, which is all JSON and String() show of it.
 pub fn round(x: f64) -> f64 {
-    (x + 0.5).floor()
+    let r = x.floor();
+    if x - r >= 0.5 {
+        r + 1.0
+    } else {
+        r + 0.0
+    }
 }
 
 /// `String(n)` and template text: 2 not 2.0, 1e21 and 1e-7 in JavaScript's spelling.
@@ -231,6 +238,11 @@ mod tests {
         assert_eq!(parse_int("08 DRUM"), 8.0);
         assert_eq!(round(-2.5), -2.0);
         assert_eq!(round(2.5), 3.0);
+        assert_eq!(round(0.49999999999999994), 0.0);
+        assert_eq!(round(4503599627370497.0), 4503599627370497.0); // 2^52 + 1
+        assert_eq!(round(-0.3).to_bits(), 0f64.to_bits());
+        assert!(round(f64::NAN).is_nan());
+        assert_eq!(round(f64::NEG_INFINITY), f64::NEG_INFINITY);
         assert_eq!(num_str(2.0), "2");
         assert_eq!(num_str(0.1 + 0.2), "0.30000000000000004");
         assert_eq!(num_str(1e21), "1e+21");

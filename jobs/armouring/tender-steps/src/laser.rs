@@ -80,15 +80,17 @@ fn field(r: &J, name: &str) -> String {
     r.as_obj().map(|o| o.tpl(name)).unwrap_or_else(|| "undefined".into())
 }
 
-/// The old function's own steps, in its order. `src`: laser-tender's database (read only). `db`: ours. `dry_run`: everything is
-/// done and counted, then rolled back.
-async fn merge(src: &Db, db: &Db, dry_run: bool, started: &str, counts: &mut Obj) -> Result<()> {
-    // the old connection reads times as UTC, so the text of a time carries +00
-    src.rows("select set_config('TimeZone', 'UTC', false) AS tz", &[]).await.map_err(plain)?;
+/// The old function's own steps, in its order. `src_url`: laser-tender's database (read only), connected only after the
+/// tender_copy_disabled check, as postgres.js did on its first query. `db`: ours. `dry_run`: everything is done and counted,
+/// then rolled back.
+async fn merge(src_url: &str, db: &Db, dry_run: bool, started: &str, counts: &mut Obj) -> Result<()> {
     let off = db.rows("SELECT value::text AS v FROM settings WHERE key = 'tender_copy_disabled'", &[]).await?.first().and_then(|r| r["v"].as_str().map(str::to_owned));
     if let Some(off) = off.filter(|o| !o.is_empty() && o != "false" && o != "null") {
         bail!("settings tender_copy_disabled = {off}: people edit here now, nothing is brought from laser-tender");
     }
+    let src = &Db::connect(src_url, "{}").await?;
+    // the old connection reads times as UTC, so the text of a time carries +00
+    src.rows("select set_config('TimeZone', 'UTC', false) AS tz", &[]).await.map_err(plain)?;
     // Read before the transaction: what both sides have, and the source rows.
     let mut common: HashMap<&str, Vec<String>> = HashMap::new();
     for t in ADD.iter().map(|a| a.0).chain([REPLACED]) {
@@ -210,11 +212,11 @@ async fn merge(src: &Db, db: &Db, dry_run: bool, started: &str, counts: &mut Obj
     Ok(())
 }
 
-/// syncLaserDb(src, db, { dryRun }).
-pub async fn sync_laser_db(src: &Db, db: &Db, dry_run: bool) -> Obj {
+/// syncLaserDb(src, db, { dryRun }); a failed connection to `src_url` is a failed run, logged like any other.
+pub async fn sync_laser_db(src_url: &str, db: &Db, dry_run: bool) -> Obj {
     let mut counts = Obj::default();
     let started = js::now_iso();
-    match merge(src, db, dry_run, &started, &mut counts).await {
+    match merge(src_url, db, dry_run, &started, &mut counts).await {
         Ok(()) => {
             let mut result = obj! { "success" => true };
             if dry_run {

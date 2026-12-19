@@ -100,7 +100,7 @@ async fn main() {
             Some("gsheets" | "supply" | "logistics") => daily(&armouring_common::db().await?, step.as_deref().unwrap_or_default(), dry).await,
             Some("costing") => Ok(print_result(costing::run(&armouring_common::db().await?, dry).await?)),
             Some("laser") => {
-                let src = Db::from_env("TENDER_DATABASE_URL", "{}").await?;
+                let src = std::env::var("TENDER_DATABASE_URL").ok().filter(|u| !u.is_empty()).ok_or_else(|| anyhow::anyhow!("TENDER_DATABASE_URL is not set"))?;
                 Ok(print_result(laser::sync_laser_db(&src, &armouring_common::db().await?, dry).await))
             }
             Some("smartsheet") | None => bail!("this binary runs gsheets, supply, logistics, laser or costing; the smartsheet step and the whole daily job are armouring-tender-smartsheet's"),
