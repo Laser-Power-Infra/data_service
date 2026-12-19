@@ -384,7 +384,12 @@ async fn execute(app: Shared, job: Job, id: i64, extra: Vec<String>, dry: bool) 
     let log = Arc::new(Mutex::new(Vec::<u8>::new()));
     let mut cmd = Command::new(&job.cmd[0]);
     cmd.args(&job.cmd[1..]).args(&extra).current_dir(&job.cwd).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped()).kill_on_drop(true);
-    let env = job.env_file.as_ref().and_then(|f| fs::read_to_string(f).ok()).map(|t| parse_env(&t)).unwrap_or_default();
+    // A job whose env file is missing must not start: it would run without its secrets and fail somewhere inside.
+    let (env, env_error) = match job.env_file.as_ref().map(|f| fs::read_to_string(f).map_err(|e| format!("its env file {f} could not be read: {e}"))) {
+        Some(Err(e)) => (Vec::new(), Some(e)),
+        Some(Ok(text)) => (parse_env(&text), None),
+        None => (Vec::new(), None),
+    };
     cmd.envs(env.iter().cloned());
     // A job must never inherit a dry run by accident, nor miss one that was asked for; and never sees the runner's own keys.
     cmd.env_remove("DRY_RUN").env_remove("DRY_PLAN").env_remove("SCRIPT_LOG_DB").env_remove("RUNNER_API_KEY");
@@ -393,7 +398,11 @@ async fn execute(app: Shared, job: Job, id: i64, extra: Vec<String>, dry: bool) 
         let _ = fs::remove_file(&plan); // a run that dies early must not leave the last run's report standing
         cmd.args(&job.dry_args).env("DRY_RUN", "1").env("DRY_PLAN", plan);
     }
-    let (exit_code, timed_out) = match wait_or_kill(cmd, job.timeout_secs, log.clone()).await {
+    let ran = match env_error {
+        Some(e) => Err(std::io::Error::other(e)),
+        None => wait_or_kill(cmd, job.timeout_secs, log.clone()).await,
+    };
+    let (exit_code, timed_out) = match ran {
         Err(e) => {
             log.lock().unwrap().extend_from_slice(format!("could not start {:?} in {}: {e}\n", job.cmd, job.cwd).as_bytes());
             (None, false)
@@ -705,6 +714,17 @@ mod tests {
         assert_eq!(failed["args"], "[dry run]");
         let slow = run(2, false).await;
         assert_eq!(slow["status"], "timeout");
+
+        // A missing env file fails the run before the job starts.
+        let mut lost = job("t-ok", "exit 0", 5);
+        lost.env_file = Some(dir.join("missing.env").to_string_lossy().into_owned());
+        let (id, task) = start_run(&app, lost, vec![], "test".into(), false).await.map_err(|_| "start").unwrap();
+        task.await.unwrap();
+        let r = find_run(&app.db, id).await.unwrap().unwrap();
+        assert_eq!(r["status"], "failed");
+        let log = r["log"].as_str().unwrap();
+        assert!(log.contains("missing.env could not be read"), "{log}");
+        assert!(r["exit_code"].is_null(), "the job must not have run");
 
         // A second start of a job that is running is refused, and the lock is freed when it ends.
         let (_, task) = start_run(&app, jobs[2].clone(), vec![], "test".into(), false).await.map_err(|_| "first start").unwrap();
