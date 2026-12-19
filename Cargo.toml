@@ -13,6 +13,8 @@ argon2 = "0.6"
 sha2 = "0.10"
 rand = "0.8"
 rpassword = "7"
+chrono = { workspace = true }
+tower-http = { version = "0.6", features = ["fs"] }
 
 [dev-dependencies]
 tower = { version = "0.5", features = ["util"] } # oneshot, to call the router in tests

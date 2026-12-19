@@ -2,7 +2,7 @@ name: Build and Deploy data_service
 
 # Same pattern as the other apps: GitHub builds the image and pushes it to GHCR, then the self-hosted runner on the
 # office server copies docker-compose.yml to D:/data_service, pulls that image and restarts the container.
-# D:/data_service must already exist on the server and hold .env.production (SCRIPT_LOG_DB, RUNNER_API_KEY) and
+# D:/data_service must already exist on the server and hold .env.production (SCRIPT_LOG_DB, RUNNER_API_KEY; optional DASHBOARD_AUTH, DASHBOARD_HOSTS) and
 # secrets/armouring/armouring.env.
 on:
   push:
@@ -82,7 +82,7 @@ jobs:
           APP_VERSION: ${{ needs.build-and-push.outputs.short_sha }}
         run: |
           $ErrorActionPreference = "Stop"
-          # The runner's two settings come from .env.production, never from the whole file (see docker-compose.yml).
+          # The runner's settings (named in docker-compose.yml) come from .env.production, never from the whole file (see docker-compose.yml).
           docker compose --env-file .env.production pull data-service
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           docker compose --env-file .env.production up -d --no-deps data-service

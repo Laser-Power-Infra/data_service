@@ -2,7 +2,10 @@
 //!
 //!   POST /api/login  {email, password}   sets the cookie; 401 for a wrong email or password, 429 after 5 failures
 //!   POST /api/logout                     ends the session
-//!   GET  /api/me                         {email, role}
+//!   GET  /api/me                         {email, role, auth}
+//!
+//! DASHBOARD_AUTH=off switches the whole check off (built, not connected yet): every request then counts as a synthetic
+//! admin, and /api/me says auth: false so the page never shows the sign-in screen.
 //!
 //! The role is read from users on every request, never kept in the session, so a demoted admin loses admin rights
 //! on their next request.
@@ -73,7 +76,6 @@ fn cookie(app: &Shared, value: &str, max_age: i64) -> HeaderValue {
 }
 
 /// The signed-in user of a request.
-#[allow(dead_code)] // id is for the admin routes (step 5: an admin may not delete themselves)
 pub struct CurrentUser {
     pub id: i64,
     pub email: String,
@@ -84,6 +86,9 @@ impl FromRequestParts<Shared> for CurrentUser {
     type Rejection = Reply;
 
     async fn from_request_parts(parts: &mut Parts, app: &Shared) -> Result<Self, Self::Rejection> {
+        if !app.auth_on {
+            return Ok(CurrentUser { id: 0, email: "auth-off".into(), role: "admin".into() });
+        }
         let Some(token) = session_token(&parts.headers) else {
             return Err(fail(StatusCode::UNAUTHORIZED, "sign in first"));
         };
@@ -100,7 +105,6 @@ impl FromRequestParts<Shared> for CurrentUser {
 }
 
 /// The signed-in user, who must be an admin.
-#[allow(dead_code)] // the admin routes (step 5) read the user inside
 pub struct Admin(pub CurrentUser);
 
 impl FromRequestParts<Shared> for Admin {
@@ -191,8 +195,19 @@ pub async fn logout(State(app): State<Shared>, headers: HeaderMap) -> Response {
     res
 }
 
-pub async fn me(user: CurrentUser) -> Json<serde_json::Value> {
-    Json(json!({ "email": user.email, "role": user.role }))
+pub async fn me(State(app): State<Shared>, user: CurrentUser) -> Json<serde_json::Value> {
+    Json(json!({ "email": user.email, "role": user.role, "auth": app.auth_on }))
+}
+
+/// Hashes a new password off the async threads, two at a time like sign-in does.
+pub async fn hash_limited(app: &Shared, password: String) -> Result<String, Reply> {
+    let Ok(permit) = app.hashing.clone().acquire_owned().await else { return Err(fail(StatusCode::SERVICE_UNAVAILABLE, "shutting down")) };
+    let hashed = tokio::task::spawn_blocking(move || {
+        let _permit = permit;
+        hash_password(&password)
+    })
+    .await;
+    hashed.map_err(|e| fail(StatusCode::INTERNAL_SERVER_ERROR, e))?.map_err(|e| fail(StatusCode::INTERNAL_SERVER_ERROR, e))
 }
 
 /// Refuses a request that changes something unless it comes from the dashboard's own page. SameSite alone is not
@@ -211,6 +226,24 @@ pub async fn same_origin(req: Request, next: Next) -> Response {
     };
     if !allowed {
         return fail(StatusCode::FORBIDDEN, "this request must come from the dashboard's own page").into_response();
+    }
+    next.run(req).await
+}
+
+/// While sign-in is off, answers only to a Host that is an IP address, localhost or named in DASHBOARD_HOSTS. A page
+/// on another name (DNS rebinding) then gets nothing, though its requests look same-origin. Sign-in on: the cookie
+/// belongs to the real host, so no check. /health is open to probes.
+pub async fn trusted_host(State(app): State<Shared>, req: Request, next: Next) -> Response {
+    if app.auth_on || matches!(req.uri().path(), "/health" | "/api/health") {
+        return next.run(req).await;
+    }
+    let host = req.headers().get(header::HOST).and_then(|v| v.to_str().ok()).unwrap_or("").to_lowercase();
+    let name = match host.strip_prefix('[') {
+        Some(v6) => v6.split(']').next().unwrap_or(""),
+        None => host.split(':').next().unwrap_or(""),
+    };
+    if name.is_empty() || !(name == "localhost" || name.parse::<std::net::IpAddr>().is_ok() || app.allowed_hosts.iter().any(|h| h == name)) {
+        return fail(StatusCode::FORBIDDEN, "this address is not allowed to use the dashboard (set DASHBOARD_HOSTS)").into_response();
     }
     next.run(req).await
 }
@@ -242,7 +275,7 @@ pub async fn create_user(db: &PgPool, email: &str, admin: bool, password: &str) 
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use std::sync::Arc;
 
     use axum::{body::Body, http::Request, routing::get, Router};
@@ -270,7 +303,7 @@ mod tests {
         assert!(!verify_password("not a hash", "correct horse"));
     }
 
-    async fn call(router: &Router, method: &str, uri: &str, headers: &[(&str, &str)], body: Option<Value>) -> (StatusCode, HeaderMap, Value) {
+    pub(crate) async fn call(router: &Router, method: &str, uri: &str, headers: &[(&str, &str)], body: Option<Value>) -> (StatusCode, HeaderMap, Value) {
         let mut req = Request::builder().method(method).uri(uri);
         for (k, v) in headers {
             req = req.header(*k, *v);
@@ -315,7 +348,7 @@ mod tests {
         assert!(set.contains("HttpOnly") && set.contains("SameSite=Lax") && !set.contains("Secure"), "{set}");
         let cookie = set.split(';').next().unwrap().to_string();
         let me = || async { call(&router, "GET", "/api/me", &[("cookie", cookie.as_str())], None).await };
-        assert_eq!(me().await.2, json!({ "email": email, "role": "admin" }));
+        assert_eq!(me().await.2, json!({ "email": email, "role": "admin", "auth": true }));
         assert_eq!(call(&router, "GET", "/test-admin-only", &[("cookie", cookie.as_str())], None).await.0, StatusCode::OK);
 
         // Demoted: the next request already sees it.

@@ -1,7 +1,9 @@
 //! data_service: runs the jobs listed in jobs.json one process at a time per job, and records every run in Postgres
-//! (SCRIPT_LOG_DB). Every route but /health needs the x-api-key header (RUNNER_API_KEY).
+//! (SCRIPT_LOG_DB). The runner's own routes (/jobs, /runs, /compare) need the x-api-key header (RUNNER_API_KEY). It also serves the dashboard:
+//! the API under /api (session cookie, see auth.rs and api.rs) and the React files from WEB_DIR (default web/dist).
 //!
 //!   GET  /health                 no key needed
+//!   GET  /api/health             liveness for the dashboard's host: status, uptime, time. No session, no database.
 //!   GET  /jobs                   every job with its last run
 //!   POST /jobs/{name}/run        start a run. ?wait=1 answers when it ends. ?trigger=ofelia labels who asked.
 //!                                ?dry=1 is a dry run: the job writes nothing and leaves a report (DRY_RUN, DRY_PLAN).
@@ -11,7 +13,10 @@
 //!   GET  /runs/{id}              one run with its log
 //!
 //! A script that is turned off (scripts.enabled, off until someone turns it on) only does dry runs; a real run is
-//! refused with 409. `data_service turn-on <job>...` / `turn-off <job>...` switch them.
+//! refused with 409. The dashboard switches them, and so do `data_service turn-on <job>...` / `turn-off <job>...`.
+//!
+//! DASHBOARD_AUTH=off switches the dashboard's sign-in off (everyone is an admin). Unset, or any other value, it is on. While off, only IP addresses, localhost and the names in
+//! DASHBOARD_HOSTS (comma separated) may open it, so a web page on another name cannot reach it by DNS rebinding.
 
 use std::{
     collections::{HashMap, HashSet},
@@ -24,9 +29,9 @@ use std::{
 use axum::{
     body::Bytes,
     extract::{Path, Query, State},
-    http::{HeaderMap, StatusCode},
+    http::{header, HeaderMap, StatusCode},
     middleware,
-    routing::{get, post},
+    routing::{get, patch, post},
     Json, Router,
 };
 use serde::{Deserialize, Serialize};
@@ -37,9 +42,12 @@ use tokio::{
     process::Command,
     sync::{oneshot, Semaphore},
 };
+use tower_http::services::{ServeDir, ServeFile};
 
+mod api;
 mod auth;
 mod compare;
+mod schedule;
 
 /// The end of a run's output that is kept. A sync prints its counts last, so the tail is the useful part.
 const LOG_MAX: usize = 64 * 1024;
@@ -89,13 +97,21 @@ struct App {
     hashing: Arc<Semaphore>,
     /// COOKIE_SECURE=true marks the session cookie Secure (only once the dashboard is served over HTTPS).
     cookie_secure: bool,
+    /// When the runner started, for /api/health's uptime.
+    started: Instant,
+    /// False when DASHBOARD_AUTH=off: nobody signs in, everybody is an admin (auth.rs).
+    auth_on: bool,
+    /// DASHBOARD_HOSTS: host names (lower case, no port) besides IP addresses and localhost that may use the dashboard while sign-in is off.
+    allowed_hosts: Vec<String>,
+    /// The built React app (WEB_DIR).
+    web_dir: String,
 }
 
 type Shared = Arc<App>;
 
 impl App {
     fn new(jobs: Vec<Job>, db: PgPool, api_key: String, dry_dir: String, cookie_secure: bool) -> Self {
-        App { jobs, db, running: Mutex::new(HashSet::new()), api_key, dry_dir, failures: Default::default(), hashing: Arc::new(Semaphore::new(2)), cookie_secure }
+        App { jobs, db, running: Mutex::new(HashSet::new()), api_key, dry_dir, failures: Default::default(), hashing: Arc::new(Semaphore::new(2)), cookie_secure, started: Instant::now(), auth_on: true, allowed_hosts: vec![], web_dir: "web/dist".into() }
     }
 }
 type Reply = (StatusCode, Json<Value>);
@@ -503,14 +519,37 @@ fn load_jobs(jobs_file: &str) -> Vec<Job> {
     jobs
 }
 
-/// The runner's own routes (x-api-key) and the dashboard's, under /api (session cookie).
+/// Answered without a session or the database, so a probe tells whether the runner is up, not whether anyone is signed in.
+async fn health(State(app): State<Shared>) -> impl axum::response::IntoResponse {
+    let body = json!({
+        "status": "ok",
+        "uptime": app.started.elapsed().as_secs_f64(),
+        "timestamp": chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis, true),
+    });
+    ([(header::ACCESS_CONTROL_ALLOW_ORIGIN, "*")], Json(body))
+}
+
+/// The runner's own routes (x-api-key), the dashboard's under /api (session cookie), and the React app for the rest.
 fn router(app: Shared) -> Router {
     let api = Router::new()
+        .route("/health", get(health))
         .route("/login", post(auth::login))
         .route("/logout", post(auth::logout))
         .route("/me", get(auth::me))
+        .route("/projects", get(api::projects).post(api::add_project))
+        .route("/projects/{id}", patch(api::rename_project).delete(api::delete_project))
+        .route("/runs/{id}", get(api::get_run))
+        .route("/jobs", get(api::free_jobs))
+        .route("/scripts", post(api::add_script))
+        .route("/scripts/{id}", patch(api::change_script).delete(api::delete_script))
+        .route("/scripts/{id}/run", post(api::run_script))
+        .route("/scripts/{id}/runs", axum::routing::delete(api::delete_history))
+        .route("/users", get(api::users).post(api::add_user))
+        .route("/users/{id}", patch(api::change_user).delete(api::delete_user))
         .fallback(|| async { fail(StatusCode::NOT_FOUND, "no such API route") })
-        .layer(middleware::from_fn(auth::same_origin));
+        .method_not_allowed_fallback(|| async { fail(StatusCode::METHOD_NOT_ALLOWED, "this method is not allowed here") })
+        .layer(middleware::from_fn(auth::same_origin))
+        .layer(middleware::from_fn_with_state(app.clone(), auth::trusted_host));
     Router::new()
         .route("/health", get(|| async { Json(json!({ "ok": true })) }))
         .route("/jobs", get(list_jobs))
@@ -519,6 +558,8 @@ fn router(app: Shared) -> Router {
         .route("/runs/{id}", get(get_run))
         .route("/compare/{name}", get(compare_job))
         .nest("/api", api)
+        // The page for everything else (there is no client-side router, so index.html is only the front door).
+        .fallback_service(ServeDir::new(&app.web_dir).fallback(ServeFile::new(format!("{}/index.html", app.web_dir))))
         .with_state(app)
 }
 
@@ -606,7 +647,7 @@ async fn main() {
     let jobs_file = env::var("JOBS_FILE").unwrap_or_else(|_| "jobs.json".into());
     let jobs = load_jobs(&jobs_file);
     // Once the port is open to the LAN, a run endpoint without a key lets anyone there start a job.
-    let api_key = env::var("RUNNER_API_KEY").ok().filter(|k| !k.is_empty()).expect("set RUNNER_API_KEY: every route but /health needs it");
+    let api_key = env::var("RUNNER_API_KEY").ok().filter(|k| !k.is_empty()).expect("set RUNNER_API_KEY: the runner's own routes (/jobs, /runs, /compare) need it");
     let url = env::var("SCRIPT_LOG_DB").ok().filter(|u| !u.is_empty()).expect("set SCRIPT_LOG_DB: the Postgres that keeps the run log");
     // Exits on failure; compose's restart policy tries again. `_lock` holds the one-runner lock until the process ends.
     // shortcut: if the database drops that connection the lock is gone until a restart; re-take it if two runners ever share a database.
@@ -619,8 +660,14 @@ async fn main() {
     let cookie_secure = env::var("COOKIE_SECURE").is_ok_and(|v| v == "true");
     // Made now, off the request path, so the first unknown-email sign-in takes as long as any other.
     tokio::task::spawn_blocking(|| std::sync::LazyLock::force(&auth::DUMMY_HASH).len()).await.expect("argon2 hashes");
-    let app = Arc::new(App::new(jobs, db, api_key, dry_dir, cookie_secure));
-    let router = router(app);
+    let mut app = App::new(jobs, db, api_key, dry_dir, cookie_secure);
+    app.auth_on = env::var("DASHBOARD_AUTH").map_or(true, |v| v != "off");
+    app.allowed_hosts = env::var("DASHBOARD_HOSTS").unwrap_or_default().split(',').map(|h| h.trim().split(':').next().unwrap_or("").to_lowercase()).filter(|h| !h.is_empty()).collect();
+    app.web_dir = env::var("WEB_DIR").unwrap_or_else(|_| "web/dist".into());
+    if !app.auth_on {
+        eprintln!("WARNING: DASHBOARD_AUTH=off: the dashboard has NO sign-in, so anyone who can reach this port is an admin (edit scripts, run jobs, add users). Set DASHBOARD_AUTH=on (in .env.production under compose) to switch sign-in on. While off, only IP addresses, localhost and the names in DASHBOARD_HOSTS may open it.");
+    }
+    let router = router(Arc::new(app));
 
     let port = env::var("PORT").unwrap_or_else(|_| "8080".into());
     let listener = tokio::net::TcpListener::bind(format!("0.0.0.0:{port}")).await.unwrap_or_else(|e| panic!("cannot listen on {port}: {e}"));
@@ -654,6 +701,45 @@ mod tests {
         assert_eq!(got, "ab short *** at ***");
     }
 
+    /// The routes that need no database: /api/health, the sign-in check, the JSON 404 and the page behind it all.
+    #[tokio::test]
+    async fn health_and_the_page_need_no_database() {
+        use axum::{body::Body, http::Request};
+        use tower::ServiceExt;
+
+        let db = PgPoolOptions::new().connect_lazy("postgres://nobody@127.0.0.1:1/none").unwrap(); // never connected to
+        let dir = env::temp_dir().join(format!("ds-web-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("index.html"), "<h1>front door</h1>").unwrap();
+        let mut app = App::new(vec![], db, "k".into(), "x".into(), false);
+        app.web_dir = dir.to_string_lossy().into_owned();
+        let router = router(Arc::new(app));
+
+        let (status, headers, body) = auth::tests::call(&router, "GET", "/api/health", &[], None).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(body["status"], "ok");
+        assert!(body["uptime"].as_f64().is_some_and(|u| u >= 0.0), "{body}");
+        let at = body["timestamp"].as_str().unwrap();
+        assert!(at.len() == 24 && at.ends_with('Z') && at.as_bytes()[10] == b'T' && chrono::DateTime::parse_from_rfc3339(at).is_ok(), "{at}");
+        assert_eq!(headers.get("access-control-allow-origin").unwrap(), "*");
+        // The runner's own /health is as it was.
+        assert_eq!(auth::tests::call(&router, "GET", "/health", &[], None).await.2, json!({ "ok": true }));
+        // Signed out (the check fails before any query), and an unknown API path is a JSON 404, not the page.
+        assert_eq!(auth::tests::call(&router, "GET", "/api/projects", &[], None).await.0, StatusCode::UNAUTHORIZED);
+        let (status, _, body) = auth::tests::call(&router, "GET", "/api/nothing", &[], None).await;
+        assert_eq!((status, body["error"].is_string()), (StatusCode::NOT_FOUND, true));
+        let (status, _, body) = auth::tests::call(&router, "PUT", "/api/projects", &[("host", "server:8080"), ("origin", "http://server:8080")], None).await;
+        assert_eq!((status, body["error"].is_string()), (StatusCode::METHOD_NOT_ALLOWED, true));
+
+        for path in ["/", "/index.html", "/some/page"] {
+            let res = router.clone().oneshot(Request::builder().uri(path).body(Body::empty()).unwrap()).await.unwrap();
+            assert_eq!(res.status(), StatusCode::OK, "{path}");
+            let bytes = axum::body::to_bytes(res.into_body(), 1 << 20).await.unwrap();
+            assert_eq!(&bytes[..], b"<h1>front door</h1>", "{path}");
+        }
+        let _ = fs::remove_dir_all(&dir);
+    }
+
     /// Against a real Postgres, only when TEST_DATABASE_URL names a throwaway one (never SCRIPT_LOG_DB: this test
     /// takes the runner's lock and writes runs). Without it the test passes at once, as in `docker build`.
     #[tokio::test]
@@ -682,6 +768,8 @@ mod tests {
         ];
         let app = Arc::new(App::new(jobs.clone(), db, "k".into(), dir.to_string_lossy().into_owned(), false));
 
+        // The scripts this test adds below are removed at its start, so a second run on the same database begins clean.
+        sqlx::query("DELETE FROM scripts WHERE job LIKE 't-%'").execute(&app.db).await.unwrap();
         // Off by default: every seeded script is off, and a script that is off only does dry runs.
         let on: i64 = sqlx::query_scalar("SELECT count(*) FROM scripts WHERE enabled").fetch_one(&app.db).await.unwrap();
         assert_eq!(on, 0, "no script may start turned on");

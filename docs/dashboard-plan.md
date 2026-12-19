@@ -1,6 +1,6 @@
 # Run dashboard: build plan
 
-Written 2026-12-18. Revised the same day after a review for coverage, security and facts. Nothing is built yet.
+Written 2026-12-18. Revised the same day after a review for coverage, security and facts. Steps 1-7 are built (2026-12-19). Sign-in is built but switched off (`DASHBOARD_AUTH=off`) until the dashboard's data is validated.
 
 ## What it does
 
@@ -62,7 +62,7 @@ No Node runs in production: since 2026-12-18 every job is a Rust binary, and the
 | First admin | `data_service create-user <email> --admin` reads the password from stdin, so no password sits in an env file. |
 | Cross-site requests | One middleware on `/api` checks every method except GET and HEAD. It passes the request only if `Sec-Fetch-Site` is `same-origin`, or the `Origin` host and port equal the `Host` header. A JSON content type isn't enough on its own: bodiless POSTs and DELETEs would get through, and SameSite treats every port on the LAN host as the same site. No CORS layer is added. |
 | Secrets in logs | Today only the runner key can read logs. On the dashboard every user can, and a job may print a secret, for example a connection string inside an error. So before a log is saved, every value of 8 or more characters from the job's `env_file` is replaced with `***`. The env file is already parsed in `execute()`. NUL bytes are also stripped, because Postgres `text` rejects them. |
-| Runner env | Compose passes the runner only `SCRIPT_LOG_DB` and `RUNNER_API_KEY`, from `.env.production`. It does not use `env_file:`, which would load every variable in that file. `execute()` removes both variables from the job's environment, next to the existing `DRY_*` removals, so no job can see them. |
+| Runner env | Compose passes the runner only `SCRIPT_LOG_DB`, `RUNNER_API_KEY`, `DASHBOARD_AUTH` (compose defaults it to `off`; any other value, such as `on`, turns sign-in on) and `DASHBOARD_HOSTS` (optional, comma separated), from `.env.production`. It does not use `env_file:`, which would load every variable in that file. `execute()` removes both variables from the job's environment, next to the existing `DRY_*` removals, so no job can see them. |
 | Who can reach it | The service is published on the office LAN. `RUNNER_API_KEY` becomes required: the runner won't start without it. |
 
 ### Data and display
@@ -143,13 +143,14 @@ create table sessions (
 
 ## API
 
-Every `/api` route needs a session, except `POST /api/login`. Unknown `/api/*` paths get a JSON 404, not the SPA page. The runner's own routes keep `x-api-key` and return the same JSON as today. Those routes are `/health`, `/jobs`, `POST /jobs/{name}/run`, `/runs`, `/runs/{id}` and `/compare/{name}`.
+Every `/api` route needs a session, except `POST /api/login` and `GET /api/health`; with `DASHBOARD_AUTH=off` the session check is skipped and every request counts as a synthetic admin. Unknown `/api/*` paths get a JSON 404, not the SPA page. While sign-in is off, `/api` (except `/api/health`) answers only when the `Host` header is an IP address, `localhost` or a name in `DASHBOARD_HOSTS`, otherwise 403 (a guard against DNS rebinding). The runner's own routes keep `x-api-key` and return the same JSON as today. Those routes are `/health`, `/jobs`, `POST /jobs/{name}/run`, `/runs`, `/runs/{id}` and `/compare/{name}`.
 
 | Route | Who | What it does |
 |---|---|---|
 | `POST /api/login` `{email, password}` | anyone | Sets the session cookie. Returns 401 for a wrong email or password, and 429 after repeated failures. |
 | `POST /api/logout` | user | Deletes the session. |
-| `GET /api/me` | user | Returns `{email, role}`. |
+| `GET /api/health` | anyone | Liveness probe, no session and no database: `{status: "ok", uptime, timestamp}`, with `Access-Control-Allow-Origin: *`. |
+| `GET /api/me` | user | Returns `{email, role, auth}`; `auth` is false when `DASHBOARD_AUTH=off`. |
 | `GET /api/projects` | user | Every project, with its scripts. For each script it returns `id`, `job`, `schedule`, the latest finished real run (`id`, `status`, `started_at`, `finished_at`, `duration_ms`, `exit_code`) and `running`. It is one query with a `lateral` join, and drives the whole page. |
 | `GET /api/runs/{id}` | user | One run, with its log. |
 | `GET /api/jobs` | admin | Names in `jobs.json` that no script uses yet. This fills the picker when adding a script. |

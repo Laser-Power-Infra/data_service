@@ -5,3 +5,5 @@ secrets
 .git
 **/node_modules
 .env.production
+web/node_modules
+web/dist

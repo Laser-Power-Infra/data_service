@@ -1,6 +1,7 @@
 # Deployed by .github/workflows/deploy.yml: on the server this file sits in D:/data_service and runs the GHCR image.
-#   docker compose --env-file .env.production up -d
+#   docker compose --env-file .env.production pull data-service && docker compose --env-file .env.production up -d data-service
 # Locally: docker network create infra (once), then docker compose --env-file .env.production up -d --build
+# Port 8080 serves the runner's API and the dashboard (http://<server>:8080/) on the office network.
 services:
   data-service:
     image: ghcr.io/laser-power-infra/data_service:${APP_VERSION:-latest}
@@ -9,11 +10,19 @@ services:
     restart: unless-stopped # also retries when SCRIPT_LOG_DB is unreachable at start-up
     init: true # passes docker stop on to the service, so it ends at once
     environment:
-      # Only these two, never env_file: every job process would inherit the whole file.
+      # Only these named variables, never env_file: every job process would inherit the whole file.
       SCRIPT_LOG_DB: ${SCRIPT_LOG_DB:?set it in .env.production}
       RUNNER_API_KEY: ${RUNNER_API_KEY:?set it in .env.production}
+      # Dashboard sign-in is OFF until the dashboard's data is validated: while off, everyone who can open the page is an
+      # admin. Set DASHBOARD_AUTH=on in .env.production (after creating the first admin) to switch sign-in on.
+      DASHBOARD_AUTH: ${DASHBOARD_AUTH:-off}
+      # While sign-in is off, the dashboard answers only at an IP address, localhost or these names (comma separated),
+      # e.g. the server's name if people open http://<server-name>:8080/.
+      DASHBOARD_HOSTS: ${DASHBOARD_HOSTS:-}
     ports:
-      - "127.0.0.1:8080:8080" # this machine only; ofelia reaches it as http://data-service:8080 on the infra network
+      # Published on the office network (dashboard + API). Windows Firewall on the server must allow inbound TCP 8080
+      # for other machines to reach it. ofelia reaches it as http://data-service:8080 on the infra network.
+      - "8080:8080"
     volumes:
       - data:/data # dry-run reports (the run log is in SCRIPT_LOG_DB)
       - ./secrets:/secrets:ro # armouring/armouring.env, read by the armouring jobs

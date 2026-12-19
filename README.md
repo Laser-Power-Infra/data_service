@@ -6,12 +6,14 @@ removed on 2026-12-18 (they remain in commit `4ced5b3` and in armouring-dashboar
 
 - **Runner** (`src/`): a small Rust server. It starts a job, enforces its time limit, refuses a second run of the same
   job, and records each run (status, exit code, duration, the end of its output).
+- **Dashboard** (`web/`): a React page the runner serves itself: projects, their scripts, the last run of each (IST,
+  pass or fail) and its log. Admins can also edit projects, scripts and users from it.
 - **Jobs** (`jobs/<app>/<job>/`): one Rust crate per job, grouped by app.
 - **Job list** (`jobs.json`): one entry per job: its name, command and time limit.
 
 ```
-ofelia / a person ──HTTP──▶ runner (Rust, :8080) ──starts──▶ job process (a Rust binary)  
-                                │                                   │
+ofelia / a person ──HTTP──▶ runner (Rust, :8080) ──starts──▶ job process (a Rust binary)
+browser ──▶ dashboard (/) ─────▶│                                   │
                                 ▼                                   ▼
                   Postgres SCRIPT_LOG_DB (every run)        sources ──▶ the app's database
 ```
@@ -22,12 +24,16 @@ ofelia / a person ──HTTP──▶ runner (Rust, :8080) ──starts──▶
 docker compose --env-file .env.production up -d --build
 ```
 
-`.env.production` (not in git; see `.env.example`) holds the two settings the runner needs:
+`.env.production` (not in git; see `.env.example`) holds the two settings the runner needs, and two optional ones:
 
 - `SCRIPT_LOG_DB`: the Postgres that keeps every run (and, later, the dashboard's users and projects). Its tables are
   created and updated by `migrations/*.sql` when the runner starts. Only one runner may use a database at a time: a
   second one refuses to start. **Never point a local or test runner at it**; use a throwaway Postgres.
-- `RUNNER_API_KEY`: required. Every route but `/health` needs it in an `x-api-key` header.
+- `RUNNER_API_KEY`: required. The runner's own routes (`/jobs`, `/runs`, `/compare`) need it in an `x-api-key` header; `/health`, `/` and `/api/*` do not.
+- `DASHBOARD_AUTH`: optional; `off` (the default in `docker-compose.yml` for now) switches the dashboard's sign-in off.
+  See [Dashboard](#dashboard).
+- `DASHBOARD_HOSTS`: optional, comma separated. While sign-in is off the dashboard answers only at an IP address,
+  `localhost` or a name listed here (against DNS rebinding): list the server's name if people open it by name.
 
 | Call | What it does |
 |---|---|
@@ -37,6 +43,8 @@ docker compose --env-file .env.production up -d --build
 | `GET /runs?job=&limit=` | past runs, newest first |
 | `GET /runs/{id}` | one run with its output |
 | `GET /compare/{name}` | compares the dry-run report of `{name}` with the one of its rewrite `{name}-rs` |
+| `GET /` and `/api/...` | the dashboard and the API behind it (no `x-api-key`; see [Dashboard](#dashboard)) |
+| `GET /api/health` | liveness: `{"status":"ok","uptime":...,"timestamp":...}`, no key, no session |
 
 Secrets are read from `secrets/<app>/<app>.env` at the start of each run (copy the `<app>.env.example` beside it).
 A run's stored log has every value of 8 or more characters from that file replaced by `***`.
@@ -49,6 +57,42 @@ docker run -d --name ds-test-pg -p 127.0.0.1:55432:5432 -e POSTGRES_PASSWORD=pw 
 TEST_DATABASE_URL=postgres://postgres:pw@127.0.0.1:55432/t cargo test -p data_service
 ```
 
+## Dashboard
+
+Open `http://<server>:8080/` from any machine on the office network. It shows:
+
+- every **project** as a card; click one to see its **scripts**: name, time slot (schedule), last run in **IST**, and a
+  green **Pass** or red **Fail** card;
+- click a Pass or Fail card to read that run's **log**.
+
+Admins can also edit projects and scripts, run a script now, delete a script's run history, turn a script on or off,
+and add users, change roles and reset passwords. The **on/off toggle** replaces `turn-on` / `turn-off` (the commands stay).
+
+`GET /api/health` answers `{"status":"ok","uptime":<seconds>,"timestamp":"..."}` with no key and no sign-in. (`/health`
+stays as it was: the deploy waits on it.)
+
+**Sign-in is built but switched off for now** (`DASHBOARD_AUTH=off`, set by `docker-compose.yml` unless
+`.env.production` says otherwise) until the dashboard's data has been checked. While it is off, **everyone who can open
+the page is an admin**, so keep it to the office network. To switch it on:
+
+```
+docker exec -it data-service data_service create-user you@company.com --admin
+# then put DASHBOARD_AUTH=on in D:/data_service/.env.production and, in D:/data_service
+# (pull first: without APP_VERSION compose runs :latest, not the tag the deploy pulled):
+docker compose --env-file .env.production pull data-service
+docker compose --env-file .env.production up -d data-service
+```
+
+For other machines to reach port 8080, Windows Firewall on the server must allow it (run once, as administrator):
+
+```
+New-NetFirewallRule -DisplayName "data_service dashboard" -Direction Inbound -Protocol TCP -LocalPort 8080 -Action Allow -Profile Private,Domain
+```
+
+Local development: start the runner on `:8080` (it needs `SCRIPT_LOG_DB` pointing at a throwaway Postgres and `RUNNER_API_KEY`; set `DASHBOARD_AUTH=off`, or create a user with `data_service create-user`), then in
+`web/` run `npm install` and `npm run dev`; the dev server proxies `/api` to the runner. `npm test` runs the frontend
+tests and `npm run build` writes `web/dist`, which the runner serves (`WEB_DIR`, default `web/dist`).
+
 ## Deploying
 
 Like the other apps: a push to `main` runs `.github/workflows/deploy.yml`. GitHub builds the image (which runs every
@@ -56,7 +100,7 @@ test) and pushes it to `ghcr.io/laser-power-infra/data_service`, tagged `latest`
 self-hosted runner on the office server then copies `docker-compose.yml` to `D:/data_service`, pulls the image,
 restarts the container, and waits for `/health` to answer.
 
-One-time setup on the server, before the first deploy:
+The image also builds the dashboard (`web/`) and runs its tests. One-time setup on the server, before the first deploy:
 
 ```
 D:/data_service/.env.production                    SCRIPT_LOG_DB and RUNNER_API_KEY
@@ -71,6 +115,8 @@ docker exec data-service data_service turn-on armouring-cards-sync armouring-flo
 docker exec data-service data_service turn-off armouring-flow-sync
 docker exec data-service data_service turn-on          # no job: lists every script, on or off
 ```
+
+The dashboard's on/off toggle does the same.
 
 The first dashboard admin: `docker exec -it data-service data_service create-user you@company.com --admin` (asks for
 the password; run it again to reset a password or role).
@@ -194,6 +240,9 @@ fall inside the run, and the placeholder ids (`dry-1`) a dry run gives rows it d
 
 ```
 src/main.rs, src/compare.rs     the runner, and the report comparison
+src/api.rs, src/auth.rs         the dashboard's API, and sign-in (sessions, roles, DASHBOARD_AUTH)
+src/schedule.rs                 the time-slot (schedule) check
+web/                            the dashboard (React), built into web/dist and served by the runner
 migrations/                     the run log's tables (Postgres, SCRIPT_LOG_DB), applied at start-up
 jobs.json                       the job list
 jobs/base/                      shared by every Rust job: Db, the report, JavaScript-compatible helpers, Google sign-in
