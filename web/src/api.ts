@@ -16,8 +16,9 @@ export interface Script {
   id: number;
   job: string;
   about: string;
-  schedule: string;
   enabled: boolean;
+  /** Dry mode: every run of it reads everything and writes nothing. */
+  dry: boolean;
   running: boolean;
   last_run: LastRun | null;
 }
@@ -85,11 +86,10 @@ export const api = {
   addProject: (name: string) => send("POST", "/api/projects", { name }),
   renameProject: (id: number, name: string) => send("PATCH", `/api/projects/${id}`, { name }),
   deleteProject: (id: number) => send("DELETE", `/api/projects/${id}`),
-  addScript: (project_id: number, job: string, schedule: string) =>
-    send("POST", "/api/scripts", { project_id, job, schedule }),
-  patchScript: (id: number, patch: { project_id?: number; schedule?: string; enabled?: boolean }) =>
+  addScript: (project_id: number, job: string) => send("POST", "/api/scripts", { project_id, job }),
+  patchScript: (id: number, patch: { project_id?: number; enabled?: boolean; dry?: boolean }) =>
     send("PATCH", `/api/scripts/${id}`, patch),
-  deleteScript: (id: number) => send("DELETE", `/api/scripts/${id}`),
+  // Hides the script from its project and turns it off; the backend keeps it and its run history.
   runNow: (id: number) => send("POST", `/api/scripts/${id}/run`),
   deleteHistory: (id: number) => send("DELETE", `/api/scripts/${id}/runs`),
   users: () => get<{ users: User[] }>("/api/users").then((r) => r.users),

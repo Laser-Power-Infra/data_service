@@ -8,6 +8,7 @@ button { font: inherit; padding: 4px 10px; border: 1px solid var(--border); bord
 button:hover:not(:disabled) { background: #f3f4f6; }
 button:disabled { opacity: 0.6; cursor: default; }
 button.primary { background: #0969da; border-color: #0969da; color: #fff; }
+button.primary:hover:not(:disabled) { background: #0860ca; }
 button.danger { color: var(--red); }
 input, select { font: inherit; padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px; }
 label { display: flex; flex-direction: column; gap: 2px; font-size: 0.85rem; }
@@ -47,3 +48,4 @@ button.card:hover:not(:disabled) { filter: brightness(1.1); background: inherit;
 .facts dt { color: var(--grey); }
 .facts dd { margin: 0; }
 .log { flex: 1; min-height: 200px; margin: 0; padding: 10px; overflow: auto; background: #0d1117; color: #e6edf3; border-radius: 6px; font: 0.8rem/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; white-space: pre-wrap; word-break: break-all; }
+.check { flex-direction: row; align-items: center; gap: 6px; }

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, type Job, type Project, type Script } from "./api";
-import { formatIST, formatSlot, statusInfo } from "./format";
+import { formatIST, statusInfo } from "./format";
 import LogDrawer from "./LogDrawer";
 import { useAction } from "./useAction";
 
@@ -53,7 +53,8 @@ export default function Projects({ isAdmin }: { isAdmin: boolean }) {
     <section>
       <div className="toolbar">
         <h1>Projects</h1>
-        {isAdmin && <AddProject onChange={reload} />}
+        {/* Deferred feature: adding projects (AddProject below is kept for it).
+        {isAdmin && <AddProject onChange={reload} />} */}
       </div>
       {loadError && <p className="error" role="alert">{loadError}</p>}
       {!projects && !loadError && <p>Loading…</p>}
@@ -84,7 +85,8 @@ export default function Projects({ isAdmin }: { isAdmin: boolean }) {
   );
 }
 
-function AddProject({ onChange }: { onChange: () => unknown }) {
+/** Deferred: not shown for now (exported so the unused code still compiles). */
+export function AddProject({ onChange }: { onChange: () => unknown }) {
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState("");
   const { error, busy, run } = useAction(onChange);
@@ -125,7 +127,8 @@ function ProjectCard({ project, all, isOpen, isAdmin, onToggle, onChange, onOpen
   const { error, busy, run, clear } = useAction(onChange);
   const [renaming, setRenaming] = useState(false);
   const [name, setName] = useState(project.name);
-  const [addingScript, setAddingScript] = useState(false);
+  // Deferred feature: adding scripts.
+  // const [addingScript, setAddingScript] = useState(false);
   const panel = `project-${project.id}`;
 
   // Every poll hands over a fresh `project`: an old action error is stale by then.
@@ -173,7 +176,6 @@ function ProjectCard({ project, all, isOpen, isAdmin, onToggle, onChange, onOpen
                 <thead>
                   <tr>
                     <th>Script</th>
-                    <th>Time slot</th>
                     <th>Last run (IST)</th>
                     <th>Status</th>
                     <th>{isAdmin ? "On / Off" : "State"}</th>
@@ -182,17 +184,18 @@ function ProjectCard({ project, all, isOpen, isAdmin, onToggle, onChange, onOpen
                 </thead>
                 <tbody>
                   {project.scripts.map((s) => (
-                    <ScriptRow key={s.id} script={s} projects={all} isAdmin={isAdmin} act={run} busy={busy} onOpenLog={onOpenLog} />
+                    <ScriptRow key={s.id} script={s} projects={all} isAdmin={isAdmin} act={run} busy={busy} onChange={onChange} onOpenLog={onOpenLog} />
                   ))}
                 </tbody>
               </table>
             )}
+            {/* Deferred feature: adding scripts (AddScript below is kept for it).
             {isAdmin &&
               (addingScript ? (
                 <AddScript projectId={project.id} onChange={onChange} onDone={() => setAddingScript(false)} />
               ) : (
                 <button onClick={() => setAddingScript(true)}>Add script</button>
-              ))}
+              ))} */}
           </>
         )}
       </div>
@@ -206,18 +209,22 @@ interface RowProps {
   isAdmin: boolean;
   act: Act;
   busy: boolean;
+  onChange: () => unknown;
   onOpenLog: (runId: number, script: Script) => void;
 }
 
-function ScriptRow({ script: s, projects, isAdmin, act, busy, onOpenLog }: RowProps) {
+function ScriptRow({ script: s, projects, isAdmin, act, busy, onChange, onOpenLog }: RowProps) {
   const [editing, setEditing] = useState(false);
-  const [schedule, setSchedule] = useState(s.schedule);
+  const [dry, setDry] = useState(s.dry);
   const [projectId, setProjectId] = useState<number | null>(null);
+  // The edit form's own error, shown beside it.
+  const edit = useAction(onChange);
   const st = statusInfo(s.last_run?.status ?? null);
-  const colSpan = isAdmin ? 6 : 5;
+  const colSpan = isAdmin ? 5 : 4;
 
   const startEdit = () => {
-    setSchedule(s.schedule);
+    setDry(s.dry);
+    edit.clear();
     setProjectId(projects.find((p) => p.scripts.some((x) => x.id === s.id))?.id ?? null);
     setEditing(true);
   };
@@ -225,8 +232,10 @@ function ScriptRow({ script: s, projects, isAdmin, act, busy, onOpenLog }: RowPr
   return (
     <>
       <tr>
-        <td title={s.about}>{s.job}</td>
-        <td>{formatSlot(s.schedule)}</td>
+        <td title={s.about}>
+          {s.job}
+          {s.dry && <span className="badge" title="Every run of this script is a dry run: it writes nothing">dry run</span>}
+        </td>
         <td>{formatIST(s.last_run?.started_at)}</td>
         <td>
           {s.last_run ? (
@@ -258,13 +267,6 @@ function ScriptRow({ script: s, projects, isAdmin, act, busy, onOpenLog }: RowPr
           <td className="actions">
             <button disabled={busy} onClick={() => void act(() => api.runNow(s.id))}>Run now</button>
             <button onClick={startEdit}>Edit</button>
-            <button
-              className="danger"
-              disabled={busy}
-              onClick={() => window.confirm(`Delete script "${s.job}"? Its run history is kept.`) && void act(() => api.deleteScript(s.id))}
-            >
-              Delete
-            </button>
           </td>
         )}
       </tr>
@@ -275,18 +277,22 @@ function ScriptRow({ script: s, projects, isAdmin, act, busy, onOpenLog }: RowPr
               className="inline"
               onSubmit={(e) => {
                 e.preventDefault();
-                void act(() => api.patchScript(s.id, { schedule: schedule.trim(), project_id: projectId ?? undefined })).then((ok) => ok && setEditing(false));
+                void edit.run(() => api.patchScript(s.id, { dry, project_id: projectId ?? undefined })).then((ok) => ok && setEditing(false));
               }}
             >
-              <label>Time slot <input value={schedule} onChange={(e) => setSchedule(e.target.value)} placeholder="0 45 7,11,16 * * *" maxLength={64} /></label>
+              <label className="check">
+                <input type="checkbox" checked={dry} onChange={(e) => setDry(e.target.checked)} />
+                Dry run (reads everything, writes nothing to prod)
+              </label>
               <label>
                 Project
                 <select value={projectId ?? ""} onChange={(e) => setProjectId(Number(e.target.value))}>
                   {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
                 </select>
               </label>
-              <button type="submit" className="primary" disabled={busy}>Save</button>
+              <button type="submit" className="primary" disabled={edit.busy}>Save</button>
               <button type="button" onClick={() => setEditing(false)}>Cancel</button>
+              {edit.error && <span className="error" role="alert">{edit.error}</span>}
             </form>
           </td>
         </tr>
@@ -295,10 +301,10 @@ function ScriptRow({ script: s, projects, isAdmin, act, busy, onOpenLog }: RowPr
   );
 }
 
-function AddScript({ projectId, onChange, onDone }: { projectId: number; onChange: () => unknown; onDone: () => void }) {
+/** Deferred: not shown for now (exported so the unused code still compiles). */
+export function AddScript({ projectId, onChange, onDone }: { projectId: number; onChange: () => unknown; onDone: () => void }) {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [job, setJob] = useState("");
-  const [schedule, setSchedule] = useState("");
   const { error, busy, run } = useAction(onChange);
   const [loadError, setLoadError] = useState("");
 
@@ -317,7 +323,7 @@ function AddScript({ projectId, onChange, onDone }: { projectId: number; onChang
       className="inline"
       onSubmit={(e) => {
         e.preventDefault();
-        void run(() => api.addScript(projectId, job, schedule.trim())).then((ok) => ok && onDone());
+        void run(() => api.addScript(projectId, job)).then((ok) => ok && onDone());
       }}
     >
       <label>
@@ -327,7 +333,6 @@ function AddScript({ projectId, onChange, onDone }: { projectId: number; onChang
           {jobs.map((j) => <option key={j.name} value={j.name} title={j.about}>{j.name}</option>)}
         </select>
       </label>
-      <label>Time slot <input value={schedule} onChange={(e) => setSchedule(e.target.value)} placeholder="0 45 7,11,16 * * *" maxLength={64} /></label>
       <button type="submit" className="primary" disabled={busy || !job}>Add (starts off)</button>
       <button type="button" onClick={onDone}>Cancel</button>
       {(error || loadError) && <span className="error" role="alert">{error || loadError}</span>}

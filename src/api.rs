@@ -13,7 +13,7 @@ use sqlx::Row;
 
 use crate::{
     auth::{self, Admin, CurrentUser},
-    db_fail, fail, find_run, reply, schedule, start_run, Reply, Shared,
+    db_fail, fail, find_run, reply, start_run, Reply, Shared,
 };
 
 type Res = Result<Reply, Reply>;
@@ -59,14 +59,15 @@ fn refused(e: &sqlx::Error, code: &str) -> bool {
 
 // ---- reading
 
-/// Every project with its scripts and each script's latest finished real run: the whole page in one query.
+/// Every project with its scripts and each one's latest finished run in the script's mode (a dry script shows its latest
+/// dry run, any other its latest real run): the whole page in one query.
 pub async fn projects(State(app): State<Shared>, _: CurrentUser) -> Res {
     let sql = format!(
-        "SELECT p.id AS project_id, p.name, s.id AS script_id, s.job, s.schedule, s.enabled, \
+        "SELECT p.id AS project_id, p.name, s.id AS script_id, s.job, s.enabled, s.dry, \
                 r.id AS run_id, r.status, {} AS started_at, {} AS finished_at, r.duration_ms, r.exit_code \
          FROM projects p \
          LEFT JOIN scripts s ON s.project_id = p.id \
-         LEFT JOIN LATERAL (SELECT * FROM runs WHERE runs.job = s.job AND NOT runs.dry AND runs.status <> 'running' ORDER BY runs.id DESC LIMIT 1) r ON true \
+         LEFT JOIN LATERAL (SELECT * FROM runs WHERE runs.job = s.job AND runs.dry = s.dry AND runs.status <> 'running' ORDER BY runs.id DESC LIMIT 1) r ON true \
          ORDER BY p.name, s.job",
         ts("r.started_at"),
         ts("r.finished_at")
@@ -98,8 +99,8 @@ pub async fn projects(State(app): State<Shared>, _: CurrentUser) -> Res {
                 "about": app.jobs.iter().find(|j| j.name == job).map_or("", |j| j.about.as_str()),
                 "running": running.contains(&job),
                 "job": job,
-                "schedule": r.try_get::<String, _>("schedule")?,
                 "enabled": r.try_get::<bool, _>("enabled")?,
+                "dry": r.try_get::<bool, _>("dry")?,
                 "last_run": last_run,
             });
             if let Some(scripts) = out.last_mut().and_then(|p| p["scripts"].as_array_mut()) {
@@ -167,18 +168,18 @@ pub async fn delete_project(State(app): State<Shared>, _: Admin, Id(id): Id) -> 
     match sqlx::query("DELETE FROM projects WHERE id = $1").bind(id).execute(&app.db).await {
         Ok(done) if done.rows_affected() == 0 => Err(fail(StatusCode::NOT_FOUND, format!("no project {id}"))),
         Ok(_) => Ok(reply(StatusCode::OK, json!({ "ok": true }))),
-        Err(e) if refused(&e, "23503") => Err(fail(StatusCode::CONFLICT, "this project still has scripts; move or delete them first")),
+        Err(e) if refused(&e, "23503") => Err(fail(StatusCode::CONFLICT, "this project still has scripts; move them first")),
         Err(e) => Err(db_fail(e)),
     }
 }
 
 // ---- scripts
 
-const SCRIPT_COLS: &str = "id, project_id, job, schedule, enabled";
-type ScriptRow = (i64, i64, String, String, bool);
+const SCRIPT_COLS: &str = "id, project_id, job, enabled, dry";
+type ScriptRow = (i64, i64, String, bool, bool);
 
-fn script_json((id, project_id, job, schedule, enabled): ScriptRow) -> Value {
-    json!({ "id": id, "project_id": project_id, "job": job, "schedule": schedule, "enabled": enabled })
+fn script_json((id, project_id, job, enabled, dry): ScriptRow) -> Value {
+    json!({ "id": id, "project_id": project_id, "job": job, "enabled": enabled, "dry": dry })
 }
 
 fn bad_project() -> Reply {
@@ -189,18 +190,16 @@ fn bad_project() -> Reply {
 pub struct NewScript {
     project_id: i64,
     job: String,
-    schedule: Option<String>,
     enabled: Option<bool>,
+    dry: Option<bool>,
 }
 
 pub async fn add_script(State(app): State<Shared>, _: Admin, Body(b): Body<NewScript>) -> Res {
     if !app.jobs.iter().any(|j| j.name == b.job) {
         return Err(fail(StatusCode::BAD_REQUEST, format!("{} is not in jobs.json", b.job)));
     }
-    let schedule = b.schedule.unwrap_or_default();
-    schedule::valid(&schedule).map_err(|e| fail(StatusCode::BAD_REQUEST, e))?;
-    let sql = format!("INSERT INTO scripts (project_id, job, schedule, enabled) VALUES ($1, $2, $3, $4) RETURNING {SCRIPT_COLS}");
-    match sqlx::query_as::<_, ScriptRow>(&sql).bind(b.project_id).bind(&b.job).bind(&schedule).bind(b.enabled.unwrap_or(false)).fetch_one(&app.db).await {
+    let sql = format!("INSERT INTO scripts (project_id, job, enabled, dry) VALUES ($1, $2, $3, $4) RETURNING {SCRIPT_COLS}");
+    match sqlx::query_as::<_, ScriptRow>(&sql).bind(b.project_id).bind(&b.job).bind(b.enabled.unwrap_or(false)).bind(b.dry.unwrap_or(false)).fetch_one(&app.db).await {
         Ok(row) => Ok(reply(StatusCode::CREATED, script_json(row))),
         Err(e) if refused(&e, "23505") => Err(fail(StatusCode::CONFLICT, format!("{} is already a script", b.job))),
         Err(e) if refused(&e, "23503") => Err(bad_project()),
@@ -208,22 +207,20 @@ pub async fn add_script(State(app): State<Shared>, _: Admin, Body(b): Body<NewSc
     }
 }
 
-/// What may change on a script: not its job. `enabled` is the on/off toggle.
+/// What may change on a script: not its job, and it is never deleted. `enabled` is the on/off toggle; `dry` makes every
+/// run of it a dry run. When it runs is ofelia's business (its config.ini), not the dashboard's.
 #[derive(Deserialize)]
 pub struct ScriptChange {
     project_id: Option<i64>,
-    schedule: Option<String>,
     enabled: Option<bool>,
+    dry: Option<bool>,
 }
 
 pub async fn change_script(State(app): State<Shared>, _: Admin, Id(id): Id, Body(b): Body<ScriptChange>) -> Res {
-    if let Some(s) = &b.schedule {
-        schedule::valid(s).map_err(|e| fail(StatusCode::BAD_REQUEST, e))?;
-    }
     let sql = format!(
-        "UPDATE scripts SET project_id = coalesce($1, project_id), schedule = coalesce($2, schedule), enabled = coalesce($3, enabled) WHERE id = $4 RETURNING {SCRIPT_COLS}"
+        "UPDATE scripts SET project_id = coalesce($1, project_id), enabled = coalesce($2, enabled), dry = coalesce($3, dry) WHERE id = $4 RETURNING {SCRIPT_COLS}"
     );
-    match sqlx::query_as::<_, ScriptRow>(&sql).bind(b.project_id).bind(&b.schedule).bind(b.enabled).bind(id).fetch_optional(&app.db).await {
+    match sqlx::query_as::<_, ScriptRow>(&sql).bind(b.project_id).bind(b.enabled).bind(b.dry).bind(id).fetch_optional(&app.db).await {
         Ok(Some(row)) => Ok(reply(StatusCode::OK, script_json(row))),
         Ok(None) => Err(fail(StatusCode::NOT_FOUND, format!("no script {id}"))),
         Err(e) if refused(&e, "23503") => Err(bad_project()),
@@ -231,28 +228,20 @@ pub async fn change_script(State(app): State<Shared>, _: Admin, Id(id): Id, Body
     }
 }
 
-/// Its run history stays: runs are not tied to the script row.
-pub async fn delete_script(State(app): State<Shared>, _: Admin, Id(id): Id) -> Res {
-    let done = sqlx::query("DELETE FROM scripts WHERE id = $1").bind(id).execute(&app.db).await.map_err(db_fail)?;
-    if done.rows_affected() == 0 {
-        return Err(fail(StatusCode::NOT_FOUND, format!("no script {id}")));
-    }
-    Ok(reply(StatusCode::OK, json!({ "ok": true })))
-}
-
 async fn script_job(app: &Shared, id: i64) -> Result<String, Reply> {
     let job: Option<String> = sqlx::query_scalar("SELECT job FROM scripts WHERE id = $1").bind(id).fetch_optional(&app.db).await.map_err(db_fail)?;
     job.ok_or_else(|| fail(StatusCode::NOT_FOUND, format!("no script {id}")))
 }
 
-/// "Run now": the same start as the runner's own POST /jobs/{name}/run, so a turned-off or running job is a 409.
+/// "Run now": the same start as the runner's own POST /jobs/{name}/run, so a turned-off or running job is a 409, and a
+/// script in dry mode does a dry run.
 pub async fn run_script(State(app): State<Shared>, Admin(user): Admin, Id(id): Id) -> Res {
     let name = script_job(&app, id).await?;
     let Some(job) = app.jobs.iter().find(|j| j.name == name).cloned() else {
         return Err(fail(StatusCode::NOT_FOUND, format!("{name} is not in jobs.json")));
     };
-    let (run_id, _) = start_run(&app, job, Vec::new(), format!("dashboard:{}", user.email), false).await?;
-    Ok(reply(StatusCode::ACCEPTED, json!({ "run_id": run_id, "job": name, "status": "running" })))
+    let (run_id, dry, _) = start_run(&app, job, Vec::new(), format!("dashboard:{}", user.email), false).await?;
+    Ok(reply(StatusCode::ACCEPTED, json!({ "run_id": run_id, "job": name, "status": "running", "dry": dry })))
 }
 
 /// Deletes the script's finished runs, dry ones too. A run still going is kept, its row is about to be written.
@@ -456,14 +445,13 @@ mod tests {
         assert_eq!(send(&router, &u, "GET", "/api/projects", None).await.0, StatusCode::OK);
 
         // A role-user session gets 403 on every admin route.
-        let admin_routes: [(&str, &str, Option<Value>); 13] = [
+        let admin_routes: [(&str, &str, Option<Value>); 12] = [
             ("GET", "/api/jobs", None),
             ("POST", "/api/projects", Some(json!({ "name": "x" }))),
             ("PATCH", "/api/projects/1", Some(json!({ "name": "x" }))),
             ("DELETE", "/api/projects/1", None),
             ("POST", "/api/scripts", Some(json!({ "project_id": 1, "job": "t-quick" }))),
             ("PATCH", "/api/scripts/1", Some(json!({ "enabled": true }))),
-            ("DELETE", "/api/scripts/1", None),
             ("POST", "/api/scripts/1/run", None),
             ("DELETE", "/api/scripts/1/runs", None),
             ("GET", "/api/users", None),
@@ -506,18 +494,16 @@ mod tests {
         assert_eq!(names, ["t-sleep", "t-quick"]);
         let add = |body: Value| send(&router, &a, "POST", "/api/scripts", Some(body));
         assert_eq!(add(json!({ "project_id": p1, "job": "not-in-jobs-json" })).await.0, StatusCode::BAD_REQUEST);
-        assert_eq!(add(json!({ "project_id": p1, "job": "t-sleep", "schedule": "* * * * *" })).await.0, StatusCode::BAD_REQUEST);
-        assert_eq!(add(json!({ "project_id": p1, "job": "t-sleep", "schedule": "0 0 0 * * 7" })).await.0, StatusCode::BAD_REQUEST);
-        assert_eq!(add(json!({ "project_id": p1, "job": "t-sleep", "schedule": "0 0 0 * * *\n@every 1s" })).await.0, StatusCode::BAD_REQUEST);
         assert_eq!(add(json!({ "project_id": 999999, "job": "t-sleep" })).await.0, StatusCode::BAD_REQUEST);
-        let (status, s1) = add(json!({ "project_id": p1, "job": "t-sleep", "schedule": "@every 1h" })).await;
-        assert_eq!((status, s1["enabled"].as_bool(), s1["schedule"].as_str()), (StatusCode::CREATED, Some(false), Some("@every 1h")));
+        let (status, s1) = add(json!({ "project_id": p1, "job": "t-sleep" })).await;
+        assert_eq!((status, s1["enabled"].as_bool(), s1["dry"].as_bool()), (StatusCode::CREATED, Some(false), Some(false)));
+        assert!(s1.get("schedule").is_none(), "time slots are ofelia's, not the dashboard's");
         let s1 = s1["id"].as_i64().unwrap();
         assert_eq!(add(json!({ "project_id": p1, "job": "t-sleep" })).await.0, StatusCode::CONFLICT);
         let (_, jobs) = send(&router, &a, "GET", "/api/jobs", None).await;
         assert_eq!(jobs["jobs"].as_array().unwrap().len(), 1);
         let (status, s2) = add(json!({ "project_id": p1, "job": "t-quick", "enabled": true })).await;
-        assert_eq!((status, s2["enabled"].as_bool(), s2["schedule"].as_str()), (StatusCode::CREATED, Some(true), Some("")));
+        assert_eq!((status, s2["enabled"].as_bool()), (StatusCode::CREATED, Some(true)));
         let s2 = s2["id"].as_i64().unwrap();
 
         // The latest run skips dry runs and runs that are still going.
@@ -558,7 +544,7 @@ mod tests {
         let run = |id: i64| async move { send(rt, ac, "POST", &format!("/api/scripts/{id}/run"), None).await };
         assert_eq!(run(s1).await.0, StatusCode::CONFLICT, "turned off");
         let (status, body) = send(&router, &a, "PATCH", &format!("/api/scripts/{s1}"), Some(json!({ "enabled": true }))).await;
-        assert_eq!((status, body["enabled"].as_bool(), body["schedule"].as_str()), (StatusCode::OK, Some(true), Some("@every 1h")), "the other fields stay");
+        assert_eq!((status, body["enabled"].as_bool(), body["project_id"].as_i64()), (StatusCode::OK, Some(true), Some(p1)), "the other fields stay");
         let (status, started) = run(s1).await;
         assert_eq!((status, started["status"].as_str()), (StatusCode::ACCEPTED, Some("running")));
         let run_id = started["run_id"].as_i64().unwrap();
@@ -607,21 +593,36 @@ mod tests {
         let sleeper = find(&after, s1);
         assert_eq!((sleeper["last_run"]["id"].as_i64(), sleeper["running"].as_bool()), (Some(run_id), Some(false)));
 
-        // Editing a script: bad schedule, move it, clear its slot; then delete scripts and projects.
+        // Editing a script: move it to another project.
         let patch = |id: i64, body: Value| async move { send(rt, ac, "PATCH", &format!("/api/scripts/{id}"), Some(body)).await };
-        assert_eq!(patch(s1, json!({ "schedule": "nonsense" })).await.0, StatusCode::BAD_REQUEST);
         assert_eq!(patch(s1, json!({ "project_id": 999999 })).await.0, StatusCode::BAD_REQUEST);
         assert_eq!(patch(999999, json!({ "enabled": true })).await.0, StatusCode::NOT_FOUND);
-        let (status, body) = patch(s1, json!({ "project_id": p2, "schedule": "" })).await;
-        assert_eq!((status, body["project_id"].as_i64(), body["schedule"].as_str(), body["job"].as_str()), (StatusCode::OK, Some(p2), Some(""), Some("t-sleep")));
-        assert_eq!(send(&router, &a, "DELETE", &format!("/api/scripts/{s1}"), None).await.0, StatusCode::OK);
-        assert_eq!(send(&router, &a, "DELETE", &format!("/api/scripts/{s1}"), None).await.0, StatusCode::NOT_FOUND);
-        let kept: i64 = sqlx::query_scalar("SELECT count(*) FROM runs WHERE id = $1").bind(run_id).fetch_one(&db).await.unwrap();
-        assert_eq!(kept, 1, "deleting a script keeps its history");
-        assert_eq!(send(&router, &a, "DELETE", &format!("/api/scripts/{s2}"), None).await.0, StatusCode::OK);
-        assert_eq!(send(&router, &a, "DELETE", &format!("/api/projects/{p1}"), None).await.0, StatusCode::OK);
-        assert_eq!(send(&router, &a, "DELETE", &format!("/api/projects/{p1}"), None).await.0, StatusCode::NOT_FOUND);
-        assert_eq!(send(&router, &a, "DELETE", &format!("/api/projects/{p2}"), None).await.0, StatusCode::OK);
+        let (status, body) = patch(s1, json!({ "project_id": p2 })).await;
+        assert_eq!((status, body["project_id"].as_i64(), body["job"].as_str()), (StatusCode::OK, Some(p2), Some("t-sleep")));
+
+        // Dry mode: every run of the script is a dry run, run-now and the runner's own route alike, and the card shows it.
+        let (status, body) = patch(s2, json!({ "dry": true })).await;
+        assert_eq!((status, body["dry"].as_bool(), body["enabled"].as_bool()), (StatusCode::OK, Some(true), Some(true)));
+        let (status, started) = run(s2).await;
+        assert_eq!((status, started["dry"].as_bool()), (StatusCode::ACCEPTED, Some(true)), "the answer says it is dry");
+        let dry_id = started["run_id"].as_i64().unwrap();
+        let dry: bool = sqlx::query_scalar("SELECT dry FROM runs WHERE id = $1").bind(dry_id).fetch_one(&db).await.unwrap();
+        assert!(dry, "a script in dry mode runs dry");
+        for _ in 0..100 {
+            if app.running.lock().unwrap().is_empty() {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(100)).await;
+        }
+        let (_, listed) = send(&router, &u, "GET", "/api/projects", None).await;
+        assert_eq!((find(&listed, s2)["dry"].as_bool(), find(&listed, s2)["last_run"]["id"].as_i64()), (Some(true), Some(dry_id)), "a dry script shows its dry run");
+
+        // Scripts are never deleted: there is no such route, so a project with scripts stays. An empty one can go.
+        assert_eq!(send(&router, &a, "DELETE", &format!("/api/scripts/{s1}"), None).await.0, StatusCode::METHOD_NOT_ALLOWED);
+        assert_eq!(send(&router, &a, "DELETE", &format!("/api/projects/{p1}"), None).await.0, StatusCode::CONFLICT);
+        let (_, gone) = send(&router, &a, "POST", "/api/projects", Some(json!({ "name": "Gone" }))).await;
+        assert_eq!(send(&router, &a, "DELETE", &format!("/api/projects/{}", gone["id"]), None).await.0, StatusCode::OK);
+        assert_eq!(send(&router, &a, "DELETE", "/api/projects/999999", None).await.0, StatusCode::NOT_FOUND);
 
         // Users: add, refusals, list, password reset ends sessions.
         let new_user = |body: Value| send(&router, &a, "POST", "/api/users", Some(body));

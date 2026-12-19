@@ -61,12 +61,22 @@ TEST_DATABASE_URL=postgres://postgres:pw@127.0.0.1:55432/t cargo test -p data_se
 
 Open `http://<server>:8080/` from any machine on the office network. It shows:
 
-- every **project** as a card; click one to see its **scripts**: name, time slot (schedule), last run in **IST**, and a
-  green **Pass** or red **Fail** card;
+- every **project** as a card; click one to see its **scripts**: name, when it last ran (**IST**), and a green **Pass**
+  or red **Fail** card;
 - click a Pass or Fail card to read that run's **log**.
 
-Admins can also edit projects and scripts, run a script now, delete a script's run history, turn a script on or off,
-and add users, change roles and reset passwords. The **on/off toggle** replaces `turn-on` / `turn-off` (the commands stay).
+Admins can also rename projects, run a script now, delete a script's run history, turn a script on or off, and add
+users, change roles and reset passwords. The **on/off toggle** replaces `turn-on` / `turn-off` (the commands stay).
+
+A script's **Edit** form has:
+
+- **Dry run**: every run of the script, from the dashboard, the API or ofelia, is then a dry run that writes nothing;
+  its status card shows the latest dry run.
+- **Project**: moves the script.
+
+When a script runs is set in ofelia's `config.ini` (infrastructure repo) only; the dashboard does not show or change it.
+Scripts are never deleted from the dashboard. Adding projects and scripts is hidden for now (the code is kept,
+commented out).
 
 `GET /api/health` answers `{"status":"ok","uptime":<seconds>,"timestamp":"..."}` with no key and no sign-in. (`/health`
 stays as it was: the deploy waits on it.)
@@ -245,7 +255,6 @@ fall inside the run, and the placeholder ids (`dry-1`) a dry run gives rows it d
 ```
 src/main.rs, src/compare.rs     the runner, and the report comparison
 src/api.rs, src/auth.rs         the dashboard's API, and sign-in (sessions, roles, DASHBOARD_AUTH)
-src/schedule.rs                 the time-slot (schedule) check
 web/                            the dashboard (React), built into web/dist and served by the runner
 migrations/                     the run log's tables (Postgres, SCRIPT_LOG_DB), applied at start-up
 jobs.json                       the job list

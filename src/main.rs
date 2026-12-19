@@ -14,6 +14,7 @@
 //!
 //! A script that is turned off (scripts.enabled, off until someone turns it on) only does dry runs; a real run is
 //! refused with 409. The dashboard switches them, and so do `data_service turn-on <job>...` / `turn-off <job>...`.
+//! A script in dry mode (scripts.dry, set on the dashboard) always does a dry run, even on POST /jobs/{name}/run.
 //!
 //! DASHBOARD_AUTH=off switches the dashboard's sign-in off (everyone is an admin). Unset, or any other value, it is on. While off, only IP addresses, localhost and the names in
 //! DASHBOARD_HOSTS (comma separated) may open it, so a web page on another name cannot reach it by DNS rebinding.
@@ -47,7 +48,6 @@ use tower_http::services::{ServeDir, ServeFile};
 mod api;
 mod auth;
 mod compare;
-mod schedule;
 
 /// The end of a run's output that is kept. A sync prints its counts last, so the tail is the useful part.
 const LOG_MAX: usize = 64 * 1024;
@@ -267,12 +267,12 @@ async fn run_job(State(app): State<Shared>, Path(name): Path<String>, Query(q): 
     };
     let trigger = q.get("trigger").cloned().unwrap_or_else(|| "manual".into());
     let dry = q.get("dry").is_some_and(|v| v != "0");
-    let (id, task) = match start_run(&app, job, extra, trigger, dry).await {
+    let (id, dry, task) = match start_run(&app, job, extra, trigger, dry).await {
         Ok(started) => started,
         Err(r) => return r,
     };
     if !q.contains_key("wait") {
-        return reply(StatusCode::ACCEPTED, json!({ "run_id": id, "job": name, "status": "running" }));
+        return reply(StatusCode::ACCEPTED, json!({ "run_id": id, "job": name, "status": "running", "dry": dry }));
     }
     let _ = task.await;
     match find_run(&app.db, id).await {
@@ -284,11 +284,14 @@ async fn run_job(State(app): State<Shared>, Path(name): Path<String>, Query(q): 
 
 /// Starts a run of `job` and answers with its id, or why it could not start. The row is written and the job run inside
 /// one spawned task, so a caller that goes away part-way can never leave the job marked as running.
-async fn start_run(app: &Shared, job: Job, extra: Vec<String>, trigger: String, dry: bool) -> Result<(i64, tokio::task::JoinHandle<()>), Reply> {
+/// The `bool` it answers with says whether the run is dry: a script in dry mode turns a real-run request into a dry run.
+async fn start_run(app: &Shared, job: Job, extra: Vec<String>, trigger: String, dry: bool) -> Result<(i64, bool, tokio::task::JoinHandle<()>), Reply> {
+    let mut dry = dry;
     if !dry {
-        // No scripts row counts as off too.
-        match sqlx::query_scalar::<_, bool>("SELECT enabled FROM scripts WHERE job = $1").bind(&job.name).fetch_optional(&app.db).await {
-            Ok(Some(true)) => {}
+        // A script in dry mode (scripts.dry) only ever does dry runs, whoever starts it. No scripts row counts as off.
+        match sqlx::query_as::<_, (bool, bool)>("SELECT enabled, dry FROM scripts WHERE job = $1").bind(&job.name).fetch_optional(&app.db).await {
+            Ok(Some((_, true))) => dry = true,
+            Ok(Some((true, false))) => {}
             Ok(_) => return Err(fail(StatusCode::CONFLICT, format!("{} is turned off; only dry runs (?dry=1) until it is turned on", job.name))),
             Err(e) => return Err(db_fail(e)),
         }
@@ -319,7 +322,7 @@ async fn start_run(app: &Shared, job: Job, extra: Vec<String>, trigger: String, 
         }
     });
     match rx.await {
-        Ok(Ok(id)) => Ok((id, task)),
+        Ok(Ok(id)) => Ok((id, dry, task)),
         Ok(Err(e)) => Err(fail(StatusCode::INTERNAL_SERVER_ERROR, format!("the run could not be recorded: {e}"))),
         Err(_) => Err(fail(StatusCode::INTERNAL_SERVER_ERROR, "the run ended before it was recorded")),
     }
@@ -541,7 +544,7 @@ fn router(app: Shared) -> Router {
         .route("/runs/{id}", get(api::get_run))
         .route("/jobs", get(api::free_jobs))
         .route("/scripts", post(api::add_script))
-        .route("/scripts/{id}", patch(api::change_script).delete(api::delete_script))
+        .route("/scripts/{id}", patch(api::change_script))
         .route("/scripts/{id}/run", post(api::run_script))
         .route("/scripts/{id}/runs", axum::routing::delete(api::delete_history))
         .route("/users", get(api::users).post(api::add_user))
@@ -786,7 +789,7 @@ mod tests {
             let app = app.clone();
             let job = jobs[i].clone();
             async move {
-                let (id, task) = start_run(&app, job, vec![], "test".into(), dry).await.map_err(|r| r.1 .0.to_string()).unwrap();
+                let (id, _, task) = start_run(&app, job, vec![], "test".into(), dry).await.map_err(|r| r.1 .0.to_string()).unwrap();
                 task.await.unwrap();
                 find_run(&app.db, id).await.unwrap().unwrap()
             }
@@ -806,7 +809,7 @@ mod tests {
         // A missing env file fails the run before the job starts.
         let mut lost = job("t-ok", "exit 0", 5);
         lost.env_file = Some(dir.join("missing.env").to_string_lossy().into_owned());
-        let (id, task) = start_run(&app, lost, vec![], "test".into(), false).await.map_err(|_| "start").unwrap();
+        let (id, _, task) = start_run(&app, lost, vec![], "test".into(), false).await.map_err(|_| "start").unwrap();
         task.await.unwrap();
         let r = find_run(&app.db, id).await.unwrap().unwrap();
         assert_eq!(r["status"], "failed");
@@ -815,7 +818,7 @@ mod tests {
         assert!(r["exit_code"].is_null(), "the job must not have run");
 
         // A second start of a job that is running is refused, and the lock is freed when it ends.
-        let (_, task) = start_run(&app, jobs[2].clone(), vec![], "test".into(), false).await.map_err(|_| "first start").unwrap();
+        let (_, _, task) = start_run(&app, jobs[2].clone(), vec![], "test".into(), false).await.map_err(|_| "first start").unwrap();
         let again = start_run(&app, jobs[2].clone(), vec![], "test".into(), false).await;
         assert_eq!(again.err().map(|r| r.0), Some(StatusCode::CONFLICT));
         task.await.unwrap();

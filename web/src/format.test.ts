@@ -1,17 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { formatDuration, formatIST, formatSlot, statusInfo } from "./format";
+import { formatDuration, formatIST, statusInfo } from "./format";
 
 describe("format", () => {
   it("formats a time in IST", () => {
     expect(formatIST("2026-12-18T11:15:12.000Z")).toBe("18 Dec 2026, 16:45:12");
     expect(formatIST(null)).toBe("—");
-  });
-
-  it("shows daily-times slots and leaves other specs alone", () => {
-    expect(formatSlot("0 45 7,11,16 * * *")).toBe("07:45, 11:45, 16:45 IST");
-    expect(formatSlot("@every 1h")).toBe("@every 1h");
-    expect(formatSlot("0 */5 * * * *")).toBe("0 */5 * * * *");
-    expect(formatSlot("")).toBe("—");
   });
 
   it("formats durations", () => {

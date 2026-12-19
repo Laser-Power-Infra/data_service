@@ -2,6 +2,8 @@
 
 Written 2026-12-18. Revised the same day after a review for coverage, security and facts. Steps 1-7 are built (2026-12-19), with sign-in on (`DASHBOARD_AUTH=off` switches it off).
 
+**Changed 2026-12-19 (user's call):** time slots are gone from the dashboard (`scripts.schedule`, `schedule.rs` and the slot column were removed; ofelia's `config.ini` in the infrastructure repo is the only schedule), scripts cannot be deleted, and a script can be put in **dry mode** (`scripts.dry`). "Ofelia later" below is dropped: the existing ofelia calls the runner with `ofelia/scripts/api/data-service-run.sh <job>`. The rest of this plan is kept as written.
+
 ## What it does
 
 - **Projects page.** Every project is a row, drawn as a clickable card.
