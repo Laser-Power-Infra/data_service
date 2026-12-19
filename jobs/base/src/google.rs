@@ -35,11 +35,12 @@ impl Google {
     pub async fn get(&self, url: &str, query: &[(&str, &str)]) -> Result<Value> {
         let res = self.http.get(url).bearer_auth(&self.token).query(query).send().await?;
         let status = res.status();
-        let body: Value = res.json().await.unwrap_or(Value::Null);
         if !status.is_success() {
+            let body: Value = res.json().await.unwrap_or(Value::Null);
             bail!("{}", body["error"]["message"].as_str().map(str::to_owned).unwrap_or_else(|| format!("Google: HTTP {status}")));
         }
-        Ok(body)
+        // a body cut off or not JSON is a failed call, never an empty sheet
+        res.json().await.with_context(|| format!("Google: reading the answer from {url}"))
     }
 
     /// Several ranges of one spreadsheet in one request: per range, its rows of cells. Values are unformatted and
