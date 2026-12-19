@@ -366,7 +366,7 @@ impl Db {
         Ok(done)
     }
 
-    /// Changes the one row `where_` picks and returns it. Dry run: the key values of `where_` with `data` over them
+    /// Changes the one row `where_` picks and returns it; no such row is an error, as Prisma's P2025 was. Dry run: the key values of `where_` with `data` over them
     /// (the stored row is not read: a job with thousands of updates would pay a read for each).
     pub async fn update(&self, table: &str, where_: Value, data: Value) -> Result<Value> {
         let data = whole_numbers(&data);
@@ -376,7 +376,8 @@ impl Db {
             row.extend(data.as_object().cloned().unwrap_or_default());
             return Ok(Value::Object(row));
         }
-        Ok(self.update_rows(table, &where_, &data).await?.into_iter().next().unwrap_or(Value::Null))
+        let row = self.update_rows(table, &where_, &data).await?.into_iter().next();
+        row.ok_or_else(|| anyhow!("update {table}: no row matches {where_} (Prisma P2025: No record was found for an update.)"))
     }
 
     /// Changes every row `where_` picks; returns how many (dry run: how many it would change).
