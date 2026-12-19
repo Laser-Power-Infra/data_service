@@ -4,7 +4,7 @@
 //!   POST /api/logout                     ends the session
 //!   GET  /api/me                         {email, role, auth}
 //!
-//! DASHBOARD_AUTH=off switches the whole check off (built, not connected yet): every request then counts as a synthetic
+//! DASHBOARD_AUTH=off switches the whole check off: every request then counts as a synthetic
 //! admin, and /api/me says auth: false so the page never shows the sign-in screen.
 //!
 //! The role is read from users on every request, never kept in the session, so a demoted admin loses admin rights

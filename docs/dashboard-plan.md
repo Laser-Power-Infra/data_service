@@ -1,6 +1,6 @@
 # Run dashboard: build plan
 
-Written 2026-12-18. Revised the same day after a review for coverage, security and facts. Steps 1-7 are built (2026-12-19). Sign-in is built but switched off (`DASHBOARD_AUTH=off`) until the dashboard's data is validated.
+Written 2026-12-18. Revised the same day after a review for coverage, security and facts. Steps 1-7 are built (2026-12-19), with sign-in on (`DASHBOARD_AUTH=off` switches it off).
 
 ## What it does
 
@@ -62,7 +62,7 @@ No Node runs in production: since 2026-12-18 every job is a Rust binary, and the
 | First admin | `data_service create-user <email> --admin` reads the password from stdin, so no password sits in an env file. |
 | Cross-site requests | One middleware on `/api` checks every method except GET and HEAD. It passes the request only if `Sec-Fetch-Site` is `same-origin`, or the `Origin` host and port equal the `Host` header. A JSON content type isn't enough on its own: bodiless POSTs and DELETEs would get through, and SameSite treats every port on the LAN host as the same site. No CORS layer is added. |
 | Secrets in logs | Today only the runner key can read logs. On the dashboard every user can, and a job may print a secret, for example a connection string inside an error. So before a log is saved, every value of 8 or more characters from the job's `env_file` is replaced with `***`. The env file is already parsed in `execute()`. NUL bytes are also stripped, because Postgres `text` rejects them. |
-| Runner env | Compose passes the runner only `SCRIPT_LOG_DB`, `RUNNER_API_KEY`, `DASHBOARD_AUTH` (compose defaults it to `off`; any other value, such as `on`, turns sign-in on) and `DASHBOARD_HOSTS` (optional, comma separated), from `.env.production`. It does not use `env_file:`, which would load every variable in that file. `execute()` removes both variables from the job's environment, next to the existing `DRY_*` removals, so no job can see them. |
+| Runner env | Compose passes the runner only `SCRIPT_LOG_DB`, `RUNNER_API_KEY`, `DASHBOARD_AUTH` (compose defaults it to `on`; `off` turns sign-in off) and `DASHBOARD_HOSTS` (optional, comma separated), from `.env.production`. It does not use `env_file:`, which would load every variable in that file. `execute()` removes both variables from the job's environment, next to the existing `DRY_*` removals, so no job can see them. |
 | Who can reach it | The service is published on the office LAN. `RUNNER_API_KEY` becomes required: the runner won't start without it. |
 
 ### Data and display

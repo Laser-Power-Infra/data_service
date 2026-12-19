@@ -30,7 +30,7 @@ docker compose --env-file .env.production up -d --build
   created and updated by `migrations/*.sql` when the runner starts. Only one runner may use a database at a time: a
   second one refuses to start. **Never point a local or test runner at it**; use a throwaway Postgres.
 - `RUNNER_API_KEY`: required. The runner's own routes (`/jobs`, `/runs`, `/compare`) need it in an `x-api-key` header; `/health`, `/` and `/api/*` do not.
-- `DASHBOARD_AUTH`: optional; `off` (the default in `docker-compose.yml` for now) switches the dashboard's sign-in off.
+- `DASHBOARD_AUTH`: optional; sign-in is on unless this is `off`, which switches the dashboard's sign-in off.
   See [Dashboard](#dashboard).
 - `DASHBOARD_HOSTS`: optional, comma separated. While sign-in is off the dashboard answers only at an IP address,
   `localhost` or a name listed here (against DNS rebinding): list the server's name if people open it by name.
@@ -71,14 +71,18 @@ and add users, change roles and reset passwords. The **on/off toggle** replaces 
 `GET /api/health` answers `{"status":"ok","uptime":<seconds>,"timestamp":"..."}` with no key and no sign-in. (`/health`
 stays as it was: the deploy waits on it.)
 
-**Sign-in is built but switched off for now** (`DASHBOARD_AUTH=off`, set by `docker-compose.yml` unless
-`.env.production` says otherwise) until the dashboard's data has been checked. While it is off, **everyone who can open
-the page is an admin**, so keep it to the office network. To switch it on:
+**Sign-in is on** (email and password; users are read-only, admins change things). Nobody can sign in until the first
+admin exists; create it on the server once (it asks for the password; run it again to reset a password or role):
 
 ```
 docker exec -it data-service data_service create-user you@company.com --admin
-# then put DASHBOARD_AUTH=on in D:/data_service/.env.production and, in D:/data_service
-# (pull first: without APP_VERSION compose runs :latest, not the tag the deploy pulled):
+```
+
+`DASHBOARD_AUTH=off` in `D:/data_service/.env.production` switches sign-in off: **everyone who can open the page is then
+an admin**. After changing it, in D:/data_service (pull first: without APP_VERSION compose runs :latest, not the tag the
+deploy pulled):
+
+```
 docker compose --env-file .env.production pull data-service
 docker compose --env-file .env.production up -d data-service
 ```

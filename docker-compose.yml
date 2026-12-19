@@ -13,9 +13,9 @@ services:
       # Only these named variables, never env_file: every job process would inherit the whole file.
       SCRIPT_LOG_DB: ${SCRIPT_LOG_DB:?set it in .env.production}
       RUNNER_API_KEY: ${RUNNER_API_KEY:?set it in .env.production}
-      # Dashboard sign-in is OFF until the dashboard's data is validated: while off, everyone who can open the page is an
-      # admin. Set DASHBOARD_AUTH=on in .env.production (after creating the first admin) to switch sign-in on.
-      DASHBOARD_AUTH: ${DASHBOARD_AUTH:-off}
+      # Dashboard sign-in is ON. DASHBOARD_AUTH=off in .env.production switches it off: everyone who can open the page
+      # is then an admin.
+      DASHBOARD_AUTH: ${DASHBOARD_AUTH:-on}
       # While sign-in is off, the dashboard answers only at an IP address, localhost or these names (comma separated),
       # e.g. the server's name if people open http://<server-name>:8080/.
       DASHBOARD_HOSTS: ${DASHBOARD_HOSTS:-}
