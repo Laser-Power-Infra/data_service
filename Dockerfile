@@ -6,9 +6,10 @@ COPY src ./src
 COPY migrations ./migrations
 COPY jobs ./jobs
 # Every binary of the workspace: the runner (data_service) and one per job (<app>-<job>).
+# Tests run in release mode so they share one compile with the binaries (debug_assert! and overflow checks are off).
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/src/target \
-    cargo test --workspace && cargo build --release --workspace \
+    cargo test --release --workspace && cargo build --release --workspace \
     && mkdir /out && find target/release -maxdepth 1 -type f -executable -exec cp {} /out/ \;
 
 # Every job is a Rust binary now, so the runtime needs no Node. TLS roots are built into the binaries (webpki-roots).
