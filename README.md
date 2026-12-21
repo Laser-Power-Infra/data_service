@@ -183,6 +183,10 @@ The container joins the `infra` network (made by the infrastructure repo), where
 
 Validate on more than one day's data before step 5: a dry run only proves the cases that day's data held.
 
+Armouring, since 2026-12-21: every armouring job has its own `ds-armouring-*` slot in ofelia's `config.ini` and runs
+there in dry mode (migration `0006` turned them all on with Dry run ticked), beside its old trigger, which keeps doing
+the real work. Its step 5 is: untick Dry run on the dashboard and switch off the old trigger the same day.
+
 ### The dry run (every job must have it)
 
 A job is not accepted here without a dry run. On `?dry=1` the runner starts the job with `DRY_RUN=1` and
