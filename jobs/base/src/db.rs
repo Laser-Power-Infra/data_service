@@ -103,7 +103,8 @@ pub struct Db {
 fn keep_open<C: std::future::Future<Output = Result<(), tokio_postgres::Error>> + Send + 'static>(client: tokio_postgres::Client, connection: C) -> tokio_postgres::Client {
     tokio::spawn(async move {
         if let Err(e) = connection.await {
-            eprintln!("database connection lost: {e}");
+            // the cause (reset, timeout, closed by the server) is the error's source, which Display leaves out
+            eprintln!("database connection lost: {e}{}", e.source().map(|s| format!(": {s}")).unwrap_or_default());
         }
     });
     client
@@ -380,6 +381,46 @@ impl Db {
         row.ok_or_else(|| anyhow!("update {table}: no row matches {where_} (Prisma P2025: No record was found for an update.)"))
     }
 
+    /// `update` for many rows of one table, each picked by its own `key` value, in ONE statement instead of a round trip per
+    /// row (a trip costs ~70 ms to a remote database: 19,000 rows took over 20 minutes, and the connection died first).
+    /// `rows`: (key value, data); the caller passes a few hundred at a time. The report holds the lines `update` would make,
+    /// in the same order. A key that matches no row is an error, as in `update`.
+    /// shortcut: the data of every row must have the same columns (the SET list comes from the first): true for rows one
+    /// function builds; group by columns first if rows ever differ.
+    pub async fn update_batch(&self, table: &str, key: &str, rows: Vec<(Value, Value)>) -> Result<u64> {
+        let label = self.label(table);
+        let rows: Vec<(Value, Value)> = rows.into_iter().map(|(k, d)| (k, whole_numbers(&d))).collect();
+        for (k, d) in &rows {
+            plan::record(json!({ "op": "update", "table": label, "where": { key: k }, "data": d }));
+        }
+        if plan::dry() {
+            return Ok(rows.len() as u64);
+        }
+        if rows.is_empty() {
+            return Ok(0);
+        }
+        let meta = self.meta(table);
+        let mut sent = Vec::with_capacity(rows.len());
+        for (k, d) in &rows {
+            let mut row = d.as_object().cloned().ok_or_else(|| anyhow!("update_batch {table}: data must be an object"))?;
+            fill_generated(&mut row, &meta, false);
+            row.insert(key.to_string(), k.clone());
+            sent.push(Value::Object(row));
+        }
+        let cols: Vec<&String> = sent[0].as_object().into_iter().flat_map(|m| m.keys()).filter(|c| *c != key).collect();
+        if cols.is_empty() {
+            bail!("update_batch {table}: no columns to change");
+        }
+        let (t, k) = (self.t(table), ident(key));
+        let set = cols.iter().map(|c| format!("{0} = r.{0}", ident(c))).collect::<Vec<_>>().join(", ");
+        let sql = format!("with u as (update {t} as t set {set} from jsonb_populate_recordset(null::{t}, $1::jsonb) r where t.{k} = r.{k} returning 1) select count(*) from u");
+        let changed = self.query(&sql, &[Value::Array(sent)]).await?[0].get::<_, i64>(0) as u64;
+        if changed != rows.len() as u64 {
+            bail!("update {table}: {changed} of {} rows changed; a key matches no row or comes twice (Prisma P2025: No record was found for an update.)", rows.len());
+        }
+        Ok(changed)
+    }
+
     /// Changes every row `where_` picks; returns how many (dry run: how many it would change).
     pub async fn update_many(&self, table: &str, where_: Value, data: Value) -> Result<u64> {
         let data = whole_numbers(&data);
@@ -588,6 +629,24 @@ mod tests {
     async fn a_closed_port_fails_as_a_connection_error_and_channel_binding_is_ignored() {
         let e = Db::connect("postgres://u:p@127.0.0.1:1/x?sslmode=require&channel_binding=require", "{}").await.err().expect("nothing listens on port 1");
         assert!(format!("{e:#}").contains("error connecting to server"), "{e:#}");
+    }
+
+    // Against a real Postgres: runs only when TEST_DATABASE_URL names a throwaway one (it makes and drops a table).
+    #[tokio::test]
+    async fn update_batch_changes_each_row_by_its_key() {
+        let Ok(url) = std::env::var("TEST_DATABASE_URL") else { return };
+        let db = Db::connect(&url, "{}").await.unwrap();
+        db.exec("drop table if exists ub_test", &[]).await.unwrap();
+        db.exec("create table ub_test (id bigint primary key, name text, n int)", &[]).await.unwrap();
+        db.exec("insert into ub_test values (1, 'a', 1), (2, 'b', 2), (3, 'c', 3)", &[]).await.unwrap();
+        let rows = vec![(json!(1), json!({ "name": "x", "n": 10.0 })), (json!(3), json!({ "name": null, "n": 30 }))];
+        assert_eq!(db.update_batch("ub_test", "id", rows).await.unwrap(), 2);
+        let got = db.rows("select id, name, n from ub_test order by id", &[]).await.unwrap();
+        assert_eq!(got, vec![json!({ "id": 1, "name": "x", "n": 10 }), json!({ "id": 2, "name": "b", "n": 2 }), json!({ "id": 3, "name": null, "n": 30 })]);
+        let e = db.update_batch("ub_test", "id", vec![(json!(2), json!({ "n": 20 })), (json!(99), json!({ "n": 99 }))]).await.unwrap_err();
+        assert!(e.to_string().contains("1 of 2 rows changed"), "{e}");
+        assert_eq!(db.update_batch("ub_test", "id", vec![]).await.unwrap(), 0);
+        db.exec("drop table ub_test", &[]).await.unwrap();
     }
 
     #[test]

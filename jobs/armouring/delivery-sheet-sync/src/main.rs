@@ -241,15 +241,22 @@ async fn job() -> Result<bool> {
 
     let now = js::now_iso();
     let updates: Vec<(i64, &SheetRow)> = matched.iter().filter_map(|(s, id)| Some(((*id)?, *s))).collect();
-    for (i, (id, s)) in updates.iter().enumerate() {
-        if i % 2000 == 0 {
-            say!(format!("  updated {i} / {}", updates.len()));
+    // 500 rows a statement: one round trip per row took over 20 minutes to the remote database, and the connection died first.
+    for (n, chunk) in updates.chunks(500).enumerate() {
+        if n % 4 == 0 {
+            say!(format!("  updated {} / {}", n * 500, updates.len()));
         }
-        let mut data = s.base.clone();
-        data.extend(s.extra.clone());
-        data.insert("transporter_id".into(), s.transporter.as_ref().and_then(|t| tid.get(t)).cloned().unwrap_or(Value::Null));
-        data.insert("synced_at".into(), json!(now));
-        db.update("deliveries", json!({ "id": id }), Value::Object(data)).await?;
+        let rows = chunk
+            .iter()
+            .map(|(id, s)| {
+                let mut data = s.base.clone();
+                data.extend(s.extra.clone());
+                data.insert("transporter_id".into(), s.transporter.as_ref().and_then(|t| tid.get(t)).cloned().unwrap_or(Value::Null));
+                data.insert("synced_at".into(), json!(now));
+                (json!(id), Value::Object(data))
+            })
+            .collect();
+        db.update_batch("deliveries", "id", rows).await?;
     }
 
     // Transporters no delivery points to any more are removed.
