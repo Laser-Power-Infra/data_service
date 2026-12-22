@@ -196,7 +196,7 @@
     "cmd": [
       "armouring-delivery-sheet-sync"
     ],
-    "timeout_secs": 900,
+    "timeout_secs": 3600,
     "env_file": "/secrets/armouring/armouring.env"
   },
   {
