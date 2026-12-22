@@ -82,6 +82,21 @@ fn field(r: &J, name: &str) -> String {
     r.as_obj().map(|o| o.tpl(name)).unwrap_or_else(|| "undefined".into())
 }
 
+/// costing_run is also unique on (docket_no, revision), and both databases make runs of their own. A source run whose docket
+/// and revision are here under another id, or whose id is here for another run, would break that key (23505) or hang its
+/// costings on the wrong run: its id comes back, so it stays out with its costings, and ours wins.
+/// Differs from lib/tender/sync/laser-db.ts, which adds it and fails the whole merge. `ours`: (id, "docket|revision").
+fn clashing_runs(ours: &[(String, String)], source: &[J]) -> HashSet<String> {
+    let by_id: HashMap<&str, &str> = ours.iter().map(|(i, k)| (i.as_str(), k.as_str())).collect();
+    let by_key: HashMap<&str, &str> = ours.iter().map(|(i, k)| (k.as_str(), i.as_str())).collect();
+    source
+        .iter()
+        .map(|r| (field(r, "id"), format!("{}|{}", field(r, "docket_no"), field(r, "revision"))))
+        .filter(|(id, key)| by_key.get(key.as_str()).is_some_and(|o| *o != id.as_str()) || by_id.get(id.as_str()).is_some_and(|o| *o != key.as_str()))
+        .map(|(id, _)| id)
+        .collect()
+}
+
 /// The old function's own steps, in its order. `src_url`: laser-tender's database (read only), connected only after the
 /// tender_copy_disabled check, as postgres.js did on its first query. `db`: ours. `dry_run`: everything is done and counted,
 /// then rolled back.
@@ -167,13 +182,19 @@ async fn merge(src_url: &str, db: &Db, dry_run: bool, started: &str, counts: &mu
             let id = field(r, "item_id");
             theirs.get(&id) == ours.get(&id)
         };
-        let costings: Vec<J> = source["item_costing"].iter().filter(same_item).cloned().collect();
+        let our_runs: Vec<(String, String)> = db.rows("SELECT id::text AS id, docket_no || '|' || revision AS k FROM costing_run", &[]).await?.iter().map(|r| (js::text(&r["id"]), js::text(&r["k"]))).collect();
+        let clash = clashing_runs(&our_runs, &source["costing_run"]);
+        if !clash.is_empty() {
+            counts.set("costingRunClashes", clash.len());
+        }
+        let costings: Vec<J> = source["item_costing"].iter().filter(same_item).filter(|r| !clash.contains(&field(r, "run_id"))).cloned().collect();
         counts.set("itemCostingSkipped", source["item_costing"].len() - costings.len());
         // a raw-material line comes only with its costing: the one brought now, or one already here
         let mut parents: HashSet<String> = costings.iter().map(|r| field(r, "id")).collect();
         parents.extend(db.rows("SELECT id::text AS id FROM item_costing", &[]).await?.iter().map(|r| js::text(&r["id"])));
         for (table, key) in ADD {
             let rows: Vec<J> = match table {
+                "costing_run" => source[table].iter().filter(|r| !clash.contains(&field(r, "id"))).cloned().collect(),
                 "item_costing" => costings.clone(),
                 "rm_detail" => source["rm_detail"].iter().filter(|r| parents.contains(&field(r, "item_costing_id"))).cloned().collect(),
                 _ => source[table].clone(),
@@ -242,5 +263,19 @@ pub async fn sync_laser_db(src_url: &str, db: &Db, dry_run: bool) -> Obj {
             }
             obj! { "success" => false, "error" => error, "counts" => counts }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_run_clashing_with_ours_stays_out() {
+        let ours = [("40".to_string(), "D1|1".to_string()), ("5".to_string(), "D2|1".to_string())];
+        let run = |id: u32, docket: &str, revision: u32| J::parse(&format!(r#"{{"id":{id},"docket_no":"{docket}","revision":{revision}}}"#)).unwrap();
+        // the same run on both sides, the same docket and revision under another id, another run under the same id, a new run
+        let source = [run(40, "D1", 1), run(12, "D1", 1), run(5, "D3", 1), run(6, "D2", 2)];
+        assert_eq!(clashing_runs(&ours, &source), HashSet::from(["12".to_string(), "5".to_string()]));
     }
 }
