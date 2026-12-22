@@ -7,6 +7,8 @@ export interface Me { email: string; role: Role; auth: boolean }
 export interface LastRun {
   id: number;
   status: RunStatus;
+  /** Whether that run was a dry run: not always the script's own mode, right after Dry run is ticked or unticked. */
+  dry: boolean;
   started_at: string;
   finished_at: string | null;
   duration_ms: number | null;

@@ -245,6 +245,7 @@ function ScriptRow({ script: s, projects, isAdmin, act, busy, onChange, onOpenLo
           ) : (
             <span className="card" style={{ background: st.color }} title={st.title}>{st.label}</span>
           )}
+          {s.last_run && s.last_run.dry !== s.dry && <span className="badge" title="This run is from before the Dry run setting changed">{s.last_run.dry ? "dry run" : "real run"}</span>}
           {s.running && <span className="badge">running</span>}
         </td>
         <td>

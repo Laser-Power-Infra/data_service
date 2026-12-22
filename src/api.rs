@@ -60,14 +60,18 @@ fn refused(e: &sqlx::Error, code: &str) -> bool {
 // ---- reading
 
 /// Every project with its scripts and each one's latest finished run in the script's mode (a dry script shows its latest
-/// dry run, any other its latest real run): the whole page in one query.
+/// dry run, any other its latest real run, so a dry check never hides a real run): the whole page in one query. A script
+/// with none in its mode yet (Dry run just ticked or unticked) shows its latest run of the other mode instead, so the
+/// toggle never empties the card; the run's own `dry` tells the page which it is.
 pub async fn projects(State(app): State<Shared>, _: CurrentUser) -> Res {
     let sql = format!(
         "SELECT p.id AS project_id, p.name, s.id AS script_id, s.job, s.enabled, s.dry, \
-                r.id AS run_id, r.status, {} AS started_at, {} AS finished_at, r.duration_ms, r.exit_code \
+                r.id AS run_id, r.status, r.dry AS run_dry, {} AS started_at, {} AS finished_at, r.duration_ms, r.exit_code \
          FROM projects p \
          LEFT JOIN scripts s ON s.project_id = p.id \
-         LEFT JOIN LATERAL (SELECT * FROM runs WHERE runs.job = s.job AND runs.dry = s.dry AND runs.status <> 'running' ORDER BY runs.id DESC LIMIT 1) r ON true \
+         LEFT JOIN runs r ON r.id = COALESCE( \
+             (SELECT runs.id FROM runs WHERE runs.job = s.job AND runs.dry = s.dry AND runs.status <> 'running' ORDER BY runs.id DESC LIMIT 1), \
+             (SELECT runs.id FROM runs WHERE runs.job = s.job AND runs.status <> 'running' ORDER BY runs.id DESC LIMIT 1)) \
          ORDER BY p.name, s.job",
         ts("r.started_at"),
         ts("r.finished_at")
@@ -87,6 +91,7 @@ pub async fn projects(State(app): State<Shared>, _: CurrentUser) -> Res {
                 Some(id) => json!({
                     "id": id,
                     "status": r.try_get::<String, _>("status")?,
+                    "dry": r.try_get::<bool, _>("run_dry")?,
                     "started_at": r.try_get::<Option<String>, _>("started_at")?,
                     "finished_at": r.try_get::<Option<String>, _>("finished_at")?,
                     "duration_ms": r.try_get::<Option<i64>, _>("duration_ms")?,
@@ -616,6 +621,12 @@ mod tests {
         }
         let (_, listed) = send(&router, &u, "GET", "/api/projects", None).await;
         assert_eq!((find(&listed, s2)["dry"].as_bool(), find(&listed, s2)["last_run"]["id"].as_i64()), (Some(true), Some(dry_id)), "a dry script shows its dry run");
+        // Unticking Dry run must not empty the card: with no real run yet it shows the latest dry run, flagged as one.
+        assert_eq!(patch(s2, json!({ "dry": false })).await.0, StatusCode::OK);
+        let (_, listed) = send(&router, &u, "GET", "/api/projects", None).await;
+        let card = find(&listed, s2);
+        assert_eq!((card["dry"].as_bool(), card["last_run"]["id"].as_i64(), card["last_run"]["dry"].as_bool()), (Some(false), Some(dry_id), Some(true)), "history survives the toggle");
+        assert_eq!(patch(s2, json!({ "dry": true })).await.0, StatusCode::OK);
 
         // Scripts are never deleted: there is no such route, so a project with scripts stays. An empty one can go.
         assert_eq!(send(&router, &a, "DELETE", &format!("/api/scripts/{s1}"), None).await.0, StatusCode::METHOD_NOT_ALLOWED);
