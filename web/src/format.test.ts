@@ -18,6 +18,7 @@ describe("format", () => {
     expect(statusInfo("success")).toMatchObject({ label: "Pass", color: "#1a7f37" });
     expect(statusInfo("failed")).toMatchObject({ label: "Fail", color: "#cf222e", title: "Failed" });
     expect(statusInfo("timeout")).toMatchObject({ label: "Fail", color: "#cf222e", title: "Timed out" });
+    expect(statusInfo("running")).toMatchObject({ label: "Running", color: "#0969da" });
     expect(statusInfo(null)).toMatchObject({ label: "Never run", color: "#6e7781" });
   });
 });

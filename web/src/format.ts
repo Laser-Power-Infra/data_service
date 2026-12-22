@@ -30,8 +30,9 @@ export interface StatusInfo { label: string; color: string; title: string }
 export const GREEN = "#1a7f37";
 export const RED = "#cf222e";
 export const GREY = "#6e7781";
+export const BLUE = "#0969da";
 
-/** The status card of a script's latest finished run in its mode: a dry run for a script in dry mode (null = never run). */
+/** The status card of a script's latest finished run in its mode: a dry run for a script in dry mode (null = never run), or Running while a run is going. */
 export function statusInfo(status: RunStatus | null): StatusInfo {
   switch (status) {
     case "success":
@@ -40,6 +41,8 @@ export function statusInfo(status: RunStatus | null): StatusInfo {
       return { label: "Fail", color: RED, title: "Failed" };
     case "timeout":
       return { label: "Fail", color: RED, title: "Timed out" };
+    case "running":
+      return { label: "Running", color: BLUE, title: "Running now" };
     default:
       return { label: "Never run", color: GREY, title: "No finished run yet" };
   }

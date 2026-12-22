@@ -219,7 +219,8 @@ function ScriptRow({ script: s, projects, isAdmin, act, busy, onChange, onOpenLo
   const [projectId, setProjectId] = useState<number | null>(null);
   // The edit form's own error, shown beside it.
   const edit = useAction(onChange);
-  const st = statusInfo(s.last_run?.status ?? null);
+  // Running comes from the runner's memory, not the run log; the card goes back to Pass or Fail when the run ends.
+  const st = statusInfo(s.running ? "running" : s.last_run?.status ?? null);
   const colSpan = isAdmin ? 5 : 4;
 
   const startEdit = () => {
@@ -239,14 +240,13 @@ function ScriptRow({ script: s, projects, isAdmin, act, busy, onChange, onOpenLo
         <td>{formatIST(s.last_run?.started_at)}</td>
         <td>
           {s.last_run ? (
-            <button className="card" style={{ background: st.color }} title={st.title} aria-label={`${st.label}: open the log of ${s.job}`} onClick={() => onOpenLog(s.last_run!.id, s)}>
+            <button className="card" style={{ background: st.color }} title={st.title} aria-label={`${st.label}: open the last finished log of ${s.job}`} onClick={() => onOpenLog(s.last_run!.id, s)}>
               {st.label}
             </button>
           ) : (
             <span className="card" style={{ background: st.color }} title={st.title}>{st.label}</span>
           )}
-          {s.last_run && s.last_run.dry !== s.dry && <span className="badge" title="This run is from before the Dry run setting changed">{s.last_run.dry ? "dry run" : "real run"}</span>}
-          {s.running && <span className="badge">running</span>}
+          {!s.running && s.last_run && s.last_run.dry !== s.dry && <span className="badge" title="This run is from before the Dry run setting changed">{s.last_run.dry ? "dry run" : "real run"}</span>}
         </td>
         <td>
           {isAdmin ? (

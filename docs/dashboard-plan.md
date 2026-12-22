@@ -74,7 +74,7 @@ No Node runs in production: since 2026-12-18 every job is a Rust binary, and the
 | Starting a run | Both `POST /jobs/{name}/run` (after the key check) and the dashboard's run-now (for admins) call one `start_run`. Inside it, the insert (`INSERT … RETURNING id`) and `execute()` run together in one `tokio::spawn`, and the id comes back over a oneshot. A request dropped part-way, for example a closed tab, can then never leave the job locked as "already running". |
 | Time slot | Stored in `scripts.schedule` in ofelia's own syntax. It is display-only for now. A short hand-written check (`schedule.rs`, unit-tested) accepts exactly three forms: 6 fields with seconds, each of `[0-9*,/-]` and day of week 0–6; `@yearly`, `@monthly`, `@weekly`, `@daily`, `@midnight` or `@hourly`; or `@every <Go duration>` such as `1h30m`. Nothing else is accepted, including no newlines and nothing over 64 characters, so the value is already safe to write into ofelia's config later. The Rust `cron` crate doesn't fit: it rejects `@every` and numbers days of the week differently. |
 | Times | Stored as `timestamptz`. The API returns them as `…Z` strings in the same format as today. The browser shows them with `new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'medium', hourCycle: 'h23' })`, which gives "18 Dec 2026, 16:45:12". Slots are shown with "IST", because ofelia will run with that timezone. |
-| Status card | Based on the latest **finished, real** run: green **Pass** for `success`; red **Fail** for `failed` or `timeout`, with the log saying which. Grey **Never run** if there is none. A small "running" badge beside the card shows a run in progress. Using the finished run means a click always opens a log that exists, because a log is written only when the run ends. Dry runs never count. |
+| Status card | Based on the latest **finished, real** run: green **Pass** for `success`; red **Fail** for `failed` or `timeout`, with the log saying which. Grey **Never run** if there is none. While the script runs, the card itself is blue **Running** (from the runner's memory, not the run log). A click opens the last finished run, so the log always exists, because a log is written only when the run ends. Dry runs never count. |
 | Frontend | Vite + React + TypeScript in `web/`. It uses plain `fetch` and plain CSS, with no UI kit and no router; screens are switched by state. It re-fetches `/api/projects` every 15 s while the tab is visible. `shortcut: polling, not push; switch to SSE if 15 s feels stale.` |
 
 ## Database
@@ -169,7 +169,7 @@ Every `/api` route needs a session, except `POST /api/login` and `GET /api/healt
    - **Script**
    - **Time slot:** "07:45, 11:45, 16:45 IST" for a daily-times spec, otherwise the spec as written, or "—" if there is none
    - **Last run (IST)**
-   - **Status card**, plus the running badge
+   - **Status card**, which shows Running while the script runs
 
    Admins also see "Run now", "Edit" and "Delete" on each script, and "Add script", "Rename" and "Delete" on each project. There is also an "Add project" button.
 3. **Log drawer:** opens from a status card. It shows status, exit code, start and end in IST, duration and trigger, then the log in monospace, scrolled to the end. Admins also get "Delete this script's history".

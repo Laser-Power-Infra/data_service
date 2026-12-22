@@ -70,7 +70,7 @@ export default function LogDrawer({ runId, scriptId, job, isAdmin, onClose, onHi
     });
   };
 
-  const st = run ? statusInfo(run.status === "running" ? null : run.status) : null;
+  const st = run ? statusInfo(run.status) : null;
 
   return (
     <div
@@ -89,7 +89,7 @@ export default function LogDrawer({ runId, scriptId, job, isAdmin, onClose, onHi
           <>
             <dl className="facts">
               <dt>Status</dt>
-              <dd><span className="card" style={{ background: st.color }} title={st.title}>{run.status === "running" ? "Running" : st.label}</span> {run.status}</dd>
+              <dd><span className="card" style={{ background: st.color }} title={st.title}>{st.label}</span> {run.status}</dd>
               <dt>Exit code</dt><dd>{run.exit_code ?? "—"}</dd>
               <dt>Started</dt><dd>{formatIST(run.started_at)} IST</dd>
               <dt>Finished</dt><dd>{run.finished_at ? `${formatIST(run.finished_at)} IST` : "—"}</dd>
