@@ -1,16 +1,13 @@
-//! Where the job's data comes from: Google Sheets, the SFG Data API, the Tender Executive Dashboard and Gmail.
+//! Where the job's data comes from: Google Sheets, the SFG Data API and Gmail.
 //! `Live` reads the real ones; the example `fixture_run` serves the same calls from a file, so the job's own code can be
 //! run with no secrets. Rewritten from lib/sheets/client.ts (batchGet), lib/dhulagori/source.ts (readTable),
-//! lib/flow/sources/tender-dashboard.ts (getJson) and lib/mail/gmail.ts (listMailIds, readMail).
+//! and lib/mail/gmail.ts (listMailIds, readMail).
 
 use anyhow::{anyhow, bail, Result};
 use armouring_common::sfg;
 use job_base::{google::Google, Value};
-use std::time::Duration;
 use tokio::sync::OnceCell;
 
-/// The Tender Executive Dashboard on the office LAN (read only, plain GETs).
-pub const TENDER_DASHBOARD: &str = "http://192.168.1.190:3126";
 const GMAIL_READ: &str = "https://www.googleapis.com/auth/gmail.readonly";
 
 // Only this crate's two feeds implement it, so a caller outside cannot depend on the futures being Send.
@@ -20,8 +17,6 @@ pub trait Feeds {
     async fn sheet(&self, id: &str, ranges: &[String]) -> Result<Vec<Vec<Vec<Value>>>>;
     /// Every row of one SFG Data API table, with only the columns named in `cols` (the others are never kept).
     async fn table(&self, name: &str, cols: &[&str]) -> Result<Vec<Value>>;
-    /// A GET on the dashboard, as JSON.
-    async fn dashboard(&self, path: &str) -> Result<Value>;
     /// One page of Gmail's message list: the ids and the next page's token.
     async fn mail_page(&self, mailbox: &str, q: &str, max_results: usize, page: Option<&str>) -> Result<(Vec<String>, Option<String>)>;
     /// One message, format=full.
@@ -123,14 +118,6 @@ impl Feeds for Live {
             }
         }
         Ok(out)
-    }
-
-    async fn dashboard(&self, path: &str) -> Result<Value> {
-        let res = job_base::http().get(format!("{TENDER_DASHBOARD}{path}")).timeout(Duration::from_secs(120)).send().await.map_err(|e| fetch_error(e.is_timeout(), e.is_body() || e.is_decode()))?;
-        if !res.status().is_success() {
-            bail!("Tender dashboard {path}: HTTP {}", res.status().as_u16());
-        }
-        read_json!(res)
     }
 
     async fn mail_page(&self, mailbox: &str, q: &str, max_results: usize, page: Option<&str>) -> Result<(Vec<String>, Option<String>)> {

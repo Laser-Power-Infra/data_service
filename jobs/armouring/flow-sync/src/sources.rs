@@ -124,16 +124,6 @@ pub async fn read<F: Feeds>(db: &Db, feeds: &F, source: &str) -> Result<Got> {
         "erpTenders" => full(parse_tender_dump(&sheet_tab(feeds, ERP_DUMP_SHEET, TENDER_TAB, 20).await?)?),
         "erpQuotations" => full(parse_quotation_dump(&sheet_tab(feeds, ERP_DUMP_SHEET, QUOTATION_TAB, 26).await?)?),
         "erpContracts" => full(parse_contract_dump(&sheet_tab(feeds, ERP_DUMP_SHEET, CONTRACT_TAB, 36).await?)?),
-        "tenderDashboard" => {
-            let list = feeds.dashboard("/api/executive-tenders").await?;
-            let Value::Array(list) = list else { bail!("Tender dashboard /api/executive-tenders: not a list") };
-            // the EMD register is optional: a failed read of it is an empty one
-            let emd = match feeds.dashboard("/api/emd").await {
-                Ok(j) if truthy(&j["success"]) => j["data"].as_array().and_then(|d| parse_emd(d).ok()).unwrap_or_default(),
-                _ => Vec::new(),
-            };
-            full(tender_dashboard_rows(&parse_executive_tenders(&list)?, &emd))
-        }
         "enquiries" => enquiries(db, feeds).await?,
         "mailTrail" => {
             let mapping = feeds.sheet(MAIL_MAPPING_SHEET, &[format!("'{MAIL_MAPPING_TAB}'!A1:Z")]).await?.into_iter().next().unwrap_or_default();

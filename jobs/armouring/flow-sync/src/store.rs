@@ -2,7 +2,7 @@
 //! source stops giving kept with gone_at. Rewritten from armouring-dashboard lib/flow/store.ts (`storeSource`).
 //! Rows keep the old code's camelCase field names until they are written; `snake` turns them into column names.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 
 use anyhow::{bail, Result};
 use job_base::{js, json, Db, Value};
@@ -10,11 +10,10 @@ use job_base::{js, json, Db, Value};
 use crate::parse::{js_string, rx, truthy, Keyed, Row};
 
 /// The sources, in the order the script runs them, with the labels of STORE_SOURCES.
-pub const SOURCES: [(&str, &str); 10] = [
+pub const SOURCES: [(&str, &str); 9] = [
     ("erpTenders", "ERP tenders (TENDER DUMP)"),
     ("erpQuotations", "ERP quotation lines (QTN DUMP)"),
     ("erpContracts", "ERP contract lines (CONT DUMP + OPEN_CONTRACT)"),
-    ("tenderDashboard", "Tender Executive Dashboard"),
     ("enquiries", "Enquiries (terminal / enquiry mails)"),
     ("mailTrail", "Mail trail per order (Mail Documents mapping)"),
     ("contractPlans", "Planned RM cost per contract item (Power BI CONT EX 2)"),
@@ -26,6 +25,7 @@ pub const SOURCES: [(&str, &str); 10] = [
 const MAIL_KEY_TYPES: [&str; 10] = ["contract", "mc", "prod_order", "quotation", "docket", "tender", "offer", "di", "party_order", "party"];
 
 const TENDER_ERP: [&str; 10] = ["tenderRefNo", "vrDate", "utility", "customer", "description", "tenderType", "dueDate", "bidSubmitted", "minQtnLakh", "maxQtnLakh"];
+/// Filled by the Tender Executive Dashboard until it was retired (Dec 2026); its rows and these columns stay as it left them.
 const TENDER_DASH: [&str; 18] = [
     "aiRelevance", "approvals", "assignedTo", "participation", "participationReason", "result", "emd", "won", "docketNo", "contractNo", "loiPoNo", "ourValue", "diffPct", "location", "value", "deadline", "nextAction", "extra",
 ];
@@ -91,7 +91,6 @@ pub fn spec(source: &str) -> Spec {
     let tender_columns = cat(&[&["tenderVrno"], &TENDER_ERP, &TENDER_DASH, &["inErp", "inDashboard"], &BOOK]);
     match source {
         "erpTenders" => Spec { json: TENDER_JSON.to_vec(), marks: obj(json!({ "inErp": true })), columns: tender_columns, ..table("flow_tenders", &["tenderVrno"], &TENDER_ERP, Owns::InErp) },
-        "tenderDashboard" => Spec { json: TENDER_JSON.to_vec(), marks: obj(json!({ "inDashboard": true })), columns: tender_columns, ..table("flow_tenders", &["tenderVrno"], &TENDER_DASH, Owns::Never) },
         // Rows made from enquiry mails come in a few at a time: only the full enquiry list marks its own rows gone.
         "enquiries" => table("flow_enquiries", &["docketNo"], &ENQUIRY_FIELDS, Owns::NotMail),
         "erpQuotations" => table(
@@ -239,21 +238,10 @@ fn key_of(spec: &Spec, r: &Row) -> String {
 
 /// Rows as the table takes them, each with its key: keys checked, mail rows normalised; rows without a key are skipped.
 /// The read rows are consumed: their values are moved, not cloned, and each raw row is dropped as soon as it is used.
-pub fn prepare(source: &str, spec: &Spec, rows: Vec<Row>, existing: &[Row]) -> (Vec<(String, Row)>, usize) {
+pub fn prepare(source: &str, spec: &Spec, rows: Vec<Row>) -> (Vec<(String, Row)>, usize) {
     let mut out: Keyed<Row> = Keyed::default();
     let mut skipped = 0;
-    let dashboard = source == "tenderDashboard";
-    let mut by_ref: HashMap<String, &Row> = HashMap::new();
-    let mut vrnos: HashSet<String> = HashSet::new();
-    if dashboard {
-        for r in existing {
-            if r.get("tenderRefNo").is_some_and(truthy) && r.get("inErp").is_some_and(truthy) {
-                by_ref.insert(doc_no(text_of(r, "tenderRefNo").unwrap_or("")), r);
-            }
-        }
-        vrnos = existing.iter().map(|r| r.get("tenderVrno").map(js_string).unwrap_or_default()).collect();
-    }
-    let take: Vec<&str> = spec.keys.iter().chain(&spec.fields).chain(if dashboard { TENDER_ERP.iter() } else { [].iter() }).copied().collect();
+    let take: Vec<&str> = spec.keys.iter().chain(&spec.fields).copied().collect();
     for mut raw in rows {
         if source == "mailTrail" {
             let key_type = text_of(&raw, "keyType").unwrap_or("");
@@ -266,39 +254,7 @@ pub fn prepare(source: &str, spec: &Spec, rows: Vec<Row>, existing: &[Row]) -> (
             raw.insert("sender".into(), sender);
             raw.insert("mailKey".into(), json!(mail_key));
         }
-        if dashboard {
-            // Matched to the ERP tender by VRNO, else by tender ref. no.; a tender not in the ERP yet is kept under REF:<ref no.>.
-            let vrno = text_of(&raw, "tenderVrno").map(js::trim).unwrap_or("");
-            let ref_no = text_of(&raw, "tenderRefNo").unwrap_or("");
-            let reference = doc_no(ref_no);
-            let key = if !vrno.is_empty() && vrnos.contains(vrno) {
-                Some(vrno.to_string())
-            } else if let Some(e) = Some(&reference).filter(|x| !x.is_empty()).and_then(|x| by_ref.get(x)) {
-                Some(e.get("tenderVrno").map(js_string).unwrap_or_default())
-            } else if !vrno.is_empty() {
-                Some(vrno.to_string())
-            } else if !reference.is_empty() {
-                Some(format!("REF:{}", js::trim(ref_no)))
-            } else {
-                None
-            };
-            let Some(key) = key else {
-                skipped += 1;
-                continue;
-            };
-            let mut r: Row = TENDER_DASH.iter().filter_map(|f| raw.remove(*f).map(|v| (f.to_string(), v))).collect();
-            r.insert("tenderVrno".into(), json!(key));
-            // A tender only the dashboard knows also takes the dashboard's ERP-like fields.
-            if !vrnos.contains(&key) {
-                for f in TENDER_ERP {
-                    if let Some(v) = raw.remove(f) {
-                        r.insert(f.to_string(), v);
-                    }
-                }
-            }
-            raw = r;
-        }
-        // Only the key and the fields this source owns are written (an ERP tender row never blanks the dashboard's fields).
+        // Only the key and the fields this source owns are written (an ERP tender row never blanks the old dashboard's fields).
         let r: Row = take.iter().filter_map(|f| raw.remove(*f).map(|v| (f.to_string(), v))).collect();
         drop(raw);
         if spec.keys.iter().any(|k| matches!(r.get(*k), None | Some(Value::Null)) || r.get(*k) == Some(&json!(""))) {
@@ -447,7 +403,7 @@ async fn apply(db: &Db, source: &str, spec: &Spec, read: Vec<Row>, partial: bool
     let now = js::now_iso();
     let existing = read_existing(db, spec).await?;
     let n_read = read.len();
-    let (rows, skipped) = prepare(source, spec, read, &existing);
+    let (rows, skipped) = prepare(source, spec, read);
     if rows.is_empty() {
         bail!("None of the {n_read} rows had a usable key; kept the last copy");
     }

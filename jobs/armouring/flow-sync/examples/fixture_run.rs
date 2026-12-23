@@ -1,7 +1,7 @@
-//! Test only: runs the whole job against the database in DATABASE_URL with its four outside sources (Google Sheets,
-//! the SFG Data API, the tender dashboard, Gmail) served from a JSON file, so it can be compared with the old script
+//! Test only: runs the whole job against the database in DATABASE_URL with its three outside sources (Google Sheets,
+//! the SFG Data API, Gmail) served from a JSON file, so it can be compared with the old script
 //! with no secrets. The file: { "<sfg table>": [rows], "sheets": { id: { tab: [[cells]] } },
-//! "dashboard": { "/api/...": json }, "gmail": { "ids": [..], "messages": { id: message } } }.
+//! "gmail": { "ids": [..], "messages": { id: message } } }.
 //! `fixture_run <file> [source ...]`
 
 use anyhow::{anyhow, Result};
@@ -27,13 +27,6 @@ impl Feeds for Fixtures {
 
     async fn table(&self, name: &str, _cols: &[&str]) -> Result<Vec<Value>> {
         self.0[name].as_array().cloned().ok_or_else(|| anyhow!("{name}: HTTP 404"))
-    }
-
-    async fn dashboard(&self, path: &str) -> Result<Value> {
-        match self.0["dashboard"].get(path) {
-            Some(body) => Ok(body.clone()),
-            None => Err(anyhow!("Tender dashboard {path}: HTTP 404")),
-        }
     }
 
     async fn mail_page(&self, _: &str, q: &str, max_results: usize, _: Option<&str>) -> Result<(Vec<String>, Option<String>)> {

@@ -76,25 +76,6 @@ fn small_cell_readers_follow_javascript() {
     }
 }
 
-/// Every text the old istDay was run on, including the ones it threw on ("Invalid time value").
-#[test]
-fn indian_calendar_day_of_a_timestamp() {
-    let cases = GOLDEN["scalars"]["istDay"].as_array().unwrap();
-    assert!(cases.len() > 150);
-    let mut threw = 0;
-    for c in cases {
-        match (&c[1]["ok"], parse::ist_day(&c[0])) {
-            (want, Ok(got)) if c[1].get("ok").is_some() => same(parse::s(got), want, &format!("istDay({})", c[0])),
-            (_, Err(e)) if c[1].get("err").is_some() => {
-                threw += 1;
-                assert_eq!(e.to_string(), c[1]["err"].as_str().unwrap(), "istDay({})", c[0]);
-            }
-            (_, got) => panic!("istDay({}): the old code gave {}, this gave {got:?}", c[0], c[1]),
-        }
-    }
-    assert!(threw > 0, "the probes must include a time the old code threw on");
-}
-
 #[test]
 fn a_list_is_a_number_as_javascript_reads_it() {
     for (v, want) in [(json!([]), 0.0), (json!([7]), 7.0), (json!(["8"]), 8.0), (json!([null]), 0.0), (json!(null), 0.0)] {
@@ -215,16 +196,6 @@ fn staff_and_costs() {
 }
 
 #[test]
-fn tender_dashboard_rows() {
-    let p = &GOLDEN["P"];
-    let exec = parse::parse_executive_tenders(FIXTURES["dashboard"]["/api/executive-tenders"].as_array().unwrap()).unwrap();
-    same(rows(exec.clone()), ok(&p["executive"], "executive"), "executive tenders");
-    same(rows(parse::parse_emd(FIXTURES["dashboard"]["/api/emd"]["data"].as_array().unwrap()).unwrap()), ok(&p["emd"], "emd"), "emd register");
-    let patches: Vec<Row> = exec.iter().map(parse::executive_to_tender_patch).collect();
-    same(rows(patches), ok(&p["executivePatch"], "executivePatch"), "executive patch");
-}
-
-#[test]
 fn enquiry_rows_from_the_database() {
     let p = &GOLDEN["P"];
     let got: Vec<Row> = p["enquiryIn"].as_array().unwrap().iter().map(parse::to_enquiry_row).collect();
@@ -273,7 +244,7 @@ fn prepare_moves_rows_and_keeps_keys_last_wins_and_skips() {
         row(json!({ "staffCode": null, "name": "nokey" })),
         row(json!({ "staffCode": "A1", "name": "new", "department": "D" })),
     ];
-    let (out, skipped) = store::prepare("staff", &store::spec("staff"), staff, &[]);
+    let (out, skipped) = store::prepare("staff", &store::spec("staff"), staff);
     assert_eq!(skipped, 1);
     assert_eq!(out.iter().map(|(k, _)| k.as_str()).collect::<Vec<_>>(), ["A1", "B2"]);
     assert_eq!(Value::Object(out[0].1.clone()), json!({ "staffCode": "A1", "name": "new", "department": "D" }));
@@ -283,18 +254,9 @@ fn prepare_moves_rows_and_keeps_keys_last_wins_and_skips() {
         row(json!({ "orderKey": "", "keyType": "contract" })),
         row(json!({ "orderKey": "Z", "keyType": "nope" })),
     ];
-    let (out, skipped) = store::prepare("mailTrail", &store::spec("mailTrail"), mail, &[]);
+    let (out, skipped) = store::prepare("mailTrail", &store::spec("mailTrail"), mail);
     assert_eq!(skipped, 2);
     assert_eq!(out[0].0, "contract|AB1|L");
     assert_eq!(out[0].1["orderKey"], json!("AB1"));
     assert_eq!(out[0].1["sender"], json!("external"));
-    // tender dashboard: matched to an existing ERP tender by ref no.; one the ERP lacks is kept under REF:
-    let existing = vec![row(json!({ "tenderVrno": "V1", "tenderRefNo": "R-1", "inErp": true }))];
-    let dash = vec![row(json!({ "tenderRefNo": "r-1", "won": true, "customer": "c" })), row(json!({ "tenderRefNo": "r-2", "customer": "c2" }))];
-    let (out, skipped) = store::prepare("tenderDashboard", &store::spec("tenderDashboard"), dash, &existing);
-    assert_eq!(skipped, 0);
-    assert_eq!(out[0].0, "V1");
-    assert_eq!(Value::Object(out[0].1.clone()), json!({ "tenderVrno": "V1", "won": true }));
-    assert_eq!(out[1].0, "REF:r-2");
-    assert_eq!(Value::Object(out[1].1.clone()), json!({ "tenderVrno": "REF:r-2", "customer": "c2", "tenderRefNo": "r-2" }));
 }
