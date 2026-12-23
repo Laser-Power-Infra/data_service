@@ -3,7 +3,8 @@
 //!   supply      supply history from the tender executive database
 //!   logistics   the ERP tables from the SFG Data API, then the day's logistics views
 //!   laser       what laser-tender's own database holds and we lack
-//!   costing     the costing sheet links
+//!   costing     the costing sheet links, then the sheets not parsed yet to armouring's parsing queue (costing_parse.rs: new
+//!               here, not in the old script, so /compare shows its line as a difference)
 //! Was `node scripts/tender-sync.ts <step> [--dry]`. The `smartsheet` step (and the whole daily job) is armouring-tender-smartsheet's.
 //!
 //! `--dry` is the old scripts' own flag: the step reads and counts and writes nothing. DRY_RUN=1 alone is the runner's dry
@@ -20,6 +21,7 @@
 //! printed durationMs); stored data, the other lines and the exit code match.
 
 mod costing;
+mod costing_parse;
 #[cfg(test)]
 mod golden;
 mod gsheets;
@@ -101,7 +103,7 @@ async fn main() {
         let dry = std::env::args().any(|a| a == "--dry");
         match step.as_deref() {
             Some("gsheets" | "supply" | "logistics") => daily(&armouring_common::db().await?, step.as_deref().unwrap_or_default(), dry).await,
-            Some("costing") => Ok(print_result(costing::run(&armouring_common::db().await?, dry).await?)),
+            Some("costing") => Ok(print_result(costing::run(&armouring_common::db().await?, dry).await?) && costing_parse::run().await?),
             Some("laser") => {
                 let src = std::env::var("TENDER_DATABASE_URL").ok().filter(|u| !u.is_empty()).ok_or_else(|| anyhow::anyhow!("TENDER_DATABASE_URL is not set"))?;
                 Ok(print_result(laser::sync_laser_db(&src, &armouring_common::db().await?, dry).await))

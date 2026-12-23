@@ -93,7 +93,7 @@
   },
   {
     "name": "armouring-tender-costing",
-    "about": "Costing sheet links refresh.",
+    "about": "Costing sheet links refresh, then the sheets not parsed yet to armouring's parsing queue (sends only with COSTING_PARSE_SEND=1).",
     "cwd": "/app",
     "cmd": [
       "armouring-tender-steps",
