@@ -58,7 +58,8 @@ pub fn token() -> Result<String> {
     env("SMARTSHEET_API_TOKEN").ok_or_else(|| anyhow!("TENDER_SMARTSHEET_API_TOKEN is not set"))
 }
 
-/// One GET on the Smartsheet API. The rate limit (429) and 5xx are tried again, 2 s then twice as long each time.
+/// One GET on the Smartsheet API. The rate limit (429) and 5xx are tried again, 2 s then twice as long each time; a
+/// connection that cannot be made is tried 3 times more (one dropped TLS handshake failed the whole run of 23 Dec 2026).
 pub async fn ss_get<T: serde::de::DeserializeOwned>(path: &str, tok: &str) -> Result<T> {
     // Debug builds only (the image is built --release): answers come from a file, so the whole job can be tried with no Smartsheet.
     #[cfg(debug_assertions)]
@@ -68,10 +69,17 @@ pub async fn ss_get<T: serde::de::DeserializeOwned>(path: &str, tok: &str) -> Re
     }
     for attempt in 0.. {
         // Node's fetch says only "fetch failed" when the request cannot be made; the cause goes to stderr, outside the report.
-        let res = job_base::http().get(format!("{API}{path}")).bearer_auth(tok).send().await.map_err(|e| {
-            eprintln!("Smartsheet {path}: {e:?}");
-            anyhow!("fetch failed")
-        })?;
+        let res = match job_base::http().get(format!("{API}{path}")).bearer_auth(tok).send().await {
+            Ok(res) => res,
+            Err(e) => {
+                eprintln!("Smartsheet {path}: {e:?}");
+                if attempt >= 3 || !e.is_connect() {
+                    bail!("fetch failed");
+                }
+                tokio::time::sleep(Duration::from_millis(2000 << attempt)).await;
+                continue;
+            }
+        };
         let status = res.status().as_u16();
         if status == 429 || status >= 500 {
             if attempt >= 6 {
@@ -371,7 +379,7 @@ impl<'a> Mapper<'a> {
 
 // ---------------------------------------------------------------- upserts
 
-/// Most rows one statement may update for `upsert` to tell them from the rows it inserted: the tender batch size.
+/// Most rows one statement may update for `upsert` to tell them from the rows it inserted: the batch size of every table.
 const BATCH: usize = 100;
 
 /// A `... RETURNING (xmax = 0) AS inserted` write: (rows inserted, rows updated). job_base's writes hand back only a
@@ -383,39 +391,41 @@ pub async fn upsert(db: &Db, sql: &str, params: &[Value]) -> Result<(u64, u64)> 
     Ok((n / k, n % k))
 }
 
-fn placeholders(names: &[String]) -> String {
-    names.iter().enumerate().map(|(i, n)| if n == "legacy" { format!("${}::jsonb", i + 1) } else { format!("${}", i + 1) }).collect::<Vec<_>>().join(", ")
+/// "($1, $2, ...), (...)": the places of `rows` rows' values, one row after the other.
+fn placeholders(names: &[String], rows: usize) -> String {
+    let one = |r: usize| names.iter().enumerate().map(|(i, n)| format!("${}{}", r * names.len() + i + 1, if n == "legacy" { "::jsonb" } else { "" })).collect::<Vec<_>>().join(", ");
+    (0..rows).map(|r| format!("({})", one(r))).collect::<Vec<_>>().join(", ")
 }
 
-/// upsertEnquiry's statement. Rows with master='dashboard' are never overwritten; docket_no is never changed.
-pub fn enquiry_sql(cols: &[Col]) -> String {
+/// upsertEnquiry's statement, for `rows` rows. Rows with master='dashboard' are never overwritten; docket_no is never changed.
+pub fn enquiry_sql(cols: &[Col], rows: usize) -> String {
     let names: Vec<String> = cols.iter().map(|c| c.db.clone()).chain(["smartsheet_row_id", "source_sheet_id", "legacy"].map(String::from)).collect();
     // A type picked in the app for a docket Smartsheet left blank stays until Smartsheet gives one; then the app's mark on it goes.
     let mut sets: Vec<String> = names.iter().filter(|n| *n != "docket_no").map(|n| if n == "enquiry_category" { format!("{n} = coalesce(nullif(btrim(EXCLUDED.{n}), ''), enquiry.{n})") } else { format!("{n} = EXCLUDED.{n}") }).collect();
     sets.push("field_source = CASE WHEN nullif(btrim(EXCLUDED.enquiry_category), '') IS NOT NULL THEN enquiry.field_source - 'enquiry_category' ELSE enquiry.field_source END".into());
     format!(
-        "INSERT INTO enquiry ({}) VALUES ({})
+        "INSERT INTO enquiry ({}) VALUES {}
      ON CONFLICT (docket_no) DO UPDATE SET {}, updated_at = now(), row_version = enquiry.row_version + 1
        WHERE enquiry.master = 'smartsheet'
      RETURNING (xmax = 0) AS inserted",
         names.join(", "),
-        placeholders(&names),
+        placeholders(&names, rows),
         sets.join(", ")
     )
 }
 
-/// upsertItem's statement.
-pub fn item_sql(cols: &[Col]) -> String {
+/// upsertItem's statement, for `rows` rows.
+pub fn item_sql(cols: &[Col], rows: usize) -> String {
     let names: Vec<String> = cols.iter().map(|c| c.db.clone()).chain(["item_list", "smartsheet_row_id", "source_sheet_id", "legacy"].map(String::from)).collect();
     let sets: Vec<String> = names.iter().filter(|n| *n != "smartsheet_row_id" && *n != "source_sheet_id").map(|n| format!("{n} = EXCLUDED.{n}")).collect();
     format!(
-        "INSERT INTO enquiry_item ({}) VALUES ({})
+        "INSERT INTO enquiry_item ({}) VALUES {}
      ON CONFLICT (source_sheet_id, smartsheet_row_id) WHERE smartsheet_row_id IS NOT NULL
      DO UPDATE SET {}, updated_at = now(), row_version = enquiry_item.row_version + 1
        WHERE enquiry_item.master = 'smartsheet'
      RETURNING (xmax = 0) AS inserted",
         names.join(", "),
-        placeholders(&names),
+        placeholders(&names, rows),
         sets.join(", ")
     )
 }
@@ -453,12 +463,27 @@ pub struct SheetResult {
     pub current: Option<usize>,
 }
 
-/// syncSheet: one sheet in one transaction.
+/// Writes the rows gathered so far in one statement. A row that does not come back is owned by the dashboard: skipped.
+async fn flush(db: &Db, cfg: &SheetCfg, cols: &[Col], batch: &mut Vec<Vec<Value>>, res: &mut SheetResult) -> Result<()> {
+    if batch.is_empty() {
+        return Ok(());
+    }
+    let n = batch.len();
+    let sql = if cfg.kind == "sales_enquiry" { enquiry_sql(cols, n) } else { item_sql(cols, n) };
+    let (inserted, updated) = upsert(db, &sql, &batch.drain(..).flatten().collect::<Vec<_>>()).await?;
+    res.inserted += inserted;
+    res.updated += updated;
+    res.skipped += n as u64 - inserted - updated;
+    Ok(())
+}
+
+/// syncSheet: one sheet in one transaction, `BATCH` rows a statement (the old code sent one a row: at ~130 ms each the
+/// four sheets took over an hour).
 async fn sync_sheet(db: &Db, cfg: &SheetCfg, sheet: &Sheet) -> Result<SheetResult> {
     let mut res = SheetResult { read: sheet.rows.len(), ..Default::default() };
     let cols = columns(&cfg.kind);
-    let sql = if cfg.kind == "sales_enquiry" { enquiry_sql(&cols) } else { item_sql(&cols) };
     let mapper = Mapper::new(&cols, sheet)?;
+    let (mut batch, mut keys) = (Vec::with_capacity(BATCH), HashSet::new());
     db.begin().await?;
     let done: Result<()> = async {
         for row in &sheet.rows {
@@ -467,13 +492,20 @@ async fn sync_sheet(db: &Db, cfg: &SheetCfg, sheet: &Sheet) -> Result<SheetResul
             if m.modified_at.as_deref().is_some_and(|at| !at.is_empty() && res.max_modified.as_deref().is_none_or(|max| at > max)) {
                 res.max_modified = m.modified_at.clone();
             }
-            // no row comes back when the docket is owned by the dashboard
-            let (inserted, updated) = if docket(&m).is_some() { upsert(db, &sql, &row_params(&cols, cfg, &m)).await? } else { (0, 0) };
-            res.inserted += inserted;
-            res.updated += updated;
-            res.skipped += (inserted + updated == 0) as u64;
+            let Some(d) = docket(&m) else {
+                res.skipped += 1;
+                continue;
+            };
+            let key = if cfg.kind == "sales_enquiry" { d.to_string() } else { m.row_id.clone() };
+            // one statement cannot write a row twice: a repeated key starts the next one, so the last still wins
+            if batch.len() == BATCH || keys.contains(&key) {
+                flush(db, cfg, &cols, &mut batch, &mut res).await?;
+                keys.clear();
+            }
+            keys.insert(key);
+            batch.push(row_params(&cols, cfg, &m));
         }
-        Ok(())
+        flush(db, cfg, &cols, &mut batch, &mut res).await
     }
     .await;
     match done {
@@ -853,7 +885,7 @@ pub mod tests {
             let g = &GOLDEN["mapRow"][kind];
             let (cols, s, c) = (columns(kind), sheet(&g["sheet"]), cfg(kind));
             let mapper = Mapper::new(&cols, &s).unwrap();
-            assert_eq!(if kind == "sales_enquiry" { enquiry_sql(&cols) } else { item_sql(&cols) }.split_whitespace().collect::<Vec<_>>(), g["sql"].as_str().unwrap().split_whitespace().collect::<Vec<_>>(), "{kind} sql");
+            assert_eq!(if kind == "sales_enquiry" { enquiry_sql(&cols, 1) } else { item_sql(&cols, 1) }.split_whitespace().collect::<Vec<_>>(), g["sql"].as_str().unwrap().split_whitespace().collect::<Vec<_>>(), "{kind} sql");
             for ((row, raw), want) in s.rows.iter().zip(g["sheet"]["rows"].as_array().unwrap()).zip(g["expected"].as_array().unwrap()) {
                 let m = mapper.row(row);
                 assert_eq!(whole_numbers(&Value::Object(m.record.clone())), whole_numbers(&want["record"]), "{kind} record of row {}", raw["id"]);
@@ -876,6 +908,12 @@ pub mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn many_rows_are_numbered_one_after_the_other() {
+        let names = ["docket_no", "legacy"].map(String::from);
+        assert_eq!(placeholders(&names, 2), "($1, $2::jsonb), ($3, $4::jsonb)");
     }
 
     #[test]
